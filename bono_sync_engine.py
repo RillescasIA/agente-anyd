@@ -207,6 +207,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=True):
     excel_signed_count = 0
     bonos_exhausted_count = 0
 
+    today_date = datetime.now().date()
     for a in all_appts:
         if a["bono_id"] is not None:
             continue
@@ -215,6 +216,9 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=True):
 
         appt_date = parse_iso_date(a.get("appointment_date"))
         if not appt_date:
+            continue
+        # Regla ANyD: no completar/descontar consulta hasta que pase la fecha de la reserva
+        if appt_date >= today_date and str(a.get("status") or "").strip().lower() != "completada":
             continue
 
         a_cid = a.get("client_id")
@@ -338,6 +342,20 @@ def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str
 
     tot = int(bono["total_sessions"] or 3)
     curr_used = int(bono["used_sessions"] or 0)
+    appt_dt = parse_iso_date(appointment_date)
+    if appt_dt and appt_dt >= datetime.now().date():
+        # Regla ANyD: cita futura reservada no consume/completa el bono hasta pasar su fecha
+        return {
+            "bono_id": bono_id,
+            "order_id": bono["order_id"],
+            "used_sessions": curr_used,
+            "total_sessions": tot,
+            "remaining_sessions": max(0, tot - curr_used),
+            "status": bono["status"],
+            "excel_signed": False,
+            "deferred_until_date": appointment_date,
+        }
+
     new_used = min(tot, curr_used + 1)
     new_status = "Completado" if new_used >= tot else "Activo"
 

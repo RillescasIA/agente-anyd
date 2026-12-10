@@ -31,6 +31,7 @@ def sync_active_bonos(file_path=None):
     cursor = conn.cursor()
 
     synced = 0
+    seen_order_keys = {}
     for r_idx, row in enumerate(sheet.iter_rows(values_only=True)):
         if r_idx == 0 or not row or len(row) < 7:
             continue
@@ -63,6 +64,11 @@ def sync_active_bonos(file_path=None):
             p_date_str = str(fecha_compra).strip()[:10]
 
         order_key = n_pedido if (n_pedido and n_pedido != "--") else f"MANUAL_{r_idx}"
+        norm_name = str(nombre).strip().lower()
+        if order_key in seen_order_keys and seen_order_keys[order_key] != norm_name:
+            order_key = f"{order_key}_R{r_idx + 1}"
+        else:
+            seen_order_keys[order_key] = norm_name
 
         client_id, _, _ = crm_manager.find_or_create_client_for_bono(
             conn=conn,

@@ -184,10 +184,18 @@
                             </select>
 
                             <select id="sort-select" class="select-control" onchange="applySort(this.value)" aria-label="Ordenar listado">
-                                <option value="fecha_desc">Orden: Fecha compra (recientes)</option>
-                                <option value="pedido_desc">Orden: Nº Pedido (recientes)</option>
-                                <option value="nombre_asc">Orden: Paciente (A–Z)</option>
-                                <option value="restantes_asc">Orden: Menos sesiones restantes</option>
+                                <option value="fecha_desc">Fecha compra (recientes primero)</option>
+                                <option value="fecha_asc">Fecha compra (antiguas primero)</option>
+                                <option value="pedido_desc">Nº Pedido (mayor a menor)</option>
+                                <option value="pedido_asc">Nº Pedido (menor a mayor)</option>
+                                <option value="nombre_asc">Nombre (A–Z)</option>
+                                <option value="nombre_desc">Nombre (Z–A)</option>
+                                <option value="tipo_asc">Tipo de bono (A–Z)</option>
+                                <option value="tipo_desc">Tipo de bono (Z–A)</option>
+                                <option value="importe_desc">Importe (mayor a menor)</option>
+                                <option value="importe_asc">Importe (menor a mayor)</option>
+                                <option value="restantes_asc">Sesiones restantes (menor a mayor)</option>
+                                <option value="restantes_desc">Sesiones restantes (mayor a menor)</option>
                             </select>
                         </div>
                     </div>
@@ -232,12 +240,12 @@
                     <table class="crm-table">
                         <thead>
                             <tr>
-                                <th class="sortable" onclick="applySort('pedido_desc')">Pedido</th>
-                                <th class="sortable" onclick="applySort('nombre_asc')">Paciente y Comprador</th>
-                                <th>Tipo de bono</th>
-                                <th class="sortable" onclick="applySort('fecha_desc')">Fecha compra</th>
-                                <th class="num">Importe</th>
-                                <th class="sortable" onclick="applySort('restantes_asc')" style="min-width:270px;">Consultas utilizadas</th>
+                                <th class="sortable" onclick="toggleSort('pedido')" style="cursor:pointer;">Pedido <span class="sort-ind" id="sort-ind-pedido">↕</span></th>
+                                <th class="sortable" onclick="toggleSort('nombre')" style="cursor:pointer;">Paciente y Comprador <span class="sort-ind" id="sort-ind-nombre">↕</span></th>
+                                <th class="sortable" onclick="toggleSort('tipo')" style="cursor:pointer;">Tipo de bono <span class="sort-ind" id="sort-ind-tipo">↕</span></th>
+                                <th class="sortable" onclick="toggleSort('fecha')" style="cursor:pointer;">Fecha compra <span class="sort-ind" id="sort-ind-fecha">↓</span></th>
+                                <th class="sortable num" onclick="toggleSort('importe')" style="cursor:pointer;">Importe <span class="sort-ind" id="sort-ind-importe">↕</span></th>
+                                <th class="sortable" onclick="toggleSort('restantes')" style="min-width:270px; cursor:pointer;">Consultas utilizadas <span class="sort-ind" id="sort-ind-restantes">↕</span></th>
                                 <th class="num">Acciones</th>
                             </tr>
                         </thead>
@@ -876,26 +884,52 @@
         if (counter) counter.textContent = `${visible} bono${visible === 1 ? '' : 's'}`;
     }
 
+    let currentSortMode = 'fecha_desc';
+
+    function toggleSort(col) {
+        const defaultDir = (col === 'nombre' || col === 'tipo' || col === 'restantes') ? 'asc' : 'desc';
+        const [curCol, curDir] = currentSortMode.split('_');
+        const nextDir = (curCol === col) ? (curDir === 'asc' ? 'desc' : 'asc') : defaultDir;
+        applySort(`${col}_${nextDir}`);
+    }
+
     function applySort(mode) {
+        currentSortMode = mode;
         const sel = document.getElementById('sort-select');
         if (sel && sel.value !== mode) sel.value = mode;
+        const [activeCol, activeDir] = mode.split('_');
+        document.querySelectorAll('.sort-ind').forEach(el => {
+            el.textContent = (el.id === `sort-ind-${activeCol}`) ? (activeDir === 'asc' ? '↑' : '↓') : '↕';
+        });
+
         const tbody = document.getElementById('bonos-tbody');
         const rows = Array.from(tbody.querySelectorAll('tr.bono-row'));
 
         rows.sort((a, b) => {
-            if (mode === 'fecha_desc') {
-                return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
+            const dir = activeDir === 'asc' ? 1 : -1;
+            if (activeCol === 'fecha') {
+                return dir * (a.getAttribute('data-date') || '').localeCompare(b.getAttribute('data-date') || '');
             }
-            if (mode === 'pedido_desc') {
+            if (activeCol === 'pedido') {
                 const na = parseInt(String(a.getAttribute('data-order-id') || '').replace(/\D/g, ''), 10) || 0;
                 const nb = parseInt(String(b.getAttribute('data-order-id') || '').replace(/\D/g, ''), 10) || 0;
-                return nb - na;
+                return dir * (na - nb);
             }
-            if (mode === 'nombre_asc') {
-                return (a.getAttribute('data-fullname') || '').localeCompare(b.getAttribute('data-fullname') || '', 'es');
+            if (activeCol === 'nombre') {
+                return dir * (a.getAttribute('data-fullname') || '').localeCompare(b.getAttribute('data-fullname') || '', 'es');
             }
-            if (mode === 'restantes_asc') {
-                return (parseInt(a.getAttribute('data-remaining') || '0', 10)) - (parseInt(b.getAttribute('data-remaining') || '0', 10));
+            if (activeCol === 'tipo') {
+                return dir * (a.getAttribute('data-tipo') || '').localeCompare(b.getAttribute('data-tipo') || '', 'es');
+            }
+            if (activeCol === 'importe') {
+                const pa = parseFloat(a.getAttribute('data-price') || '0') || 0;
+                const pb = parseFloat(b.getAttribute('data-price') || '0') || 0;
+                return dir * (pa - pb);
+            }
+            if (activeCol === 'restantes') {
+                const ra = parseInt(a.getAttribute('data-remaining') || '0', 10);
+                const rb = parseInt(b.getAttribute('data-remaining') || '0', 10);
+                return dir * (ra - rb);
             }
             return 0;
         });

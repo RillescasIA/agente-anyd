@@ -683,7 +683,7 @@ def page_admin(
            COALESCE(c.lastname, '') as lastname, COALESCE(c.firstname, '') as firstname
     FROM bonos b
     LEFT JOIN clients c ON b.client_id = c.id
-    ORDER BY CASE WHEN b.status = 'Activo' THEN 0 ELSE 1 END ASC, b.id DESC
+    ORDER BY CASE WHEN b.status = 'Activo' THEN 0 ELSE 1 END ASC, b.purchase_date DESC, CAST(b.order_id AS INTEGER) DESC, b.id DESC
     """)
     bonos_raw = cursor.fetchall()
     
@@ -745,10 +745,13 @@ def page_admin(
                 ln = clean
         item["lastname"] = ln
         
-        # Desglose de consultas del bono
+        # Desglose de consultas del bono (evitar heredar consultas de otro bono del mismo paciente)
         p_id = str(item.get("order_id") or "").strip()
         c_name_clean = re.sub(r'\s*[-/].*$', '', c_name).strip().lower()
-        ex_consultas = excel_c_map.get(p_id) or excel_c_map.get(c_name.lower()) or excel_c_map.get(c_name_clean) or []
+        if p_id and not p_id.startswith("MANUAL_"):
+            ex_consultas = excel_c_map.get(p_id) or []
+        else:
+            ex_consultas = excel_c_map.get(c_name.lower()) or excel_c_map.get(c_name_clean) or []
         
         b_id = item.get("id")
         cl_id = item.get("client_id")
@@ -762,7 +765,40 @@ def page_admin(
             
         tot = item.get("total_sessions") or 3
         used = item.get("used_sessions") or 0
-        num_done = min(tot, max(used, len(ex_consultas), len(appts_by_bono_id.get(b_id, []))))
+        today_dt = datetime.now().date()
+
+        def _extract_slot_date(txt):
+            s = str(txt or "").strip()
+            m_iso = re.search(r'(\d{4})-(\d{2})-(\d{2})', s)
+            if m_iso:
+                try:
+                    return datetime(int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))).date()
+                except Exception:
+                    return None
+            m_es = re.search(r'(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})', s)
+            if m_es:
+                try:
+                    y = int(m_es.group(3))
+                    if y < 100:
+                        y += 2000
+                    return datetime(y, int(m_es.group(2)), int(m_es.group(1))).date()
+                except Exception:
+                    return None
+            return None
+
+        ex_past = [e for e in ex_consultas if not (_extract_slot_date(e.get("text")) and _extract_slot_date(e.get("text")) >= today_dt)]
+        ex_future_count = len(ex_consultas) - len(ex_past)
+        appts_for_bono = appts_by_bono_id.get(b_id, [])
+        appts_past = [
+            a for a in appts_for_bono
+            if str(a.get("status") or "").strip().lower() == "completada"
+            or ((_extract_slot_date(a.get("appointment_date")) or today_dt) < today_dt)
+        ]
+        appts_future_count = len(appts_for_bono) - len(appts_past)
+        # Si en BD se habían sumado citas futuras antes de esta regla, descontarlas del usado real
+        future_counted = max(ex_future_count, appts_future_count)
+        effective_db_used = max(0, used - future_counted) if future_counted > 0 and used > max(len(ex_past), len(appts_past)) else used
+        num_done = min(tot, max(effective_db_used, len(ex_past), len(appts_past)))
         item["used_sessions"] = num_done
         rem_sessions = max(0, tot - num_done)
         item["remaining_sessions"] = rem_sessions
@@ -823,7 +859,7 @@ def page_admin(
         is_ficticio = p_id.upper().startswith("FIC-") or "ficticio" in str(item.get("forma_pago") or "").lower()
         item["is_ficticio"] = is_ficticio
 
-        if item.get("status") != "Activo" or rem_sessions == 0:
+        if rem_sessions == 0 or item.get("status") not in ("Activo", "Completado"):
             item["computed_state"] = "completado"
             completed_bonos_count += 1
         else:
@@ -2730,10 +2766,17 @@ def api_reconcile_bonos_appointments(include_reservio: bool = True):
 def api_bonos_sync_all(max_messages: int = 35):
     """
     Sincronización integral en 1 clic desde Control de Bonos:
+    0) Sincroniza bonos activos desde el Excel vinculado (si es accesible).
     1) Contrasta info@anyd.es e integra SOLO pedidos de bonos NUEVOS (sin repetir anteriores).
     2) Sincroniza Reservio y cruza con el gestor de citas del agente para marcar
        automáticamente las consultas utilizadas en cada bono (BD + Excel).
     """
+    excel_synced = 0
+    try:
+        excel_synced = sync_excel.sync_active_bonos()
+    except Exception:
+        excel_synced = 0
+
     imap_res = email_order_scanner.scan_imap_orders(mark_as_read=False, max_messages=max_messages, dry_run=False)
 
     reservio_res = None

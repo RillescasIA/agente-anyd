@@ -74,6 +74,8 @@ def determine_num_sessions(tipo_bono):
         return 4
     elif any(k in tipo for k in ("SUELTA", "INDIVIDUAL", "REVISION", "REVISIÓN", "1ª", "1 CONSULTA", "1 SESI", "MENSUAL", "SEGUIMIENTO")):
         return 1
+    elif "CONSULTA" in tipo and not any(d in tipo for d in ("3", "4", "5", "6")):
+        return 1
     elif "6" in tipo:
         return 6
     elif "5" in tipo:
