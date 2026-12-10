@@ -6,85 +6,139 @@
     <title>Control de Bonos · ANyD CRM</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261204">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261210-2">
 </head>
 <body>
-<div class="crm-shell">
-    {% set active_nav = 'bonos' %}
-    {% include '_sidebar.html' %}
+<div class="anyd-shell">
+    <!-- BARRA SUPERIOR MAESTRA UNIFICADA ANyD -->
+    <header class="anyd-topbar">
+        <div class="anyd-topbar-left">
+            <a href="/" title="Menú Principal">
+                <img src="/static/logo.png" alt="ANyD Nutricionistas" class="anyd-logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
+            </a>
+            <ul class="anyd-nav-links">
+                <li class="anyd-nav-item"><a href="/admin">📅 Agenda &amp; Citas</a></li>
+                <li class="anyd-nav-item"><a href="/consulta">👥 Pacientes &amp; Consulta 360°</a></li>
+                <li class="anyd-nav-item"><a href="/patrones-nutricionales">🥗 Patrones Nutricionales</a></li>
+                <li class="anyd-nav-item active"><a href="/bonos">🎟️ Control de Bonos</a></li>
+                <li class="anyd-nav-item">
+                    <a href="javascript:void(0)" onclick="setStateFilter('citas_sin_bono')" title="Ver citas pendientes de vincular a un bono">
+                        <span>💬 Bonos Pendientes</span>
+                        <span id="topbar-pending-badge" style="background:#D97706; color:white; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">{{ stats.pending_bono_appts }}</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
 
-    <!-- =====================================================================
-         ÁREA PRINCIPAL DE TRABAJO
-         ===================================================================== -->
-    <div class="crm-main">
-        <!-- TOPBAR MINIMALISTA -->
-        <header class="crm-topbar">
-            <div class="crm-topbar-left">
-                <h1 class="crm-page-title">Control de Bonos</h1>
-                <span class="crm-sync-indicator" id="excel-sync-status-badge" title="{{ active_excel_path }}">
-                    <span class="crm-status-dot" id="excel-sync-dot"></span>
-                    <span id="excel-sync-text">{{ active_excel_name }}</span>
-                </span>
-            </div>
-
-            <div class="crm-topbar-actions">
-                <button type="button" class="btn btn-secondary" onclick="openCreateDrawer()">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Nuevo bono</span>
-                </button>
-
-                <div class="dropdown-wrap">
-                    <button type="button" class="btn btn-secondary" onclick="toggleMoreMenu(event)" id="btn-more-actions">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-                        <span>Sincronizar</span>
-                    </button>
-                    <div class="dropdown-menu" id="more-actions-menu">
-                        <button type="button" class="dropdown-item" onclick="triggerImapScan()" id="btn-scan-imap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                            <span>Revisar solo correo info@anyd.es</span>
-                        </button>
-                        <button type="button" class="dropdown-item" onclick="triggerReconcileCitas()" id="btn-reconcile-citas">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
-                            <span>Marcar citas (Reservio + Agenda)</span>
-                        </button>
-                        <div class="dropdown-sep"></div>
-                        <button type="button" class="dropdown-item" onclick="triggerExcelSync()" id="btn-sync-excel">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            <span>Reimportar desde Excel</span>
-                        </button>
-                    </div>
+        <div class="anyd-topbar-right">
+            <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">
+                🌐 Portal Reservas ↗
+            </a>
+            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto en Ventana Exclusiva">
+                🤖 Copiloto IA ⧉
+            </a>
+            <div class="anyd-profile-chip">
+                <div class="anyd-avatar-circle">R</div>
+                <div>
+                    <strong>Román Illescas</strong><br>
+                    <span style="color:#64748B; font-size:11px;">Col. MAD00274</span>
                 </div>
-
-                <button type="button" class="btn btn-primary" onclick="triggerBonosSyncAll()" id="btn-sync-all-bonos" title="Comprueba pedidos nuevos en info@anyd.es (sin duplicar) y descuenta citas de Reservio y Agenda">
-                    <svg id="sync-all-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    <span id="sync-all-label">Actualizar correo y citas</span>
-                </button>
             </div>
-        </header>
+            <a href="/logout" class="anyd-top-btn logout" title="Cerrar sesión segura">
+                🚪 Salir
+            </a>
+        </div>
+    </header>
 
-        <main class="crm-content">
+    <!-- CUERPO DE LA APP (RAIL IZQUIERDO + ESTACIÓN DE BONOS) -->
+    <div class="bonos-app-body">
+        <!-- RAIL CLÍNICO IZQUIERDO (HOMOLOGADO CON AGENDA & CITAS) -->
+        <aside class="bonos-left-rail">
+            <button type="button" class="rail-btn rail-btn-primary" onclick="openCreateDrawer()">
+                + NUEVO BONO
+            </button>
+            <button type="button" class="rail-btn rail-btn-sync" onclick="triggerBonosSyncAll()" id="btn-sync-all-bonos" title="Comprueba pedidos nuevos en info@anyd.es (sin duplicar) y descuenta citas de Reservio y Agenda">
+                <span id="sync-all-label">🔄 ACTUALIZAR CORREO Y CITAS</span>
+            </button>
+            <button type="button" class="rail-btn rail-btn-imap" onclick="openEmailConfigDrawer()" id="btn-email-config">
+                🔐 ACCESO AL CORREO (IMAP)
+            </button>
+
+            <div class="rail-sync-box" id="excel-sync-status-badge" title="{{ active_excel_path }}">
+                <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:#0F172A; margin-bottom:2px;">
+                    <span class="crm-status-dot" id="excel-sync-dot"></span>
+                    <span>Excel vinculado</span>
+                </div>
+                <div id="excel-sync-text" style="font-size:11px; color:#64748B; word-break:break-word;">{{ active_excel_name }}</div>
+            </div>
+
+            <div>
+                <div class="rail-section-title">Vista de Bonos</div>
+                <div class="rail-filter-list">
+                    <button type="button" class="rail-filter-btn active" id="rail-activos" onclick="setStateFilter('activos')">
+                        <span class="rail-filter-left"><span class="rail-dot" style="background:#0086CD;"></span>Activos</span>
+                        <span class="rail-count">{{ stats.active_bonos }}</span>
+                    </button>
+                    <button type="button" class="rail-filter-btn" id="rail-ultima" onclick="setStateFilter('ultima')">
+                        <span class="rail-filter-left"><span class="rail-dot" style="background:#F59E0B;"></span>Última sesión</span>
+                        <span class="rail-count">{{ stats.last_session_bonos }}</span>
+                    </button>
+                    <button type="button" class="rail-filter-btn" id="rail-nuevo" onclick="setStateFilter('nuevo')">
+                        <span class="rail-filter-left"><span class="rail-dot" style="background:#059669;"></span>Sin estrenar</span>
+                        <span class="rail-count">{{ stats.unstarted_bonos }}</span>
+                    </button>
+                    <button type="button" class="rail-filter-btn" id="rail-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
+                        <span class="rail-filter-left"><span class="rail-dot" style="background:#EF4444;"></span>Citas sin bono</span>
+                        <span class="rail-count">{{ stats.pending_bono_appts }}</span>
+                    </button>
+                    <button type="button" class="rail-filter-btn" id="rail-completados" onclick="setStateFilter('completados')">
+                        <span class="rail-filter-left"><span class="rail-dot" style="background:#94A3B8;"></span>Agotados</span>
+                        <span class="rail-count">{{ stats.completed_bonos }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="rail-section-title">Sincronización manual</div>
+                <div class="rail-filter-list">
+                    <button type="button" class="rail-action-link" onclick="triggerImapScan()" id="btn-scan-imap">
+                        <span>✉️</span><span>Revisar correo info@anyd.es</span>
+                    </button>
+                    <button type="button" class="rail-action-link" onclick="triggerReconcileCitas()" id="btn-reconcile-citas">
+                        <span>📅</span><span>Marcar citas (Reservio + Agenda)</span>
+                    </button>
+                    <button type="button" class="rail-action-link" onclick="triggerExcelSync()" id="btn-sync-excel">
+                        <span>📊</span><span>Reimportar desde Excel</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ÁREA PRINCIPAL DE TRABAJO -->
+        <div class="crm-main">
+            <main class="crm-content">
             <!-- PANEL DE RESULTADO DE SINCRONIZACIÓN (PERSISTENTE TRAS RECARGA) -->
             <section id="bonos-sync-report-panel" class="sync-report" aria-live="polite"></section>
 
-            <!-- FRANJA DE MÉTRICAS (ESTILO STRIPE) -->
+            <!-- FRANJA DE MÉTRICAS (TARJETAS CLÍNICAS CON ACENTO ANYD) -->
             <section class="metric-strip" aria-label="Resumen de bonos">
-                <div class="metric-cell active" id="metric-activos" onclick="setStateFilter('activos')">
+                <div class="metric-cell kpi-blue active" id="metric-activos" onclick="setStateFilter('activos')">
                     <div class="metric-label"><span>Bonos activos</span></div>
                     <div class="metric-value" id="kpi-val-activos">{{ stats.active_bonos }}</div>
                     <div class="metric-sub tabular">{{ stats.total_available_sessions }} sesiones disponibles</div>
                 </div>
-                <div class="metric-cell" id="metric-ultima" onclick="setStateFilter('ultima')">
+                <div class="metric-cell kpi-amber" id="metric-ultima" onclick="setStateFilter('ultima')">
                     <div class="metric-label"><span>Última sesión</span></div>
                     <div class="metric-value" id="kpi-val-ultima">{{ stats.last_session_bonos }}</div>
                     <div class="metric-sub">1 consulta restante · renovar</div>
                 </div>
-                <div class="metric-cell" id="metric-nuevo" onclick="setStateFilter('nuevo')">
+                <div class="metric-cell kpi-green" id="metric-nuevo" onclick="setStateFilter('nuevo')">
                     <div class="metric-label"><span>Sin estrenar</span></div>
                     <div class="metric-value" id="kpi-val-nuevo">{{ stats.unstarted_bonos }}</div>
                     <div class="metric-sub">0 consultas utilizadas</div>
                 </div>
-                <div class="metric-cell" id="metric-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
+                <div class="metric-cell kpi-red" id="metric-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
                     <div class="metric-label"><span>Citas sin bono</span></div>
                     <div class="metric-value" id="kpi-val-pendientes">{{ stats.pending_bono_appts }}</div>
                     <div class="metric-sub">Pendientes de vincular</div>
@@ -277,6 +331,7 @@
 
                                 <!-- 6. CONSULTAS UTILIZADAS -->
                                 <td onclick="event.stopPropagation()">
+                                    {% set pct = ((b.used_sessions / b.total_sessions) * 100)|round|int if b.total_sessions else 0 %}
                                     <div class="session-head">
                                         <span class="session-ratio">{{ b.used_sessions }}<span> / {{ b.total_sessions }}</span></span>
                                         {% if rem == 0 %}
@@ -286,6 +341,9 @@
                                         {% else %}
                                             <span class="status-badge ok">Quedan {{ rem }}</span>
                                         {% endif %}
+                                    </div>
+                                    <div class="session-progress-bar" aria-hidden="true">
+                                        <div class="session-progress-fill {% if rem == 0 %}done{% elif rem == 1 %}warn{% endif %}" style="width:{{ pct }}%;"></div>
                                     </div>
                                     <div class="session-slots">
                                         {% set ns = namespace(next_found=false) %}
@@ -335,6 +393,7 @@
                 </div>
             </section>
         </main>
+        </div>
     </div>
 </div>
 
@@ -619,6 +678,62 @@
     </div>
 </aside>
 
+<!-- =========================================================================
+     DRAWER 4: ACCESO AL CORREO (IMAP info@anyd.es)
+     ========================================================================= -->
+<aside class="drawer-panel" id="email-config-drawer" aria-label="Configurar acceso al correo">
+    <div class="drawer-header">
+        <div>
+            <h2 class="drawer-title">Acceso al correo (IMAP)</h2>
+            <div class="drawer-sub">Credenciales para leer pedidos nuevos en info@anyd.es</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeAllDrawers()" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <div class="drawer-body">
+        <div id="ec-status-banner" style="display:none; padding:10px 12px; border-radius:8px; font-size:12.5px; border:1px solid transparent;"></div>
+
+        <div class="field-grid-2">
+            <div class="field">
+                <label for="ec-server">Servidor IMAP</label>
+                <input type="text" id="ec-server" class="input-control" placeholder="mail.anyd.es">
+            </div>
+            <div class="field">
+                <label for="ec-port">Puerto SSL</label>
+                <input type="number" id="ec-port" class="input-control" value="993">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="ec-user">Cuenta de correo</label>
+            <input type="email" id="ec-user" class="input-control" placeholder="info@anyd.es">
+        </div>
+
+        <div class="field">
+            <label for="ec-password">Nueva contraseña del correo</label>
+            <div style="display:flex; gap:6px;">
+                <input type="password" id="ec-password" class="input-control" placeholder="Introduce la nueva contraseña (dejar vacío para mantener)">
+                <button type="button" class="btn btn-secondary" onclick="toggleEmailPasswordVis()" id="ec-toggle-vis" title="Mostrar u ocultar">Ver</button>
+            </div>
+        </div>
+
+        <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+            <input type="checkbox" id="ec-live" checked style="width:16px; height:16px;">
+            <label for="ec-live" style="margin:0; cursor:pointer;">Activar lectura automática en vivo (IMAP SSL)</label>
+        </div>
+    </div>
+
+    <div class="drawer-footer">
+        <span></span>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllDrawers()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="saveEmailConfig()" id="btn-save-email-cfg">Probar y guardar</button>
+        </div>
+    </div>
+</aside>
+
 <!-- TOAST -->
 <div id="crm-toast" class="crm-toast" role="status"></div>
 
@@ -684,12 +799,18 @@
     });
 
     /* ================= FILTRADO Y ORDENACIÓN ================= */
+    function openAgentExclusiveWindow() {
+        window.open('/agente', 'ANyD_Copiloto_IA', 'width=520,height=780,menubar=no,toolbar=no,location=no,status=no');
+    }
+
     function setStateFilter(state) {
         currentStateFilter = state;
         document.querySelectorAll('.seg-tab').forEach(b => b.classList.remove('active'));
         document.getElementById('tab-' + state)?.classList.add('active');
         document.querySelectorAll('.metric-cell').forEach(c => c.classList.remove('active'));
         document.getElementById('metric-' + state)?.classList.add('active');
+        document.querySelectorAll('.rail-filter-btn').forEach(r => r.classList.remove('active'));
+        document.getElementById('rail-' + state)?.classList.add('active');
 
         const isPending = (state === 'citas_sin_bono');
         document.getElementById('pending-appts-view').style.display = isPending ? 'block' : 'none';
@@ -1313,6 +1434,83 @@
         applySort('fecha_desc');
         applyFilters();
     });
+
+    /* ================= ACCESO AL CORREO (IMAP) ================= */
+    async function openEmailConfigDrawer() {
+        document.getElementById('more-actions-menu')?.classList.remove('open');
+        const banner = document.getElementById('ec-status-banner');
+        banner.style.display = 'none';
+        document.getElementById('ec-password').value = '';
+        openDrawer('email-config-drawer');
+        try {
+            const res = await fetch('/api/config/email-imap');
+            const data = await res.json();
+            document.getElementById('ec-server').value = data.imap_server || 'mail.anyd.es';
+            document.getElementById('ec-port').value = data.imap_port || 993;
+            document.getElementById('ec-user').value = data.imap_user || 'info@anyd.es';
+            document.getElementById('ec-live').checked = !!data.enable_live_imap;
+            document.getElementById('ec-password').placeholder = data.has_password
+                ? 'Contraseña guardada (escribe solo si quieres cambiarla)'
+                : 'Introduce la contraseña de info@anyd.es';
+        } catch (e) {
+            showToast('No se pudo cargar la configuración del correo.', 'warn');
+        }
+    }
+
+    function toggleEmailPasswordVis() {
+        const inp = document.getElementById('ec-password');
+        const btn = document.getElementById('ec-toggle-vis');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Ocultar' : 'Ver';
+    }
+
+    async function saveEmailConfig() {
+        const btn = document.getElementById('btn-save-email-cfg');
+        const banner = document.getElementById('ec-status-banner');
+        const payload = {
+            imap_server: document.getElementById('ec-server').value.trim(),
+            imap_port: parseInt(document.getElementById('ec-port').value || '993', 10),
+            imap_user: document.getElementById('ec-user').value.trim(),
+            imap_password: document.getElementById('ec-password').value,
+            enable_live_imap: document.getElementById('ec-live').checked,
+            test_connection: true
+        };
+        btn.disabled = true;
+        btn.textContent = 'Probando conexión...';
+        banner.style.display = 'none';
+        try {
+            const res = await fetch('/api/config/email-imap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                banner.style.display = 'block';
+                banner.style.background = 'var(--danger-bg)';
+                banner.style.color = 'var(--danger-fg)';
+                banner.style.borderColor = 'var(--danger-border)';
+                banner.textContent = data.detail || data.message || 'Error al verificar la contraseña.';
+            } else {
+                banner.style.display = 'block';
+                banner.style.background = 'var(--ok-bg)';
+                banner.style.color = 'var(--ok-fg)';
+                banner.style.borderColor = 'var(--ok-border)';
+                banner.textContent = data.message || 'Acceso verificado y guardado.';
+                document.getElementById('ec-password').value = '';
+                showToast('Acceso al correo verificado y guardado.');
+            }
+        } catch (e) {
+            banner.style.display = 'block';
+            banner.style.background = 'var(--danger-bg)';
+            banner.style.color = 'var(--danger-fg)';
+            banner.textContent = 'Error de red al guardar el acceso.';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Probar y guardar';
+        }
+    }
 </script>
 </body>
 </html>

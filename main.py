@@ -2766,6 +2766,67 @@ def api_bonos_sync_all(max_messages: int = 35):
         )
     }
 
+@app.get("/api/config/email-imap")
+def api_get_email_imap_config():
+    """Devuelve la configuración IMAP actual sin exponer la contraseña."""
+    cfg = email_order_scanner.load_imap_config()
+    return {
+        "imap_server": cfg.get("imap_server", "mail.anyd.es"),
+        "imap_port": int(cfg.get("imap_port", 993)),
+        "imap_user": cfg.get("imap_user", "info@anyd.es"),
+        "enable_live_imap": bool(cfg.get("enable_live_imap", True)),
+        "has_password": bool(cfg.get("imap_password")),
+    }
+
+@app.post("/api/config/email-imap")
+def api_update_email_imap_config(payload: dict = Body(...)):
+    """Prueba la conexión IMAP (opcional) y guarda la contraseña/configuración en config.json."""
+    import imaplib
+    cfg_path = email_order_scanner.CONFIG_FILE
+    current_disk = {}
+    if os.path.exists(cfg_path):
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            current_disk = json.load(f)
+
+    effective = email_order_scanner.load_imap_config()
+    imap_server = (payload.get("imap_server") or effective.get("imap_server") or "mail.anyd.es").strip()
+    imap_port = int(payload.get("imap_port") or effective.get("imap_port") or 993)
+    imap_user = (payload.get("imap_user") or effective.get("imap_user") or "info@anyd.es").strip()
+    new_pw = payload.get("imap_password")
+    imap_password = new_pw.strip() if isinstance(new_pw, str) and new_pw.strip() else effective.get("imap_password", "")
+    enable_live = bool(payload.get("enable_live_imap", True))
+    test_conn = bool(payload.get("test_connection", True))
+
+    if not imap_password:
+        raise HTTPException(status_code=400, detail="Debes indicar una contraseña IMAP válida.")
+
+    if test_conn:
+        try:
+            mail = imaplib.IMAP4_SSL(imap_server, imap_port, timeout=10)
+            mail.login(imap_user, imap_password)
+            mail.select("INBOX")
+            mail.logout()
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"No se pudo conectar con {imap_user} ({imap_server}:{imap_port}): {e}")
+
+    current_disk["imap_server"] = imap_server
+    current_disk["imap_port"] = imap_port
+    current_disk["imap_user"] = imap_user
+    current_disk["imap_password"] = imap_password
+    current_disk["enable_live_imap"] = enable_live
+
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump(current_disk, f, indent=4, ensure_ascii=False)
+
+    return {
+        "success": True,
+        "imap_server": imap_server,
+        "imap_port": imap_port,
+        "imap_user": imap_user,
+        "enable_live_imap": enable_live,
+        "message": f"Acceso IMAP verificado y guardado para {imap_user}."
+    }
+
 # --- ENDPOINTS DE NOTIFICACIONES DE NUEVOS PEDIDOS (UI BANNER) ---
 
 @app.get("/api/orders/pending-notifications")
