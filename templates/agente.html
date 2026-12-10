@@ -905,6 +905,27 @@
             
             <!-- PILLS DE CONSULTA DIRECTA -->
             <div class="quick-pills-bar">
+                <button class="quick-pill" onclick="sendPreset('Informe de ingresos este mes')">
+                    💶 Ingresos Mes
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Evolución anual de ingresos')">
+                    📈 Ingresos Anuales
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Informe de consultas mensuales')">
+                    📅 Consultas Mes
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Auditoría CRM y bonos por renovar')">
+                    🔁 Auditoría &amp; Renovar
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Pacientes con bono activo sin cita')">
+                    👻 Activos sin Cita
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Huecos libres en agenda')">
+                    🕳️ Huecos Agenda
+                </button>
+                <button class="quick-pill" onclick="sendPreset('Sincronizar correo y citas')">
+                    🔄 Sincronizar CRM
+                </button>
                 <button class="quick-pill" onclick="sendPreset('Agenda de hoy')">
                     📋 Agenda Hoy
                 </button>
@@ -1172,6 +1193,17 @@
                     `;
                 }
 
+                if (data.csv_rows && data.csv_rows.length) {
+                    const csvId = 'csv_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                    window.__copilotCsvStore = window.__copilotCsvStore || {};
+                    window.__copilotCsvStore[csvId] = { rows: data.csv_rows, filename: data.csv_filename || 'informe_anyd.csv' };
+                    actionButtons += `
+                        <button class="btn-msg-copy" onclick="downloadCopilotCsv('${csvId}')" style="background:#ECFDF5; color:#065F46; border-color:#6EE7B7;">
+                            📥 Exportar CSV
+                        </button>
+                    `;
+                }
+
                 actionButtons += `</div>`;
                 botBubble.innerHTML = bodyHtml + actionButtons;
 
@@ -1185,6 +1217,21 @@
                 botBubble.innerHTML = '<span style="color:#ef4444;">Error conectando con el servidor. Comprueba la sesión.</span>';
                 stream.scrollTop = stream.scrollHeight;
             }
+        }
+
+        function downloadCopilotCsv(csvId) {
+            const item = (window.__copilotCsvStore || {})[csvId];
+            if (!item || !item.rows) return;
+            const csvText = item.rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = item.filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
         }
 
         function formatMarkdownFallback(text) {

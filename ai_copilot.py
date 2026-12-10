@@ -253,6 +253,25 @@ def markdown_to_html(md: str) -> str:
 def process_copilot_query(prompt: str, active_athlete_name: Optional[str] = None) -> Dict[str, Any]:
     text = prompt.strip().lower()
 
+    # -1. Agente Operativo Total del CRM (Ingresos, Consultas mensuales, Auditoría, Huecos, Acciones)
+    try:
+        import crm_analytics_agent
+        crm_res = crm_analytics_agent.route_crm_query(prompt)
+        if crm_res and crm_res.get("success"):
+            reply_text = crm_res["reply"]
+            return {
+                "success": True,
+                "reply": reply_text,
+                "response": reply_text,
+                "reply_html": markdown_to_html(reply_text),
+                "type": crm_res.get("type", "crm_report"),
+                "csv_rows": crm_res.get("csv_rows"),
+                "csv_filename": crm_res.get("csv_filename"),
+                "data": crm_res,
+            }
+    except Exception as e:
+        print(f"[COPILOT CRM ERROR] {e}")
+
     # Comprobación de Habilidades Clínicas Especializadas ANyD
     try:
         import clinical_skills
