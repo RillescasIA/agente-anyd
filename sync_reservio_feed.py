@@ -296,6 +296,14 @@ def run_reservio_sync():
     conn.commit()
     conn.close()
 
+    # Vincular y descontar automáticamente las citas de Reservio en los bonos activos
+    bono_sync_res = {"linked_count": 0, "consumed_count": 0, "excel_signed_count": 0, "consumed_details": []}
+    try:
+        import bono_sync_engine
+        bono_sync_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+    except Exception as e:
+        print(f"[AVISO BONOS RESERVIO] No se pudieron reconciliar bonos tras sincronizar Reservio: {e}")
+
     print("\n" + "="*55)
     print("      RESUMEN DE LA MIGRACIÓN DE RESERVIO")
     print("="*55)
@@ -305,6 +313,7 @@ def run_reservio_sync():
     print(f" Citas futuras en agenda (>= hoy):   {future_count}")
     print(f" Nuevos deportistas creados:         {new_clients_count}")
     print(f" Citas duplicadas omitidas:          {skipped_count}")
+    print(f" Consultas descontadas en bonos:     {bono_sync_res.get('consumed_count', 0)}")
     print("="*55 + "\n")
     return {
         "total": len(raw_events) - 1,
@@ -312,7 +321,10 @@ def run_reservio_sync():
         "updated": updated_count,
         "future": future_count,
         "new_clients": new_clients_count,
-        "skipped": skipped_count
+        "skipped": skipped_count,
+        "bonos_linked": bono_sync_res.get("linked_count", 0),
+        "bonos_consumed": bono_sync_res.get("consumed_count", 0),
+        "bonos_details": bono_sync_res.get("consumed_details", [])
     }
 
 if __name__ == "__main__":

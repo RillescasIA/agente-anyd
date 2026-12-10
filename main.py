@@ -66,7 +66,9 @@ import clinical_manager
 import dossier_pdf_generator
 import auth_manager
 import security_shield
+import json
 import email_order_scanner
+import bono_sync_engine
 import whatsapp_service
 import analytics_manager
 import schedule_manager
@@ -79,6 +81,10 @@ TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
 app = FastAPI(title="ANyD Booking & Bono Manager")
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+templates.env.globals["is_staging"] = (
+    os.environ.get("ENV", "").lower() == "staging"
+    or os.environ.get("SANDBOX_MODE", "").lower() == "true"
+)
 
 # ==========================================
 # MIDDLEWARE DE SEGURIDAD HTTPS Y CABECERAS HSTS
@@ -279,8 +285,27 @@ def init_db():
         FOREIGN KEY (client_id) REFERENCES clients (id)
     )""")
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS imap_processed_orders (
+        order_id TEXT PRIMARY KEY,
+        status TEXT NOT NULL DEFAULT 'imported',
+        buyer_name TEXT,
+        client_name TEXT,
+        client_email TEXT,
+        tipo_bono TEXT,
+        price REAL,
+        purchase_date TEXT,
+        notes TEXT,
+        processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+
     for col_def in [
         ("clients", "photo_url", "TEXT"),
+        ("bonos", "buyer_name", "TEXT"),
+        ("bonos", "client_phone", "TEXT"),
+        ("bonos", "product_raw", "TEXT"),
+        ("bonos", "order_note", "TEXT"),
+        ("bonos", "source", "TEXT DEFAULT 'manual'"),
         ("tanita_measurements", "skinfolds_json", "TEXT"),
         ("tanita_measurements", "perimeters_json", "TEXT"),
         ("tanita_measurements", "sum_skinfolds", "REAL"),
@@ -572,14 +597,15 @@ def page_bonos(
     q: Optional[str] = None,
     page: int = 1
 ):
-    return page_admin(request=request, tab="past", q=q, page=page)
+    return page_admin(request=request, tab="past", q=q, page=page, template_name="bonos.html")
 
 @app.get("/admin", response_class=HTMLResponse)
 def page_admin(
     request: Request,
     tab: str = "today",
     q: Optional[str] = None,
-    page: int = 1
+    page: int = 1,
+    template_name: str = "admin.html"
 ):
     if tab in ["bonos", "finanzas"]:
         tab = "past"
@@ -644,8 +670,13 @@ def page_admin(
 
     # Obtener lista completa de bonos (Activos y Completados/Agotados) con todos sus metadatos
     cursor.execute("""
-    SELECT b.id, b.order_id, b.client_id, b.client_name, COALESCE(b.client_email, c.email, '') as client_email,
-           COALESCE(c.phone, '') as client_phone, b.tipo_bono, b.purchase_date, b.used_sessions,
+    SELECT b.id, b.order_id, b.client_id, b.client_name, COALESCE(NULLIF(b.client_email, ''), c.email, '') as client_email,
+           COALESCE(NULLIF(b.client_phone, ''), c.phone, '') as client_phone,
+           COALESCE(b.buyer_name, '') as buyer_name,
+           COALESCE(b.product_raw, '') as product_raw,
+           COALESCE(b.order_note, '') as order_note,
+           COALESCE(b.source, 'manual') as source,
+           b.tipo_bono, b.purchase_date, b.used_sessions,
            b.total_sessions, b.status, COALESCE(b.price, 0) as price,
            COALESCE(b.forma_pago, 'Online') as forma_pago, COALESCE(b.centro, 'ANYD') as centro,
            COALESCE(b.nutri, 'Román') as nutri,
@@ -736,6 +767,59 @@ def page_admin(
         rem_sessions = max(0, tot - num_done)
         item["remaining_sessions"] = rem_sessions
 
+        # Formato fecha compra DD/MM/YYYY para visualización clara
+        raw_pd = str(item.get("purchase_date") or "").strip()[:10]
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", raw_pd):
+            pd_parts = raw_pd.split("-")
+            item["purchase_date_display"] = f"{pd_parts[2]}/{pd_parts[1]}/{pd_parts[0]}"
+        else:
+            item["purchase_date_display"] = raw_pd or "--"
+
+        # Paleta de color diferenciada para CADA tipo de bono
+        tb_l = str(item.get("tipo_bono") or "").lower()
+        if any(k in tb_l for k in ("compet", "oposit", "oposic")):
+            item["bono_key"] = "competicion"
+            item["bono_label"] = "Competición y Oposiciones"
+            item["bono_icon"] = "🏆"
+            item["bono_bg"] = "#FEF3C7"
+            item["bono_fg"] = "#92400E"
+            item["bono_border"] = "#F59E0B"
+        elif any(k in tb_l for k in ("suelta", "individual")) or tot == 1:
+            item["bono_key"] = "individual"
+            item["bono_label"] = "Sesión Individual"
+            item["bono_icon"] = "🎯"
+            item["bono_bg"] = "#E0F2FE"
+            item["bono_fg"] = "#0369A1"
+            item["bono_border"] = "#38BDF8"
+        elif ("clínica" in tb_l or "clinica" in tb_l) and ("5" in tb_l or tot == 5):
+            item["bono_key"] = "clinica_5"
+            item["bono_label"] = "Clínica 5"
+            item["bono_icon"] = "🏥"
+            item["bono_bg"] = "#F3E8FF"
+            item["bono_fg"] = "#6B21A8"
+            item["bono_border"] = "#A855F7"
+        elif "clínica" in tb_l or "clinica" in tb_l:
+            item["bono_key"] = "clinica_3"
+            item["bono_label"] = "Clínica 3"
+            item["bono_icon"] = "🩺"
+            item["bono_bg"] = "#CCFBF1"
+            item["bono_fg"] = "#115E59"
+            item["bono_border"] = "#14B8A6"
+        elif "5" in tb_l or tot == 5:
+            item["bono_key"] = "deportiva_5"
+            item["bono_label"] = "Deportiva 5"
+            item["bono_icon"] = "🏅"
+            item["bono_bg"] = "#DBEAFE"
+            item["bono_fg"] = "#1E40AF"
+            item["bono_border"] = "#3B82F6"
+        else:
+            item["bono_key"] = "deportiva_3"
+            item["bono_label"] = "Deportiva 3"
+            item["bono_icon"] = "🏃"
+            item["bono_bg"] = "#DCFCE7"
+            item["bono_fg"] = "#166534"
+            item["bono_border"] = "#22C55E"
+
         is_ficticio = p_id.upper().startswith("FIC-") or "ficticio" in str(item.get("forma_pago") or "").lower()
         item["is_ficticio"] = is_ficticio
 
@@ -784,6 +868,19 @@ def page_admin(
                 if not notes_str:
                     notes_str = appt_item.get("notes") or ""
 
+            slot_source = ""
+            if is_done:
+                if appt_item and "reservio" in (appt_item.get("notes") or "").lower():
+                    slot_source = "Reservio"
+                elif appt_item and "firmada desde control de bonos" in (appt_item.get("notes") or "").lower():
+                    slot_source = "Manual"
+                elif appt_item:
+                    slot_source = "Agenda"
+                elif ex_item:
+                    slot_source = "Excel"
+                else:
+                    slot_source = "Registrada"
+
             if d_str:
                 # Formatear etiqueta corta DD/MM para la píldora rápida
                 if re.match(r'^\d{4}-\d{2}-\d{2}', d_str):
@@ -802,6 +899,7 @@ def page_admin(
                 "slot_label": f"Consulta {i}",
                 "is_done": is_done,
                 "status": "Realizada" if is_done else "Disponible",
+                "source": slot_source,
                 "date": d_str,
                 "short_date": short_d_str or (f"{i}ª OK" if is_done else f"{i}ª libre"),
                 "time": t_str,
@@ -835,13 +933,19 @@ def page_admin(
         "today_str": today_str
     }
 
-    return templates.TemplateResponse(request=request, name="admin.html", context={
+    bonos_slots_json = json.dumps({str(b["id"]): b["consultation_slots"] for b in bonos}, ensure_ascii=False)
+
+    return templates.TemplateResponse(request=request, name=template_name, context={
         "stats": stats,
         "appointments": appointments,
         "bonos": bonos,
+        "bonos_slots_json": bonos_slots_json,
         "clients_list": clients_list,
         "current_tab": tab,
-        "search_query": q or ""
+        "search_query": q or "",
+        "is_staging": os.environ.get("ENV") == "staging",
+        "active_excel_name": os.path.basename(excel_manager.EXCEL_PATH),
+        "active_excel_path": excel_manager.EXCEL_PATH
     })
 
 @app.get("/api/calendar/events")
@@ -1482,19 +1586,18 @@ def book_appointment(req: BookingRequest):
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0)
     """, (req.bono_id, req.client_id, req.client_name, req.client_email, phone, req.date, req.time, dur, req.modality))
 
-    # Regla ANyD: La reserva de consulta se contabiliza de inmediato en el saldo del bono
+    # Regla ANyD: La reserva de consulta se contabiliza de inmediato en el saldo del bono y en Excel
+    remaining = None
     if req.bono_id:
-        cursor.execute("""
-        UPDATE bonos
-        SET used_sessions = used_sessions + 1,
-            status = CASE WHEN used_sessions + 1 >= total_sessions THEN 'Agotado' ELSE 'Activo' END
-        WHERE id = ?
-        """, (req.bono_id,))
-    
-    # Obtener sesiones restantes del bono
-    cursor.execute("SELECT total_sessions, used_sessions FROM bonos WHERE id = ?", (req.bono_id,))
-    bono_row = cursor.fetchone()
-    remaining = (bono_row["total_sessions"] - bono_row["used_sessions"]) if bono_row else None
+        res_b = bono_sync_engine.consume_session_for_direct_booking(
+            conn=conn,
+            bono_id=req.bono_id,
+            appointment_date=req.date,
+            nutri="Román",
+            sync_to_excel=True
+        )
+        if res_b:
+            remaining = res_b["remaining_sessions"]
 
     conn.commit()
     conn.close()
@@ -1815,6 +1918,17 @@ def api_delete_bono(bono_id: int, delete_excel: bool = True):
     unlinked = cursor.rowcount
     cursor.execute("DELETE FROM order_notifications WHERE order_id = ?", (order_id,))
     cursor.execute("DELETE FROM bonos WHERE id = ?", (bono_id,))
+    # Registrar en imap_processed_orders como 'deleted' para que el correo no vuelva a reimportarlo
+    try:
+        email_order_scanner.record_processed_order(
+            conn,
+            order_id=order_id,
+            status="deleted",
+            client_name=bono["client_name"] or "",
+            notes="Eliminado manualmente desde Control de Bonos"
+        )
+    except Exception as e:
+        print(f"[AVISO IMAP] No se pudo marcar #{order_id} como eliminado: {e}")
     conn.commit()
     conn.close()
 
@@ -1927,13 +2041,21 @@ async def api_upload_excel(file: UploadFile = File(...)):
 @app.post("/api/sync-reservio")
 def api_sync_reservio():
     """
-    Sincroniza en caliente todas las reservas desde el feed oficial de Reservio.
+    Sincroniza en caliente todas las reservas desde el feed oficial de Reservio
+    y descuenta automáticamente las consultas utilizadas en los bonos activos.
     """
     try:
         res = sync_reservio_feed.run_reservio_sync()
+        bonos_consumed = res.get("bonos_consumed", 0)
         return {
             "success": True,
-            "message": f"Sincronizadas {res['total']} citas de Reservio ({res['inserted']} nuevas, {res['updated']} actualizadas)."
+            "total": res.get("total", 0),
+            "inserted": res.get("inserted", 0),
+            "updated": res.get("updated", 0),
+            "bonos_linked": res.get("bonos_linked", 0),
+            "bonos_consumed": bonos_consumed,
+            "bonos_details": res.get("bonos_details", []),
+            "message": f"Reservio sincronizado ({res['inserted']} citas nuevas, {res['updated']} actualizadas · {bonos_consumed} consulta(s) descontadas en bonos)."
         }
     except Exception as e:
         return {"success": False, "message": f"Error al sincronizar con Reservio: {str(e)}"}
@@ -1979,6 +2101,19 @@ def manual_booking(req: ManualBookingRequest):
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0, ?, ?)
     """, (bono_id, client_id, req.client_name, req.client_email, req.client_phone, req.date, req.time, dur, req.modality, req.notes, serv))
 
+    # Descontar automáticamente la consulta utilizada en el bono (si no es sesión informativa)
+    bono_msg = ""
+    if bono_id and bono_sync_engine.is_billable_appointment(serv, "Agendada", req.notes):
+        res_b = bono_sync_engine.consume_session_for_direct_booking(
+            conn=conn,
+            bono_id=bono_id,
+            appointment_date=req.date,
+            nutri="Román",
+            sync_to_excel=True
+        )
+        if res_b:
+            bono_msg = f" · Bono #{res_b['order_id']}: {res_b['used_sessions']}/{res_b['total_sessions']} usadas."
+
     conn.commit()
     conn.close()
 
@@ -1993,7 +2128,7 @@ def manual_booking(req: ManualBookingRequest):
             duration_minutes=dur
         )
 
-    return {"success": True, "message": f"Cita para {req.client_name} agendada para el {req.date} a las {req.time} ({dur} min)."}
+    return {"success": True, "message": f"Cita para {req.client_name} agendada para el {req.date} a las {req.time} ({dur} min).{bono_msg}"}
 
 @app.post("/api/calendar/reschedule")
 def reschedule_appointment(req: RescheduleRequest):
@@ -2193,6 +2328,7 @@ async def woocommerce_webhook(request: Request):
 
 class CreateBonoRequest(BaseModel):
     client_name: str
+    buyer_name: Optional[str] = ""
     email: Optional[str] = ""
     phone: Optional[str] = ""
     tipo_bono: str = "Deportiva 3"
@@ -2203,6 +2339,7 @@ class CreateBonoRequest(BaseModel):
     fecha_compra: Optional[str] = None
     centro: Optional[str] = "ANYD"
     nutri: Optional[str] = "Román"
+    order_note: Optional[str] = ""
     consume_first_session: Optional[bool] = False
 
 class ConsumeBonoSessionRequest(BaseModel):
@@ -2214,6 +2351,8 @@ class ConsumeBonoSessionRequest(BaseModel):
 class UpdateBonoRequest(BaseModel):
     order_id: Optional[str] = None
     client_name: Optional[str] = None
+    buyer_name: Optional[str] = None
+    order_note: Optional[str] = None
     tipo_bono: Optional[str] = None
     total_sessions: Optional[int] = None
     used_sessions: Optional[int] = None
@@ -2280,11 +2419,16 @@ def api_crear_bono(req: CreateBonoRequest):
     init_used = 1 if req.consume_first_session else 0
     init_status = "Completado" if init_used >= num_sessions else "Activo"
 
+    buyer_name = (req.buyer_name or "").strip() or client_name
+    order_note = (req.order_note or "").strip()
+
     cursor.execute("""
-    INSERT INTO bonos (order_id, client_id, client_name, client_email, tipo_bono, total_sessions, used_sessions, purchase_date, price, status, centro, forma_pago, nutri)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO bonos (order_id, client_id, client_name, client_email, client_phone, buyer_name, order_note, source, tipo_bono, total_sessions, used_sessions, purchase_date, price, status, centro, forma_pago, nutri)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(order_id) DO UPDATE SET
         client_name = excluded.client_name,
+        buyer_name = CASE WHEN excluded.buyer_name != '' THEN excluded.buyer_name ELSE bonos.buyer_name END,
+        order_note = CASE WHEN excluded.order_note != '' THEN excluded.order_note ELSE bonos.order_note END,
         tipo_bono = excluded.tipo_bono,
         total_sessions = excluded.total_sessions,
         used_sessions = excluded.used_sessions,
@@ -2292,7 +2436,7 @@ def api_crear_bono(req: CreateBonoRequest):
         price = excluded.price,
         forma_pago = excluded.forma_pago,
         centro = excluded.centro
-    """, (order_id, client_id, client_name, email, req.tipo_bono, num_sessions, init_used, str(fecha)[:10], float(req.price or 0.0), init_status, req.centro or "ANYD", req.forma_pago or "Transferencia", req.nutri or "Román"))
+    """, (order_id, client_id, client_name, email, phone, buyer_name, order_note, req.tipo_bono, num_sessions, init_used, str(fecha)[:10], float(req.price or 0.0), init_status, req.centro or "ANYD", req.forma_pago or "Transferencia", req.nutri or "Román"))
 
     cursor.execute("SELECT id FROM bonos WHERE order_id = ?", (order_id,))
     bono_row = cursor.fetchone()
@@ -2425,6 +2569,10 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
     old_order_id = bono["order_id"]
     order_id = (req.order_id if req.order_id is not None else bono["order_id"]).strip()
     client_name = (req.client_name if req.client_name is not None else bono["client_name"]).strip()
+    existing_buyer = bono["buyer_name"] if "buyer_name" in bono.keys() and bono["buyer_name"] else ""
+    existing_note = bono["order_note"] if "order_note" in bono.keys() and bono["order_note"] else ""
+    buyer_name = (req.buyer_name if req.buyer_name is not None else existing_buyer).strip()
+    order_note = (req.order_note if req.order_note is not None else existing_note).strip()
     tipo_bono = (req.tipo_bono if req.tipo_bono is not None else bono["tipo_bono"]).strip()
     tot = int(req.total_sessions if req.total_sessions is not None else (bono["total_sessions"] or 3))
     used = int(req.used_sessions if req.used_sessions is not None else (bono["used_sessions"] or 0))
@@ -2441,11 +2589,11 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
 
     cursor.execute("""
         UPDATE bonos
-        SET order_id = ?, client_name = ?, tipo_bono = ?, total_sessions = ?,
+        SET order_id = ?, client_name = ?, buyer_name = ?, order_note = ?, tipo_bono = ?, total_sessions = ?,
             used_sessions = ?, price = ?, forma_pago = ?, centro = ?,
             purchase_date = ?, status = ?
         WHERE id = ?
-    """, (order_id, client_name, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, bono_id))
+    """, (order_id, client_name, buyer_name, order_note, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, bono_id))
 
     # Si se redujo used_sessions manualmente, desvincular citas sobrantes vinculadas a este bono
     cursor.execute("SELECT id FROM appointments WHERE bono_id = ? ORDER BY appointment_date ASC, id ASC", (bono_id,))
@@ -2481,6 +2629,8 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
         "bono_id": bono_id,
         "order_id": order_id,
         "client_name": client_name,
+        "buyer_name": buyer_name,
+        "order_note": order_note,
         "tipo_bono": tipo_bono,
         "used_sessions": used,
         "total_sessions": tot,
@@ -2528,13 +2678,93 @@ def api_imap_status():
     }
 
 @app.post("/api/imap/scan-orders")
-def api_imap_scan_orders(mark_as_read: bool = False, max_messages: int = 25):
+def api_imap_scan_orders(mark_as_read: bool = False, max_messages: int = 35, dry_run: bool = False):
     """
     Sondea la cuenta info@anyd.es en mail.anyd.es:993,
-    extrae nuevos pedidos de WooCommerce y los registra en Excel y en la BD.
+    contrasta contra BD, Excel y pedidos ya procesados/cancelados,
+    e integra únicamente los pedidos de bonos NUEVOS.
     """
-    res = email_order_scanner.scan_imap_orders(mark_as_read=mark_as_read, max_messages=max_messages)
+    res = email_order_scanner.scan_imap_orders(mark_as_read=mark_as_read, max_messages=max_messages, dry_run=dry_run)
+    # Tras integrar bonos nuevos, reconciliar si ya tenían alguna cita agendada en Reservio/Agenda
+    if res.get("status") == "success" and not dry_run and res.get("new_orders_count", 0) > 0:
+        try:
+            usage = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+            res["bono_usage"] = usage
+        except Exception as e:
+            print(f"[AVISO RECONCILE POST-IMAP] {e}")
     return res
+
+@app.post("/api/bonos/reconcile-appointments")
+def api_reconcile_bonos_appointments(include_reservio: bool = True):
+    """
+    Sincroniza Reservio (opcional) y marca automáticamente como consultas utilizadas
+    todas las citas (de Reservio y del gestor de citas del agente) en los bonos activos.
+    """
+    reservio_res = None
+    if include_reservio:
+        try:
+            reservio_res = sync_reservio_feed.run_reservio_sync()
+        except Exception as e:
+            reservio_res = {"error": str(e), "inserted": 0, "updated": 0, "bonos_consumed": 0, "bonos_details": []}
+
+    # Reconciliar también citas locales del gestor de citas del agente
+    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+
+    # Combinar detalles de consultas consumidas (Reservio + Agenda local)
+    all_consumed = list((reservio_res or {}).get("bonos_details", [])) + list(usage_res.get("consumed_details", []))
+    total_consumed = len(all_consumed)
+
+    return {
+        "success": True,
+        "reservio": reservio_res,
+        "consumed_count": total_consumed,
+        "consumed_details": all_consumed,
+        "message": (
+            f"Citas sincronizadas: {total_consumed} consulta(s) nueva(s) marcada(s) como utilizada(s) en los bonos."
+            if total_consumed > 0
+            else "Citas al día: todas las consultas de Reservio y Agenda ya estaban descontadas en sus bonos."
+        )
+    }
+
+@app.post("/api/bonos/sync-all")
+def api_bonos_sync_all(max_messages: int = 35):
+    """
+    Sincronización integral en 1 clic desde Control de Bonos:
+    1) Contrasta info@anyd.es e integra SOLO pedidos de bonos NUEVOS (sin repetir anteriores).
+    2) Sincroniza Reservio y cruza con el gestor de citas del agente para marcar
+       automáticamente las consultas utilizadas en cada bono (BD + Excel).
+    """
+    imap_res = email_order_scanner.scan_imap_orders(mark_as_read=False, max_messages=max_messages, dry_run=False)
+
+    reservio_res = None
+    reservio_error = None
+    try:
+        reservio_res = sync_reservio_feed.run_reservio_sync()
+    except Exception as e:
+        reservio_error = str(e)
+        reservio_res = {"inserted": 0, "updated": 0, "bonos_consumed": 0, "bonos_details": []}
+
+    # Pase final de reconciliación (citas locales del agente + nuevos bonos recién entrados)
+    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+
+    consumed_details = list((reservio_res or {}).get("bonos_details", [])) + list(usage_res.get("consumed_details", []))
+    new_orders = imap_res.get("new_orders", []) if imap_res.get("status") == "success" else []
+
+    return {
+        "success": True,
+        "imap": imap_res,
+        "new_orders_count": len(new_orders),
+        "new_orders": new_orders,
+        "skipped_existing_count": imap_res.get("skipped_existing_count", 0),
+        "reservio": reservio_res,
+        "reservio_error": reservio_error,
+        "consumed_count": len(consumed_details),
+        "consumed_details": consumed_details,
+        "message": (
+            f"Sincronización completa: {len(new_orders)} bono(s) nuevo(s) desde info@anyd.es · "
+            f"{len(consumed_details)} consulta(s) marcada(s) como utilizada(s)."
+        )
+    }
 
 # --- ENDPOINTS DE NOTIFICACIONES DE NUEVOS PEDIDOS (UI BANNER) ---
 

@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Bonos · ANyD CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261204">
+</head>
+<body>
+<div class="crm-shell">
+    {% set active_nav = 'bonos' %}
+    {% include '_sidebar.html' %}
+
+    <!-- =====================================================================
+         ÁREA PRINCIPAL DE TRABAJO
+         ===================================================================== -->
+    <div class="crm-main">
+        <!-- TOPBAR MINIMALISTA -->
+        <header class="crm-topbar">
+            <div class="crm-topbar-left">
+                <h1 class="crm-page-title">Control de Bonos</h1>
+                <span class="crm-sync-indicator" id="excel-sync-status-badge" title="{{ active_excel_path }}">
+                    <span class="crm-status-dot" id="excel-sync-dot"></span>
+                    <span id="excel-sync-text">{{ active_excel_name }}</span>
+                </span>
+            </div>
+
+            <div class="crm-topbar-actions">
+                <button type="button" class="btn btn-secondary" onclick="openCreateDrawer()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Nuevo bono</span>
+                </button>
+
+                <div class="dropdown-wrap">
+                    <button type="button" class="btn btn-secondary" onclick="toggleMoreMenu(event)" id="btn-more-actions">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                        <span>Sincronizar</span>
+                    </button>
+                    <div class="dropdown-menu" id="more-actions-menu">
+                        <button type="button" class="dropdown-item" onclick="triggerImapScan()" id="btn-scan-imap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <span>Revisar solo correo info@anyd.es</span>
+                        </button>
+                        <button type="button" class="dropdown-item" onclick="triggerReconcileCitas()" id="btn-reconcile-citas">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+                            <span>Marcar citas (Reservio + Agenda)</span>
+                        </button>
+                        <div class="dropdown-sep"></div>
+                        <button type="button" class="dropdown-item" onclick="triggerExcelSync()" id="btn-sync-excel">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span>Reimportar desde Excel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="triggerBonosSyncAll()" id="btn-sync-all-bonos" title="Comprueba pedidos nuevos en info@anyd.es (sin duplicar) y descuenta citas de Reservio y Agenda">
+                    <svg id="sync-all-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    <span id="sync-all-label">Actualizar correo y citas</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="crm-content">
+            <!-- PANEL DE RESULTADO DE SINCRONIZACIÓN (PERSISTENTE TRAS RECARGA) -->
+            <section id="bonos-sync-report-panel" class="sync-report" aria-live="polite"></section>
+
+            <!-- FRANJA DE MÉTRICAS (ESTILO STRIPE) -->
+            <section class="metric-strip" aria-label="Resumen de bonos">
+                <div class="metric-cell active" id="metric-activos" onclick="setStateFilter('activos')">
+                    <div class="metric-label"><span>Bonos activos</span></div>
+                    <div class="metric-value" id="kpi-val-activos">{{ stats.active_bonos }}</div>
+                    <div class="metric-sub tabular">{{ stats.total_available_sessions }} sesiones disponibles</div>
+                </div>
+                <div class="metric-cell" id="metric-ultima" onclick="setStateFilter('ultima')">
+                    <div class="metric-label"><span>Última sesión</span></div>
+                    <div class="metric-value" id="kpi-val-ultima">{{ stats.last_session_bonos }}</div>
+                    <div class="metric-sub">1 consulta restante · renovar</div>
+                </div>
+                <div class="metric-cell" id="metric-nuevo" onclick="setStateFilter('nuevo')">
+                    <div class="metric-label"><span>Sin estrenar</span></div>
+                    <div class="metric-value" id="kpi-val-nuevo">{{ stats.unstarted_bonos }}</div>
+                    <div class="metric-sub">0 consultas utilizadas</div>
+                </div>
+                <div class="metric-cell" id="metric-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
+                    <div class="metric-label"><span>Citas sin bono</span></div>
+                    <div class="metric-value" id="kpi-val-pendientes">{{ stats.pending_bono_appts }}</div>
+                    <div class="metric-sub">Pendientes de vincular</div>
+                </div>
+            </section>
+
+            <!-- CONTENEDOR PRINCIPAL DE TABLA Y FILTROS -->
+            <section class="surface-card">
+                <div class="toolbar">
+                    <div class="toolbar-row">
+                        <div class="segmented-tabs" role="tablist">
+                            <button type="button" class="seg-tab active" id="tab-activos" onclick="setStateFilter('activos')">
+                                Activos <span class="seg-count" id="cnt-activos">{{ stats.active_bonos }}</span>
+                            </button>
+                            <button type="button" class="seg-tab" id="tab-nuevo" onclick="setStateFilter('nuevo')">
+                                Sin estrenar <span class="seg-count" id="cnt-nuevo">{{ stats.unstarted_bonos }}</span>
+                            </button>
+                            <button type="button" class="seg-tab" id="tab-ultima" onclick="setStateFilter('ultima')">
+                                Última sesión <span class="seg-count" id="cnt-ultima">{{ stats.last_session_bonos }}</span>
+                            </button>
+                            <button type="button" class="seg-tab" id="tab-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
+                                Citas sin bono <span class="seg-count" id="cnt-pendientes">{{ stats.pending_bono_appts }}</span>
+                            </button>
+                            <button type="button" class="seg-tab" id="tab-completados" onclick="setStateFilter('completados')">
+                                Agotados <span class="seg-count" id="cnt-completados">{{ stats.completed_bonos }}</span>
+                            </button>
+                        </div>
+
+                        <div class="toolbar-controls">
+                            <div class="search-field">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="bonos-search" class="input-control" placeholder="Buscar paciente, comprador, #pedido..." oninput="applyFilters()">
+                                <button type="button" id="btn-clear-search" class="search-clear" onclick="clearSearch()" title="Limpiar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+
+                            <select id="filter-centro" class="select-control" onchange="applyFilters()" aria-label="Filtrar por centro">
+                                <option value="">Todos los centros</option>
+                                <option value="anyd">ANYD</option>
+                                <option value="catedral">CF La Catedral</option>
+                                <option value="tracius">Tracius</option>
+                            </select>
+
+                            <select id="sort-select" class="select-control" onchange="applySort(this.value)" aria-label="Ordenar listado">
+                                <option value="fecha_desc">Orden: Fecha compra (recientes)</option>
+                                <option value="pedido_desc">Orden: Nº Pedido (recientes)</option>
+                                <option value="nombre_asc">Orden: Paciente (A–Z)</option>
+                                <option value="restantes_asc">Orden: Menos sesiones restantes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- LEYENDA INTERACTIVA DE LOS 6 TIPOS DE BONO POR COLOR -->
+                    <div class="toolbar-row" style="padding-top:2px;">
+                        <div class="bono-legend" role="group" aria-label="Filtrar por tipo de bono">
+                            <span class="bono-legend-label">Tipos de bono:</span>
+                            <button type="button" class="legend-chip active" data-bkey="" onclick="setBonoTypeFilter('')">Todos</button>
+                            <button type="button" class="legend-chip" data-bkey="individual" onclick="setBonoTypeFilter('individual')">
+                                <span class="legend-dot" style="background:var(--bono-individual-dot);"></span>Sesión Individual · 1
+                            </button>
+                            <button type="button" class="legend-chip" data-bkey="deportiva_3" onclick="setBonoTypeFilter('deportiva_3')">
+                                <span class="legend-dot" style="background:var(--bono-dep3-dot);"></span>Deportiva 3 · 3
+                            </button>
+                            <button type="button" class="legend-chip" data-bkey="deportiva_5" onclick="setBonoTypeFilter('deportiva_5')">
+                                <span class="legend-dot" style="background:var(--bono-dep5-dot);"></span>Deportiva 5 · 5
+                            </button>
+                            <button type="button" class="legend-chip" data-bkey="clinica_3" onclick="setBonoTypeFilter('clinica_3')">
+                                <span class="legend-dot" style="background:var(--bono-cli3-dot);"></span>Clínica 3 · 3
+                            </button>
+                            <button type="button" class="legend-chip" data-bkey="clinica_5" onclick="setBonoTypeFilter('clinica_5')">
+                                <span class="legend-dot" style="background:var(--bono-cli5-dot);"></span>Clínica 5 · 5
+                            </button>
+                            <button type="button" class="legend-chip" data-bkey="competicion" onclick="setBonoTypeFilter('competicion')">
+                                <span class="legend-dot" style="background:var(--bono-comp-dot);"></span>Competición y Oposiciones · 4
+                            </button>
+                        </div>
+                        <span id="visible-counter" style="font-size:11.5px; color:var(--text-muted);" class="tabular"></span>
+                    </div>
+                </div>
+
+                <!-- VISTA CITAS SIN BONO (OCULTA SALVO TAB 'citas_sin_bono') -->
+                <div id="pending-appts-view" style="display:none;">
+                    <div id="pending-appts-container" class="pending-grid">
+                        <div class="empty-state" style="grid-column:1/-1;">Cargando citas pendientes de bono...</div>
+                    </div>
+                </div>
+
+                <!-- TABLA PRINCIPAL DE BONOS -->
+                <div id="bonos-table-view" class="table-wrap">
+                    <table class="crm-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="applySort('pedido_desc')">Pedido</th>
+                                <th class="sortable" onclick="applySort('nombre_asc')">Paciente y Comprador</th>
+                                <th>Tipo de bono</th>
+                                <th class="sortable" onclick="applySort('fecha_desc')">Fecha compra</th>
+                                <th class="num">Importe</th>
+                                <th class="sortable" onclick="applySort('restantes_asc')" style="min-width:270px;">Consultas utilizadas</th>
+                                <th class="num">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bonos-tbody">
+                            {% for b in bonos %}
+                            {% set rem = b.remaining_sessions %}
+                            <tr class="bono-row"
+                                id="bono-row-{{ b.id }}"
+                                onclick="openDetailDrawer({{ b.id }})"
+                                data-id="{{ b.id }}"
+                                data-order-id="{{ b.order_id }}"
+                                data-fullname="{{ b.client_name }}"
+                                data-buyer="{{ b.buyer_name or '' }}"
+                                data-email="{{ b.client_email or '' }}"
+                                data-phone="{{ b.client_phone or '' }}"
+                                data-note="{{ b.order_note or '' }}"
+                                data-product="{{ b.product_raw or '' }}"
+                                data-source="{{ b.source or 'manual' }}"
+                                data-tipo="{{ b.tipo_bono }}"
+                                data-bkey="{{ b.bono_key }}"
+                                data-centro="{{ (b.centro or 'ANYD')|lower }}"
+                                data-centro-raw="{{ b.centro or 'ANYD' }}"
+                                data-date="{{ b.purchase_date or '' }}"
+                                data-date-display="{{ b.purchase_date_display }}"
+                                data-price="{{ b.price or 0 }}"
+                                data-pago="{{ b.forma_pago or 'Online' }}"
+                                data-used="{{ b.used_sessions }}"
+                                data-total="{{ b.total_sessions }}"
+                                data-remaining="{{ rem }}"
+                                data-status="{{ b.status }}"
+                                data-state="{{ b.computed_state }}"
+                                data-search="{{ (b.client_name ~ ' ' ~ (b.buyer_name or '') ~ ' ' ~ b.order_id ~ ' ' ~ b.tipo_bono ~ ' ' ~ (b.client_email or '') ~ ' ' ~ (b.client_phone or '') ~ ' ' ~ (b.centro or '') ~ ' ' ~ (b.order_note or ''))|lower }}"
+                                style="{% if b.computed_state == 'completado' %}display:none;{% endif %}">
+
+                                <!-- 1. PEDIDO -->
+                                <td style="white-space:nowrap;">
+                                    <div class="order-code {% if b.is_ficticio %}ficticio{% endif %}">#{{ b.order_id }}</div>
+                                    <div class="meta-tags">
+                                        <span class="tag-subtle">{{ b.centro or 'ANYD' }}</span>
+                                        {% if b.source == 'email' %}
+                                        <span class="tag-mail" title="Importado desde info@anyd.es">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                            Correo
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <!-- 2. PACIENTE Y COMPRADOR -->
+                                <td>
+                                    <div class="client-primary">{{ b.client_name }}</div>
+                                    {% if b.buyer_name %}
+                                    <div class="buyer-tag {% if b.buyer_name|lower != b.client_name|lower %}diff{% endif %}">
+                                        Comprador: {{ b.buyer_name }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="client-sub">
+                                        {% if b.client_phone %}<span class="tabular">{{ b.client_phone }}</span>{% endif %}
+                                        {% if b.client_email %}<span>{{ b.client_email }}</span>{% endif %}
+                                    </div>
+                                    {% if b.order_note %}
+                                    <div class="order-note-line">{{ b.order_note }}</div>
+                                    {% endif %}
+                                </td>
+
+                                <!-- 3. TIPO DE BONO (6 COLORES DIFERENCIADOS) -->
+                                <td>
+                                    <span class="bono-pill bono-type-{{ b.bono_key }}" {% if b.product_raw %}title="{{ b.product_raw }}"{% endif %}>
+                                        <span class="bono-pill-dot"></span>
+                                        <span>{{ b.bono_label }}</span>
+                                        <span class="bono-pill-ses">· {{ b.total_sessions }}</span>
+                                    </span>
+                                </td>
+
+                                <!-- 4. FECHA COMPRA (EXACTA DEL CORREO · DD/MM/YYYY) -->
+                                <td class="tabular" style="white-space:nowrap; color:var(--text-secondary);">
+                                    {{ b.purchase_date_display }}
+                                </td>
+
+                                <!-- 5. IMPORTE Y FORMA DE PAGO -->
+                                <td class="num" style="white-space:nowrap;">
+                                    <div class="amount-val">
+                                        {% if b.price and b.price > 0 %}
+                                            {% if b.price == (b.price|int) %}{{ b.price|int }} €{% else %}{{ ("%.2f"|format(b.price))|replace(".", ",") }} €{% endif %}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </div>
+                                    <div class="amount-sub">{{ b.forma_pago or 'Online' }}</div>
+                                </td>
+
+                                <!-- 6. CONSULTAS UTILIZADAS -->
+                                <td onclick="event.stopPropagation()">
+                                    <div class="session-head">
+                                        <span class="session-ratio">{{ b.used_sessions }}<span> / {{ b.total_sessions }}</span></span>
+                                        {% if rem == 0 %}
+                                            <span class="status-badge done">Agotado</span>
+                                        {% elif rem == 1 %}
+                                            <span class="status-badge warn">Queda 1</span>
+                                        {% else %}
+                                            <span class="status-badge ok">Quedan {{ rem }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="session-slots">
+                                        {% set ns = namespace(next_found=false) %}
+                                        {% for s in b.consultation_slots %}
+                                            {% if s.is_done %}
+                                                <span class="slot-chip used" onclick="openDetailDrawer({{ b.id }})" title="Consulta {{ s.slot_number }} · {{ s.date or 'Registrada' }} · {{ s.source or 'Registrada' }}">
+                                                    {{ s.short_date }}{% if s.source in ['Reservio', 'Agenda'] %}<span class="slot-src">· {{ s.source }}</span>{% endif %}
+                                                </span>
+                                            {% elif not ns.next_found %}
+                                                {% set ns.next_found = true %}
+                                                <button type="button" class="slot-chip next" onclick="openSignDrawer({{ b.id }}, {{ s.slot_number }})" title="Marcar consulta {{ s.slot_number }} como utilizada">
+                                                    + Firmar {{ s.slot_number }}ª
+                                                </button>
+                                            {% else %}
+                                                <span class="slot-chip free">{{ s.slot_number }}ª libre</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </td>
+
+                                <!-- 7. ACCIONES DISCRETAS -->
+                                <td class="num" style="white-space:nowrap;" onclick="event.stopPropagation()">
+                                    <div class="row-actions">
+                                        <button type="button" class="btn btn-ghost btn-icon" onclick="openDetailDrawer({{ b.id }})" title="Ver detalle y editar bono">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        </button>
+                                        <a href="/consulta?client={{ b.client_name|urlencode }}" class="btn btn-ghost btn-icon" title="Abrir ficha clínica">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                        </a>
+                                        <button type="button" class="btn btn-danger-ghost btn-icon" onclick="deleteBono({{ b.id }}, '{{ b.order_id }}', '{{ b.client_name|replace("'", "\\'") }}')" title="Eliminar bono (no volverá a importarse del correo)">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            <tr id="empty-row" style="display:none; cursor:default;">
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-state-title">Sin bonos en esta vista</div>
+                                        <div>Ajusta los filtros o pulsa «Actualizar correo y citas» para comprobar si han entrado pedidos nuevos.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- =========================================================================
+     BACKDROP COMPARTIDO Y SLIDE-OVER DRAWERS
+     ========================================================================= -->
+<div id="drawer-backdrop" class="drawer-backdrop" onclick="closeAllDrawers()"></div>
+
+<!-- DRAWER 1: DETALLE Y EDICIÓN DE BONO -->
+<aside id="detail-drawer" class="drawer-panel" aria-label="Detalle y edición de bono">
+    <div class="drawer-header">
+        <div>
+            <h2 class="drawer-title" id="dd-title">Bono #—</h2>
+            <div class="drawer-subtitle" id="dd-subtitle">—</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeAllDrawers()" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <div class="drawer-body">
+        <input type="hidden" id="dd-id">
+
+        <!-- Desglose de sesiones -->
+        <div>
+            <div class="drawer-section-title">Consultas del bono</div>
+            <div id="dd-slots-list" class="slot-detail-list"></div>
+        </div>
+
+        <!-- Edición limpia -->
+        <div>
+            <div class="drawer-section-title">Datos del pedido y bono</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="dd-order-id">Nº Pedido</label>
+                        <input type="text" id="dd-order-id" class="input-control tabular">
+                    </div>
+                    <div class="field">
+                        <label for="dd-date">Fecha de compra</label>
+                        <input type="date" id="dd-date" class="input-control tabular">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="dd-client-name">Paciente / Deportista</label>
+                    <input type="text" id="dd-client-name" class="input-control">
+                </div>
+
+                <div class="field">
+                    <label for="dd-buyer-name">Quién lo ha comprado (Comprador)</label>
+                    <input type="text" id="dd-buyer-name" class="input-control" placeholder="Titular de la compra">
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="dd-tipo">Tipo de bono</label>
+                        <select id="dd-tipo" class="select-control" onchange="onTipoSelectChange('dd')">
+                            <option value="Consulta Suelta">Sesión Individual (1)</option>
+                            <option value="Deportiva 3">Deportiva 3 (3)</option>
+                            <option value="Deportiva 5">Deportiva 5 (5)</option>
+                            <option value="Bono Clínica 3">Clínica 3 (3)</option>
+                            <option value="Bono Clínica 5">Clínica 5 (5)</option>
+                            <option value="COMPETICIÓN">Competición y Oposiciones (4)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="dd-status">Estado</label>
+                        <select id="dd-status" class="select-control">
+                            <option value="Activo">Activo</option>
+                            <option value="Completado">Agotado / Completado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="field">
+                        <label for="dd-used">Usadas</label>
+                        <input type="number" id="dd-used" class="input-control tabular" min="0" max="10">
+                    </div>
+                    <div class="field">
+                        <label for="dd-total">Totales</label>
+                        <input type="number" id="dd-total" class="input-control tabular" min="1" max="10">
+                    </div>
+                    <div class="field">
+                        <label for="dd-price">Importe (€)</label>
+                        <input type="number" id="dd-price" class="input-control tabular" step="0.01">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="field">
+                        <label for="dd-pago">Forma de pago</label>
+                        <select id="dd-pago" class="select-control">
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Bizum">Bizum</option>
+                            <option value="Online">Online</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="dd-centro">Centro</label>
+                        <select id="dd-centro" class="select-control">
+                            <option value="ANYD">ANYD</option>
+                            <option value="Catedral">CF La Catedral</option>
+                            <option value="Tracius">Tracius</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="dd-note">Nota del pedido</label>
+                    <input type="text" id="dd-note" class="input-control" placeholder="Observaciones del pedido...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="drawer-footer">
+        <div style="display:flex; gap:6px;">
+            <a id="dd-link-ficha" href="/consulta" class="btn btn-secondary btn-sm">Ficha</a>
+            <a id="dd-link-tanita" href="/tanita" class="btn btn-secondary btn-sm">Tanita</a>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllDrawers()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="saveDetailDrawer()" id="btn-save-detail">Guardar cambios</button>
+        </div>
+    </div>
+</aside>
+
+<!-- DRAWER 2: NUEVO BONO MANUAL -->
+<aside id="create-drawer" class="drawer-panel" aria-label="Nuevo bono manual">
+    <div class="drawer-header">
+        <div>
+            <h2 class="drawer-title">Nuevo bono manual</h2>
+            <div class="drawer-subtitle">Se guarda en la base de datos y en el archivo Excel.</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeAllDrawers()" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <div class="drawer-body">
+        <div class="field">
+            <label for="nb-client-name">Paciente / Deportista</label>
+            <input type="text" id="nb-client-name" list="clients-datalist" class="input-control" placeholder="Nombre y apellidos">
+            <datalist id="clients-datalist">
+                {% for c in clients_list %}
+                <option value="{{ c.fullname }}"></option>
+                {% endfor %}
+            </datalist>
+        </div>
+
+        <div class="field">
+            <label for="nb-buyer-name">Quién lo ha comprado (opcional si es el mismo)</label>
+            <input type="text" id="nb-buyer-name" class="input-control" placeholder="Mismo que el paciente">
+        </div>
+
+        <div class="form-grid-2">
+            <div class="field">
+                <label for="nb-email">Email</label>
+                <input type="email" id="nb-email" class="input-control" placeholder="paciente@email.com">
+            </div>
+            <div class="field">
+                <label for="nb-phone">Teléfono</label>
+                <input type="text" id="nb-phone" class="input-control tabular" placeholder="600 000 000">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="field">
+                <label for="nb-tipo">Tipo de bono</label>
+                <select id="nb-tipo" class="select-control" onchange="onTipoSelectChange('nb')">
+                    <option value="Deportiva 3">Deportiva 3 (3 sesiones)</option>
+                    <option value="Deportiva 5">Deportiva 5 (5 sesiones)</option>
+                    <option value="Bono Clínica 3">Clínica 3 (3 sesiones)</option>
+                    <option value="Bono Clínica 5">Clínica 5 (5 sesiones)</option>
+                    <option value="COMPETICIÓN">Competición y Oposiciones (4 sesiones)</option>
+                    <option value="Consulta Suelta">Sesión Individual (1 consulta)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="nb-total">Sesiones</label>
+                <input type="number" id="nb-total" class="input-control tabular" value="3" min="1" max="10">
+            </div>
+        </div>
+
+        <div class="form-grid-3">
+            <div class="field">
+                <label for="nb-price">Importe (€)</label>
+                <input type="number" id="nb-price" class="input-control tabular" value="159" step="0.01">
+            </div>
+            <div class="field">
+                <label for="nb-pago">Pago</label>
+                <select id="nb-pago" class="select-control">
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Tarjeta">Tarjeta</option>
+                    <option value="Bizum">Bizum</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="nb-centro">Centro</label>
+                <select id="nb-centro" class="select-control">
+                    <option value="ANYD">ANYD</option>
+                    <option value="Catedral">CF La Catedral</option>
+                    <option value="Tracius">Tracius</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="field">
+                <label for="nb-date">Fecha de compra</label>
+                <input type="date" id="nb-date" class="input-control tabular">
+            </div>
+            <div class="field">
+                <label for="nb-order-id">Nº Pedido (opcional)</label>
+                <input type="text" id="nb-order-id" class="input-control tabular" placeholder="Automático si vacío">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="nb-note">Nota del pedido</label>
+            <input type="text" id="nb-note" class="input-control" placeholder="Observaciones...">
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-secondary); cursor:pointer;">
+            <input type="checkbox" id="nb-consume-first">
+            <span>Marcar 1ª consulta como realizada hoy</span>
+        </label>
+    </div>
+
+    <div class="drawer-footer">
+        <span></span>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllDrawers()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="submitCreateBono()" id="btn-submit-create">Crear bono</button>
+        </div>
+    </div>
+</aside>
+
+<!-- DRAWER 3: FIRMAR CONSULTA UTILIZADA -->
+<aside id="sign-drawer" class="drawer-panel" style="width:400px;" aria-label="Firmar consulta">
+    <div class="drawer-header">
+        <div>
+            <h2 class="drawer-title" id="sd-title">Marcar consulta utilizada</h2>
+            <div class="drawer-subtitle" id="sd-subtitle">—</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="closeAllDrawers()" title="Cerrar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <div class="drawer-body">
+        <input type="hidden" id="sd-bono-id">
+        <div class="field">
+            <label for="sd-date">Fecha de la consulta</label>
+            <input type="date" id="sd-date" class="input-control tabular">
+        </div>
+        <div class="field">
+            <label for="sd-modality">Modalidad</label>
+            <select id="sd-modality" class="select-control">
+                <option value="Presencial">Presencial</option>
+                <option value="Online">Online</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sd-notes">Nota clínica breve (opcional)</label>
+            <input type="text" id="sd-notes" class="input-control" placeholder="Ej. Revisión antropometría y ajuste patrón">
+        </div>
+    </div>
+
+    <div class="drawer-footer">
+        <span></span>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeAllDrawers()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="submitSignSession()" id="btn-submit-sign">Confirmar consulta</button>
+        </div>
+    </div>
+</aside>
+
+<!-- TOAST -->
+<div id="crm-toast" class="crm-toast" role="status"></div>
+
+<!-- DATOS DE SESIONES SERIALIZADOS PARA EL DRAWER -->
+<script id="bonos-slots-data" type="application/json">
+{{ bonos_slots_json | safe }}
+</script>
+
+<script>
+    const BONO_DEFAULTS = {
+        'Consulta Suelta': { sessions: 1, price: 60, key: 'individual', label: 'Sesión Individual' },
+        'Deportiva 3':     { sessions: 3, price: 159, key: 'deportiva_3', label: 'Deportiva 3' },
+        'Deportiva 5':     { sessions: 5, price: 249, key: 'deportiva_5', label: 'Deportiva 5' },
+        'Bono Clínica 3':  { sessions: 3, price: 159, key: 'clinica_3', label: 'Clínica 3' },
+        'Bono Clínica 5':  { sessions: 5, price: 249, key: 'clinica_5', label: 'Clínica 5' },
+        'COMPETICIÓN':     { sessions: 4, price: 289, key: 'competicion', label: 'Competición y Oposiciones' }
+    };
+
+    let BONOS_SLOTS = {};
+    try {
+        BONOS_SLOTS = JSON.parse(document.getElementById('bonos-slots-data').textContent || '{}');
+    } catch (e) { BONOS_SLOTS = {}; }
+
+    let currentStateFilter = 'activos';
+    let currentBonoKeyFilter = '';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtEuro(v) {
+        const n = parseFloat(v || 0);
+        if (isNaN(n) || n === 0) return '—';
+        return Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`;
+    }
+
+    function fmtDateES(iso) {
+        if (!iso) return '—';
+        const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+    }
+
+    function showToast(msg, type = 'ok') {
+        const el = document.getElementById('crm-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'crm-toast visible' + (type === 'warn' ? ' warn' : '');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.classList.remove('visible'); }, 4200);
+    }
+
+    function toggleMoreMenu(ev) {
+        if (ev) ev.stopPropagation();
+        document.getElementById('more-actions-menu')?.classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+        document.getElementById('more-actions-menu')?.classList.remove('open');
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllDrawers();
+    });
+
+    /* ================= FILTRADO Y ORDENACIÓN ================= */
+    function setStateFilter(state) {
+        currentStateFilter = state;
+        document.querySelectorAll('.seg-tab').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + state)?.classList.add('active');
+        document.querySelectorAll('.metric-cell').forEach(c => c.classList.remove('active'));
+        document.getElementById('metric-' + state)?.classList.add('active');
+
+        const isPending = (state === 'citas_sin_bono');
+        document.getElementById('pending-appts-view').style.display = isPending ? 'block' : 'none';
+        document.getElementById('bonos-table-view').style.display = isPending ? 'none' : 'block';
+
+        if (isPending) {
+            loadPendingBonos();
+        } else {
+            applyFilters();
+        }
+    }
+
+    function setBonoTypeFilter(bkey) {
+        currentBonoKeyFilter = bkey;
+        document.querySelectorAll('.legend-chip').forEach(ch => {
+            ch.classList.toggle('active', ch.getAttribute('data-bkey') === bkey);
+        });
+        if (currentStateFilter === 'citas_sin_bono') {
+            setStateFilter('activos');
+        } else {
+            applyFilters();
+        }
+    }
+
+    function clearSearch() {
+        const inp = document.getElementById('bonos-search');
+        if (inp) inp.value = '';
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const q = (document.getElementById('bonos-search')?.value || '').trim().toLowerCase();
+        const centro = (document.getElementById('filter-centro')?.value || '').toLowerCase();
+        document.getElementById('btn-clear-search')?.classList.toggle('visible', q.length > 0);
+
+        const rows = Array.from(document.querySelectorAll('#bonos-tbody tr.bono-row'));
+        let visible = 0;
+
+        rows.forEach(row => {
+            const st = row.getAttribute('data-state');
+            const bkey = row.getAttribute('data-bkey');
+            const rc = row.getAttribute('data-centro');
+            const hay = row.getAttribute('data-search') || '';
+
+            let ok = true;
+            if (currentStateFilter === 'activos') ok = (st !== 'completado');
+            else if (currentStateFilter === 'ultima') ok = (st === 'ultima');
+            else if (currentStateFilter === 'nuevo') ok = (st === 'nuevo');
+            else if (currentStateFilter === 'completados') ok = (st === 'completado');
+
+            if (ok && currentBonoKeyFilter && bkey !== currentBonoKeyFilter) ok = false;
+            if (ok && centro && !rc.includes(centro)) ok = false;
+            if (ok && q && !hay.includes(q)) ok = false;
+
+            row.style.display = ok ? '' : 'none';
+            if (ok) visible++;
+        });
+
+        const emptyRow = document.getElementById('empty-row');
+        if (emptyRow) emptyRow.style.display = (visible === 0) ? '' : 'none';
+
+        const counter = document.getElementById('visible-counter');
+        if (counter) counter.textContent = `${visible} bono${visible === 1 ? '' : 's'}`;
+    }
+
+    function applySort(mode) {
+        const sel = document.getElementById('sort-select');
+        if (sel && sel.value !== mode) sel.value = mode;
+        const tbody = document.getElementById('bonos-tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr.bono-row'));
+
+        rows.sort((a, b) => {
+            if (mode === 'fecha_desc') {
+                return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
+            }
+            if (mode === 'pedido_desc') {
+                const na = parseInt(String(a.getAttribute('data-order-id') || '').replace(/\D/g, ''), 10) || 0;
+                const nb = parseInt(String(b.getAttribute('data-order-id') || '').replace(/\D/g, ''), 10) || 0;
+                return nb - na;
+            }
+            if (mode === 'nombre_asc') {
+                return (a.getAttribute('data-fullname') || '').localeCompare(b.getAttribute('data-fullname') || '', 'es');
+            }
+            if (mode === 'restantes_asc') {
+                return (parseInt(a.getAttribute('data-remaining') || '0', 10)) - (parseInt(b.getAttribute('data-remaining') || '0', 10));
+            }
+            return 0;
+        });
+
+        const emptyRow = document.getElementById('empty-row');
+        rows.forEach(r => tbody.insertBefore(r, emptyRow));
+    }
+
+    /* ================= SINCRONIZACIÓN CORREO + CITAS ================= */
+    function classifyBonoClientMeta(tipo, sessions) {
+        const t = String(tipo || '').toLowerCase();
+        if (t.includes('compet') || t.includes('oposit') || t.includes('oposic')) return { key: 'competicion', label: 'Competición y Oposiciones' };
+        if (t.includes('suelta') || t.includes('individual') || sessions === 1) return { key: 'individual', label: 'Sesión Individual' };
+        if ((t.includes('clínica') || t.includes('clinica')) && (t.includes('5') || sessions === 5)) return { key: 'clinica_5', label: 'Clínica 5' };
+        if (t.includes('clínica') || t.includes('clinica')) return { key: 'clinica_3', label: 'Clínica 3' };
+        if (t.includes('5') || sessions === 5) return { key: 'deportiva_5', label: 'Deportiva 5' };
+        return { key: 'deportiva_3', label: 'Deportiva 3' };
+    }
+
+    function renderSyncReport(rep) {
+        const panel = document.getElementById('bonos-sync-report-panel');
+        if (!panel || !rep) return;
+
+        const newOrders = rep.new_orders || [];
+        const consumed = rep.consumed_details || [];
+        const skipped = rep.skipped_existing_count || 0;
+        const mode = rep.mode || 'all';
+
+        let html = `
+            <div class="sync-report-head">
+                <div class="sync-report-title">
+                    <span>${esc(rep.headline || 'Sincronización completada')}</span>
+                    <span class="sync-report-time">${esc(rep.timestamp || '')}</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="closeSyncReport()">Cerrar</button>
+            </div>
+        `;
+
+        if (mode === 'all' || mode === 'imap') {
+            if (newOrders.length === 0) {
+                html += `<div class="sync-block"><strong>Correo info@anyd.es:</strong> Al día · 0 pedidos nuevos (${skipped} anteriores omitidos).</div>`;
+            } else {
+                const trs = newOrders.map(o => {
+                    const meta = classifyBonoClientMeta(o.tipo_bono, o.total_sessions);
+                    const buyerCell = (o.buyer_name && o.buyer_name.toLowerCase() !== (o.client_name || '').toLowerCase())
+                        ? `<strong>${esc(o.buyer_name)}</strong>`
+                        : `<span style="color:var(--text-muted);">${esc(o.buyer_name || o.client_name)}</span>`;
+                    return `
+                        <tr>
+                            <td class="tabular"><strong>#${esc(o.order_id)}</strong></td>
+                            <td>
+                                <strong>${esc(o.client_name)}</strong>
+                                <div style="font-size:11px; color:var(--text-muted);">${esc(o.phone || '')} ${o.email ? '· ' + esc(o.email) : ''}</div>
+                            </td>
+                            <td>${buyerCell}</td>
+                            <td><span class="bono-pill bono-type-${meta.key}"><span class="bono-pill-dot"></span>${esc(meta.label)} <span class="bono-pill-ses">· ${o.total_sessions || 3}</span></span></td>
+                            <td class="tabular">${esc(fmtDateES(o.fecha))}</td>
+                            <td class="tabular" style="text-align:right;"><strong>${fmtEuro(o.price)}</strong><div style="font-size:11px; color:var(--text-muted);">${esc(o.forma_pago || 'Online')}</div></td>
+                        </tr>
+                    `;
+                }).join('');
+                html += `
+                    <div class="sync-block">
+                        <div class="sync-block-title">Nuevos bonos integrados desde info@anyd.es (${newOrders.length} nuevos · ${skipped} anteriores omitidos)</div>
+                        <table class="sync-mini-table">
+                            <thead>
+                                <tr><th>Pedido</th><th>Paciente</th><th>Comprador</th><th>Tipo de bono</th><th>Fecha compra</th><th style="text-align:right;">Importe</th></tr>
+                            </thead>
+                            <tbody>${trs}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        if (mode === 'all' || mode === 'citas') {
+            if (consumed.length === 0) {
+                html += `<div class="sync-block"><strong>Consultas utilizadas (Reservio + Agenda):</strong> Al día · sin citas pendientes de descontar.</div>`;
+            } else {
+                const items = consumed.map(c => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 8px; background:#fff; border:1px solid var(--border-subtle); border-radius:5px; font-size:12px;">
+                        <div>
+                            <strong>${esc(c.client_name)}</strong>
+                            <span style="color:var(--text-muted); margin-left:6px;" class="tabular">#${esc(c.order_id)} · ${fmtDateES(c.appointment_date)} (${esc(c.source || 'Agenda')})</span>
+                        </div>
+                        <span class="tabular" style="font-weight:600; color:var(--ok-fg);">${c.used_sessions} / ${c.total_sessions} usadas</span>
+                    </div>
+                `).join('');
+                html += `
+                    <div class="sync-block">
+                        <div class="sync-block-title">Consultas marcadas automáticamente como utilizadas (${consumed.length})</div>
+                        <div style="display:flex; flex-direction:column; gap:5px;">${items}</div>
+                    </div>
+                `;
+            }
+        }
+
+        panel.innerHTML = html;
+        panel.classList.add('visible');
+    }
+
+    function closeSyncReport() {
+        document.getElementById('bonos-sync-report-panel')?.classList.remove('visible');
+        try { sessionStorage.removeItem('anyd_bonos_sync_report'); } catch (e) {}
+    }
+
+    function restoreSyncReport() {
+        try {
+            const raw = sessionStorage.getItem('anyd_bonos_sync_report');
+            if (!raw) return;
+            const rep = JSON.parse(raw);
+            if (rep && rep.savedAt && (Date.now() - rep.savedAt) < 120000) {
+                renderSyncReport(rep);
+            } else {
+                sessionStorage.removeItem('anyd_bonos_sync_report');
+            }
+        } catch (e) {}
+    }
+
+    async function triggerBonosSyncAll() {
+        const btn = document.getElementById('btn-sync-all-bonos');
+        const icon = document.getElementById('sync-all-icon');
+        const lbl = document.getElementById('sync-all-label');
+        if (btn) btn.disabled = true;
+        if (icon) icon.classList.add('spin');
+        if (lbl) lbl.textContent = 'Actualizando...';
+
+        try {
+            const res = await fetch('/api/bonos/sync-all', { method: 'POST' });
+            const data = await res.json();
+            const rep = {
+                mode: 'all',
+                headline: data.message || 'Sincronización completada',
+                new_orders: data.new_orders || [],
+                skipped_existing_count: data.skipped_existing_count || 0,
+                consumed_details: data.consumed_details || [],
+                timestamp: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                savedAt: Date.now()
+            };
+            try { sessionStorage.setItem('anyd_bonos_sync_report', JSON.stringify(rep)); } catch (e) {}
+            renderSyncReport(rep);
+
+            if ((data.new_orders_count || 0) > 0 || (data.consumed_count || 0) > 0) {
+                showToast(data.message);
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                showToast('Todo al día: 0 bonos nuevos y 0 consultas pendientes.');
+            }
+        } catch (e) {
+            showToast('Error al sincronizar correo y citas.', 'warn');
+        } finally {
+            if (btn) btn.disabled = false;
+            if (icon) icon.classList.remove('spin');
+            if (lbl) lbl.textContent = 'Actualizar correo y citas';
+        }
+    }
+
+    async function triggerImapScan() {
+        document.getElementById('more-actions-menu')?.classList.remove('open');
+        showToast('Consultando info@anyd.es...');
+        try {
+            const res = await fetch('/api/imap/scan-orders', { method: 'POST' });
+            const data = await res.json();
+            if (data.status === 'success') {
+                const rep = {
+                    mode: 'imap',
+                    headline: data.message,
+                    new_orders: data.new_orders || [],
+                    skipped_existing_count: data.skipped_existing_count || 0,
+                    timestamp: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                    savedAt: Date.now()
+                };
+                try { sessionStorage.setItem('anyd_bonos_sync_report', JSON.stringify(rep)); } catch (e) {}
+                renderSyncReport(rep);
+                showToast(data.message);
+                if ((data.new_orders_count || 0) > 0) setTimeout(() => window.location.reload(), 600);
+            } else {
+                showToast(data.message || 'No se pudo leer el correo.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de conexión con info@anyd.es.', 'warn');
+        }
+    }
+
+    async function triggerReconcileCitas() {
+        document.getElementById('more-actions-menu')?.classList.remove('open');
+        showToast('Sincronizando citas de Reservio y Agenda...');
+        try {
+            const res = await fetch('/api/bonos/reconcile-appointments?include_reservio=true', { method: 'POST' });
+            const data = await res.json();
+            const rep = {
+                mode: 'citas',
+                headline: data.message,
+                consumed_details: data.consumed_details || [],
+                timestamp: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+                savedAt: Date.now()
+            };
+            try { sessionStorage.setItem('anyd_bonos_sync_report', JSON.stringify(rep)); } catch (e) {}
+            renderSyncReport(rep);
+            showToast(data.message);
+            if ((data.consumed_count || 0) > 0) setTimeout(() => window.location.reload(), 600);
+        } catch (e) {
+            showToast('Error al sincronizar citas.', 'warn');
+        }
+    }
+
+    async function triggerExcelSync() {
+        document.getElementById('more-actions-menu')?.classList.remove('open');
+        showToast('Sincronizando archivo Excel...');
+        try {
+            const res = await fetch('/api/sync-excel', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || 'Excel sincronizado.');
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                showToast(data.message || 'No se pudo sincronizar Excel.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error sincronizando Excel.', 'warn');
+        }
+    }
+
+    /* ================= DRAWERS (DETALLE, NUEVO, FIRMAR) ================= */
+    function closeAllDrawers() {
+        document.getElementById('drawer-backdrop')?.classList.remove('open');
+        document.querySelectorAll('.drawer-panel').forEach(d => d.classList.remove('open'));
+    }
+
+    function openDrawer(id) {
+        closeAllDrawers();
+        document.getElementById('drawer-backdrop')?.classList.add('open');
+        document.getElementById(id)?.classList.add('open');
+    }
+
+    function onTipoSelectChange(prefix) {
+        const tipo = document.getElementById(prefix + '-tipo')?.value;
+        const def = BONO_DEFAULTS[tipo];
+        if (!def) return;
+        const totEl = document.getElementById(prefix + '-total');
+        if (totEl) totEl.value = def.sessions;
+        if (prefix === 'nb') {
+            const priceEl = document.getElementById('nb-price');
+            if (priceEl) priceEl.value = def.price;
+        }
+    }
+
+    function openDetailDrawer(bonoId) {
+        const row = document.getElementById('bono-row-' + bonoId);
+        if (!row) return;
+
+        const orderId = row.getAttribute('data-order-id') || '';
+        const fullname = row.getAttribute('data-fullname') || '';
+        const buyer = row.getAttribute('data-buyer') || fullname;
+        const tipo = row.getAttribute('data-tipo') || 'Deportiva 3';
+        const used = parseInt(row.getAttribute('data-used') || '0', 10);
+        const tot = parseInt(row.getAttribute('data-total') || '3', 10);
+
+        document.getElementById('dd-id').value = bonoId;
+        document.getElementById('dd-title').textContent = `Pedido #${orderId} · ${fullname}`;
+        document.getElementById('dd-subtitle').textContent = `${row.getAttribute('data-product') || tipo} · ${used} de ${tot} consultas utilizadas`;
+        document.getElementById('dd-order-id').value = orderId;
+        document.getElementById('dd-date').value = (row.getAttribute('data-date') || '').substring(0, 10);
+        document.getElementById('dd-client-name').value = fullname;
+        document.getElementById('dd-buyer-name').value = buyer;
+
+        const selTipo = document.getElementById('dd-tipo');
+        if (selTipo) {
+            const matching = Array.from(selTipo.options).find(o => o.value.toLowerCase() === tipo.toLowerCase());
+            if (matching) {
+                selTipo.value = matching.value;
+            } else {
+                const opt = new Option(tipo, tipo, true, true);
+                selTipo.add(opt);
+            }
+        }
+
+        document.getElementById('dd-status').value = row.getAttribute('data-status') || 'Activo';
+        document.getElementById('dd-used').value = used;
+        document.getElementById('dd-total').value = tot;
+        document.getElementById('dd-price').value = row.getAttribute('data-price') || 0;
+        document.getElementById('dd-pago').value = row.getAttribute('data-pago') || 'Transferencia';
+        document.getElementById('dd-centro').value = row.getAttribute('data-centro-raw') || 'ANYD';
+        document.getElementById('dd-note').value = row.getAttribute('data-note') || '';
+
+        const encName = encodeURIComponent(fullname);
+        document.getElementById('dd-link-ficha').href = `/consulta?client=${encName}`;
+        document.getElementById('dd-link-tanita').href = `/tanita?client=${encName}`;
+
+        // Pintar desglose de sesiones
+        const slots = BONOS_SLOTS[String(bonoId)] || [];
+        const container = document.getElementById('dd-slots-list');
+        if (container) {
+            container.innerHTML = slots.map(s => {
+                if (s.is_done) {
+                    return `
+                        <div class="slot-detail-item done">
+                            <div>
+                                <div style="font-weight:600; font-size:12.5px; color:var(--ok-fg);">Consulta ${s.slot_number} · Utilizada</div>
+                                <div style="font-size:11.5px; color:var(--text-secondary);" class="tabular">
+                                    ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''} · ${esc(s.source || 'Registrada')} · ${esc(s.modality || 'Presencial')}
+                                </div>
+                            </div>
+                            <span class="status-badge ok">OK</span>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="slot-detail-item">
+                        <div>
+                            <div style="font-weight:500; font-size:12.5px; color:var(--text-primary);">Consulta ${s.slot_number} · Disponible</div>
+                            <div style="font-size:11.5px; color:var(--text-muted);">Pendiente de utilizar</div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openSignDrawer(${bonoId}, ${s.slot_number})">Firmar</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        openDrawer('detail-drawer');
+    }
+
+    async function saveDetailDrawer() {
+        const bonoId = document.getElementById('dd-id').value;
+        const btn = document.getElementById('btn-save-detail');
+        if (!bonoId) return;
+        btn.disabled = true;
+
+        const payload = {
+            order_id: document.getElementById('dd-order-id').value,
+            client_name: document.getElementById('dd-client-name').value,
+            buyer_name: document.getElementById('dd-buyer-name').value,
+            order_note: document.getElementById('dd-note').value,
+            tipo_bono: document.getElementById('dd-tipo').value,
+            used_sessions: parseInt(document.getElementById('dd-used').value || '0', 10),
+            total_sessions: parseInt(document.getElementById('dd-total').value || '3', 10),
+            price: parseFloat(document.getElementById('dd-price').value || '0'),
+            forma_pago: document.getElementById('dd-pago').value,
+            centro: document.getElementById('dd-centro').value,
+            purchase_date: document.getElementById('dd-date').value,
+            status: document.getElementById('dd-status').value
+        };
+
+        try {
+            const res = await fetch(`/api/bonos/${bonoId}/update`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeAllDrawers();
+                showToast(data.message || 'Bono actualizado.');
+                setTimeout(() => window.location.reload(), 400);
+            } else {
+                showToast(data.message || 'Error al guardar.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al guardar el bono.', 'warn');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function openCreateDrawer() {
+        document.getElementById('nb-client-name').value = '';
+        document.getElementById('nb-buyer-name').value = '';
+        document.getElementById('nb-email').value = '';
+        document.getElementById('nb-phone').value = '';
+        document.getElementById('nb-tipo').value = 'Deportiva 3';
+        onTipoSelectChange('nb');
+        document.getElementById('nb-date').value = new Date().toISOString().substring(0, 10);
+        document.getElementById('nb-order-id').value = '';
+        document.getElementById('nb-note').value = '';
+        document.getElementById('nb-consume-first').checked = false;
+        openDrawer('create-drawer');
+    }
+
+    async function submitCreateBono() {
+        const name = document.getElementById('nb-client-name').value.trim();
+        if (!name) {
+            showToast('Introduce el nombre del paciente.', 'warn');
+            return;
+        }
+        const btn = document.getElementById('btn-submit-create');
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/bonos/crear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    client_name: name,
+                    buyer_name: document.getElementById('nb-buyer-name').value.trim(),
+                    email: document.getElementById('nb-email').value.trim(),
+                    phone: document.getElementById('nb-phone').value.trim(),
+                    tipo_bono: document.getElementById('nb-tipo').value,
+                    total_sessions: parseInt(document.getElementById('nb-total').value || '3', 10),
+                    price: parseFloat(document.getElementById('nb-price').value || '0'),
+                    forma_pago: document.getElementById('nb-pago').value,
+                    centro: document.getElementById('nb-centro').value,
+                    fecha_compra: document.getElementById('nb-date').value,
+                    order_id: document.getElementById('nb-order-id').value.trim() || null,
+                    order_note: document.getElementById('nb-note').value.trim(),
+                    consume_first_session: document.getElementById('nb-consume-first').checked
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeAllDrawers();
+                showToast(data.message || 'Bono creado.');
+                setTimeout(() => window.location.reload(), 450);
+            } else {
+                showToast(data.message || data.detail || 'Error al crear bono.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al crear bono.', 'warn');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function openSignDrawer(bonoId, slotNum) {
+        const row = document.getElementById('bono-row-' + bonoId);
+        if (!row) return;
+        document.getElementById('sd-bono-id').value = bonoId;
+        document.getElementById('sd-title').textContent = `Marcar ${slotNum}ª consulta utilizada`;
+        document.getElementById('sd-subtitle').textContent = `${row.getAttribute('data-fullname')} · Pedido #${row.getAttribute('data-order-id')}`;
+        document.getElementById('sd-date').value = new Date().toISOString().substring(0, 10);
+        document.getElementById('sd-modality').value = 'Presencial';
+        document.getElementById('sd-notes').value = '';
+        openDrawer('sign-drawer');
+    }
+
+    async function submitSignSession() {
+        const bonoId = document.getElementById('sd-bono-id').value;
+        const btn = document.getElementById('btn-submit-sign');
+        if (!bonoId) return;
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`/api/bonos/${bonoId}/consume-session`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    date: document.getElementById('sd-date').value,
+                    modality: document.getElementById('sd-modality').value,
+                    notes: document.getElementById('sd-notes').value
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                closeAllDrawers();
+                showToast(data.message || 'Consulta marcada como utilizada.');
+                setTimeout(() => window.location.reload(), 400);
+            } else {
+                showToast(data.message || 'No se pudo marcar la consulta.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al firmar consulta.', 'warn');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function deleteBono(bonoId, orderId, clientName) {
+        if (!confirm(`¿Eliminar el pedido #${orderId} de ${clientName}?\n\nSe eliminará de la base de datos y del Excel, y quedará registrado para que el correo info@anyd.es no vuelva a importarlo.`)) return;
+        try {
+            const res = await fetch(`/api/admin/bonos/${bonoId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || 'Bono eliminado.');
+                setTimeout(() => window.location.reload(), 400);
+            } else {
+                showToast(data.message || 'No se pudo eliminar.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al eliminar el bono.', 'warn');
+        }
+    }
+
+    /* ================= CITAS SIN BONO ================= */
+    async function loadPendingBonos() {
+        const container = document.getElementById('pending-appts-container');
+        if (!container) return;
+        container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Cargando citas sin bono...</div>';
+        try {
+            const res = await fetch('/api/appointments/pending-bonos');
+            const data = await res.json();
+            const items = Array.isArray(data) ? data : (data.appointments || []);
+            if (items.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-title">Sin citas pendientes de bono</div><div>Todas las consultas tienen bono vinculado.</div></div>';
+                return;
+            }
+            container.innerHTML = items.map(a => `
+                <div class="pending-card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <div style="font-weight:600; color:var(--text-primary);">${esc(a.client_name)}</div>
+                            <div style="font-size:12px; color:var(--text-muted);" class="tabular">${fmtDateES(a.appointment_date)} · ${esc(a.appointment_time || '')} · ${esc(a.service || 'Nutrición')}</div>
+                        </div>
+                        <span class="status-badge warn">Sin bono</span>
+                    </div>
+                    <div style="font-size:11.5px; color:var(--text-muted);">${esc(a.client_phone || '')} ${a.client_email ? '· ' + esc(a.client_email) : ''}</div>
+                    <div style="display:flex; gap:6px; margin-top:4px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateDrawerFor('${esc(a.client_name)}', '${esc(a.client_email || '')}', '${esc(a.client_phone || '')}')">Crear bono</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="resolvePendingAppt(${a.id})">Marcar resuelta</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Error cargando citas pendientes.</div>';
+        }
+    }
+
+    function openCreateDrawerFor(name, email, phone) {
+        openCreateDrawer();
+        document.getElementById('nb-client-name').value = name;
+        document.getElementById('nb-email').value = email;
+        document.getElementById('nb-phone').value = phone;
+    }
+
+    async function resolvePendingAppt(id) {
+        try {
+            const res = await fetch(`/api/appointments/${id}/resolve-pending-bono`, { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Cita marcada como resuelta.');
+                loadPendingBonos();
+            }
+        } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        restoreSyncReport();
+        applySort('fecha_desc');
+        applyFilters();
+    });
+</script>
+</body>
+</html>
