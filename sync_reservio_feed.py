@@ -113,8 +113,10 @@ def run_reservio_sync():
     inserted_count = 0
     updated_count = 0
     skipped_count = 0
+    cancelled_count = 0
     new_clients_count = 0
     future_count = 0
+    feed_keys_exact = set()
 
     email_regex = re.compile(r"([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)")
     phone_regex = re.compile(r"(\+?\d[\d\s-]{7,}\d)")
@@ -250,6 +252,7 @@ def run_reservio_sync():
 
         # Gestión de duplicados / actualización de horas reales de Excel
         key_exact = (c_clean, date_str, time_str)
+        feed_keys_exact.add(key_exact)
         key_date = (c_clean, date_str)
 
         if key_exact in appt_exact_map:
@@ -293,6 +296,23 @@ def run_reservio_sync():
         })
         inserted_count += 1
 
+    # Dar de baja citas de Reservio recientes/futuras que ya no figuran en el feed .ics
+    if len(raw_events) > 100 and feed_keys_exact:
+        cutoff_str = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+        cursor.execute("""
+            SELECT id, client_name, appointment_date, appointment_time, notes
+            FROM appointments
+            WHERE appointment_date >= ?
+              AND COALESCE(status, '') != 'Cancelada'
+              AND notes LIKE 'Reservio:%'
+        """, (cutoff_str,))
+        for row in cursor.fetchall():
+            r_key = (clean_name(row["client_name"]), row["appointment_date"], row["appointment_time"] or "10:00")
+            if r_key not in feed_keys_exact:
+                new_note = f"{row['notes'] or ''} [Cancelada en Reservio]".strip()
+                cursor.execute("UPDATE appointments SET status = 'Cancelada', notes = ? WHERE id = ?", (new_note, row["id"]))
+                cancelled_count += 1
+
     conn.commit()
     conn.close()
 
@@ -313,12 +333,14 @@ def run_reservio_sync():
     print(f" Citas futuras en agenda (>= hoy):   {future_count}")
     print(f" Nuevos deportistas creados:         {new_clients_count}")
     print(f" Citas duplicadas omitidas:          {skipped_count}")
+    print(f" Citas canceladas (baja Reservio):   {cancelled_count}")
     print(f" Consultas descontadas en bonos:     {bono_sync_res.get('consumed_count', 0)}")
     print("="*55 + "\n")
     return {
         "total": len(raw_events) - 1,
         "inserted": inserted_count,
         "updated": updated_count,
+        "cancelled": cancelled_count,
         "future": future_count,
         "new_clients": new_clients_count,
         "skipped": skipped_count,

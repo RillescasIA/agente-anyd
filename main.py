@@ -63,7 +63,7 @@ import sync_excel
 import sync_reservio_feed
 import diet_manager
 import clinical_manager
-from gestion_bonos import bono_rules
+from gestion_bonos import bono_rules, finance_engine
 import dossier_pdf_generator
 import auth_manager
 import security_shield
@@ -2213,6 +2213,7 @@ def manual_booking(req: ManualBookingRequest):
     INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, reminder_sent, notes, service)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0, ?, ?)
     """, (bono_id, client_id, req.client_name, req.client_email, req.client_phone, req.date, req.time, dur, req.modality, req.notes, serv))
+    new_appt_id = cursor.lastrowid
 
     # Descontar automáticamente la consulta utilizada en el bono (si no es sesión informativa)
     bono_msg = ""
@@ -2227,21 +2228,26 @@ def manual_booking(req: ManualBookingRequest):
         if res_b:
             bono_msg = f" · Bono #{res_b['order_id']}: {res_b['used_sessions']}/{res_b['total_sessions']} usadas."
 
+    resolved_email = req.client_email or (client_row["email"] if client_row and client_row["email"] else "")
+    resolved_phone = req.client_phone or (client_row["phone"] if client_row and client_row["phone"] else "")
     conn.commit()
     conn.close()
 
-    # Si tiene email, enviar confirmación
-    if req.client_email:
-        email_service.send_booking_confirmation(
-            to_email=req.client_email,
-            client_name=req.client_name,
-            appointment_date=req.date,
-            appointment_time=req.time,
-            modality=req.modality,
-            duration_minutes=dur
-        )
-
-    return {"success": True, "message": f"Cita para {req.client_name} agendada para el {req.date} a las {req.time} ({dur} min).{bono_msg}"}
+    return {
+        "success": True,
+        "message": f"Cita para {req.client_name} agendada para el {req.date} a las {req.time} ({dur} min).{bono_msg}",
+        "appointment": {
+            "id": new_appt_id,
+            "client_name": req.client_name,
+            "client_email": resolved_email,
+            "client_phone": resolved_phone,
+            "date": req.date,
+            "time": req.time,
+            "duration_minutes": dur,
+            "service": serv,
+            "modality": req.modality,
+        },
+    }
 
 @app.post("/api/calendar/reschedule")
 def reschedule_appointment(req: RescheduleRequest):
@@ -2266,8 +2272,79 @@ def reschedule_appointment(req: RescheduleRequest):
         """, (req.date, req.time, dur, req.id))
 
     conn.commit()
+    row = cursor.execute("""
+        SELECT a.id, a.client_name,
+               COALESCE(NULLIF(TRIM(a.client_email), ''), c.email, '') as client_email,
+               COALESCE(NULLIF(TRIM(a.client_phone), ''), c.phone, '') as client_phone,
+               a.appointment_date, a.appointment_time, a.duration_minutes, a.service, a.modality
+        FROM appointments a
+        LEFT JOIN clients c ON a.client_id = c.id
+        WHERE a.id = ?
+    """, (req.id,)).fetchone()
     conn.close()
-    return {"success": True, "message": f"Cita actualizada con éxito al {req.date} a las {req.time} ({dur} min)."}
+    appt_info = {
+        "id": row["id"],
+        "client_name": row["client_name"],
+        "client_email": row["client_email"],
+        "client_phone": row["client_phone"],
+        "date": row["appointment_date"],
+        "time": row["appointment_time"],
+        "duration_minutes": row["duration_minutes"] or dur,
+        "service": row["service"] or "Anyd Nutrición Deportiva",
+        "modality": row["modality"] or "Presencial",
+    } if row else None
+    return {
+        "success": True,
+        "message": f"Cita actualizada con éxito al {req.date} a las {req.time} ({dur} min).",
+        "appointment": appt_info,
+    }
+
+
+class NotifyAppointmentRequest(BaseModel):
+    action: str = "confirm"
+    email_override: Optional[str] = None
+
+
+@app.post("/api/appointments/{appt_id}/notify")
+def notify_appointment_client(appt_id: int, req: NotifyAppointmentRequest):
+    conn = get_db()
+    row = conn.execute("""
+        SELECT a.id, a.client_id, a.client_name,
+               COALESCE(NULLIF(TRIM(a.client_email), ''), c.email, '') as client_email,
+               a.appointment_date, a.appointment_time, a.duration_minutes, a.service, a.modality
+        FROM appointments a
+        LEFT JOIN clients c ON a.client_id = c.id
+        WHERE a.id = ?
+    """, (appt_id,)).fetchone()
+    to_email = (req.email_override or "").strip() or (row["client_email"] if row else "").strip()
+    if not row:
+        conn.close()
+        return {"success": False, "message": "Cita no encontrada."}
+    if not to_email or "@" not in to_email:
+        conn.close()
+        return {"success": False, "message": "El paciente no tiene un correo válido registrado."}
+    if req.email_override and req.email_override.strip() != (row["client_email"] or "").strip():
+        conn.execute("UPDATE appointments SET client_email = ? WHERE id = ?", (to_email, appt_id))
+        if row["client_id"]:
+            conn.execute("UPDATE clients SET email = ? WHERE id = ? AND (email IS NULL OR email = '')", (to_email, row["client_id"]))
+        conn.commit()
+    conn.close()
+
+    ok = email_service.send_appointment_reservio_style_email(
+        to_email=to_email,
+        client_name=row["client_name"],
+        appointment_date=row["appointment_date"],
+        appointment_time=row["appointment_time"] or "10:00",
+        duration_minutes=row["duration_minutes"] or 30,
+        service=row["service"] or "Anyd Nutrición Deportiva",
+        modality=row["modality"] or "Presencial",
+        action=req.action or "confirm",
+        appt_id=appt_id,
+        force_live=True,
+    )
+    if ok:
+        return {"success": True, "message": f"Correo enviado a {to_email} (con invite.ics adjunto)."}
+    return {"success": False, "message": f"No se pudo enviar el correo a {to_email}. Revisa la configuración SMTP."}
 
 class BulkDurationRequest(BaseModel):
     duration_minutes: int = 30
@@ -2836,6 +2913,33 @@ async def api_upload_bono_photo(file: UploadFile = File(...)):
     with open(dest_path, "wb") as f:
         f.write(content)
     return {"success": True, "photo_url": f"/static/uploads/photos/{fname}"}
+
+
+@app.get("/api/bonos/finance-summary")
+def api_bonos_finance_summary(
+    period: str = "month",
+    year: Optional[int] = None,
+    month: Optional[int] = None,
+    centro: str = "",
+    nutri: str = "",
+):
+    """Control económico de bonos (mensual/anual/histórico) y liquidación de consultas a nutricionistas."""
+    return finance_engine.build_finance_summary(
+        db_path=DB_PATH,
+        period=period,
+        year=year,
+        month=month,
+        centro=centro,
+        nutri=nutri,
+    )
+
+
+@app.post("/api/bonos/nutri-rates")
+def api_set_nutri_rate(payload: Dict[str, Any] = Body(...)):
+    """Guarda la tarifa por consulta (€) de un nutricionista."""
+    nutri = str(payload.get("nutri") or "Román").strip()
+    rate = float(payload.get("rate_per_consultation") or 0.0)
+    return finance_engine.set_nutri_rate(DB_PATH, nutri=nutri, rate=rate)
 
 
 @app.get("/api/bonos/activos-recientes")

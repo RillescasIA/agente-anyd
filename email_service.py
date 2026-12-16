@@ -1,6 +1,10 @@
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.mime.base import MIMEBase
+from email import encoders
+from email.utils import formatdate, make_msgid
+from datetime import datetime, timedelta
 import os
 import json
 
@@ -30,33 +34,149 @@ def load_config():
     except:
         return DEFAULT_CONFIG
 
-def send_email(to_email, subject, html_body):
+def send_email(to_email, subject, html_body, force_live=False, ics_content=None):
     cfg = load_config()
-    
-    if not cfg.get("enable_live_email") or not cfg.get("smtp_user"):
+
+    if (not force_live and not cfg.get("enable_live_email")) or not cfg.get("smtp_user"):
         print(f"\n[EMAIL SIMULADO -> {to_email}] Asunto: {subject}")
-        print(f"Para activar envíos reales, configura tus credenciales SMTP en config.json y pon 'enable_live_email': true.\n")
+        print("Para activar envíos reales, configura tus credenciales SMTP en config.json y pon 'enable_live_email': true.\n")
         return True
 
     try:
-        msg = MIMEMultipart("alternative")
+        msg = MIMEMultipart("mixed")
         msg["Subject"] = subject
-        msg["From"] = f"{cfg.get('sender_name')} <{cfg.get('sender_email')}>"
+        msg["From"] = f"{cfg.get('sender_name', 'ANyD Nutricionistas')} <{cfg.get('sender_email', cfg.get('smtp_user'))}>"
         msg["To"] = to_email
+        msg["Date"] = formatdate(localtime=True)
+        msg["Message-ID"] = make_msgid(domain="anyd.es")
+        msg["Reply-To"] = cfg.get("sender_email") or cfg.get("smtp_user")
 
-        part = MIMEText(html_body, "html")
-        msg.attach(part)
+        import re as _re
+        plain_text = _re.sub(r"<[^>]+>", " ", html_body)
+        plain_text = _re.sub(r"[ \t]+", " ", plain_text).strip()
+        alt = MIMEMultipart("alternative")
+        alt.attach(MIMEText(plain_text, "plain", "utf-8"))
+        alt.attach(MIMEText(html_body, "html", "utf-8"))
+        msg.attach(alt)
 
-        with smtplib.SMTP(cfg["smtp_server"], cfg["smtp_port"]) as server:
-            server.starttls()
-            server.login(cfg["smtp_user"], cfg["smtp_password"])
-            server.sendmail(cfg["sender_email"], to_email, msg.as_string())
+        if ics_content:
+            part_ics = MIMEBase("text", "calendar", method="REQUEST", name="invite.ics")
+            part_ics.set_payload(ics_content.encode("utf-8"))
+            encoders.encode_base64(part_ics)
+            part_ics.add_header("Content-Disposition", 'attachment; filename="invite.ics"')
+            msg.attach(part_ics)
+
+        port = int(cfg.get("smtp_port", 465))
+        server_host = cfg["smtp_server"]
+        sender_addr = cfg.get("sender_email") or cfg["smtp_user"]
+        if port == 465:
+            with smtplib.SMTP_SSL(server_host, port, timeout=15) as server:
+                server.login(cfg["smtp_user"], cfg["smtp_password"])
+                server.sendmail(sender_addr, [to_email], msg.as_string())
+        else:
+            with smtplib.SMTP(server_host, port, timeout=15) as server:
+                server.starttls()
+                server.login(cfg["smtp_user"], cfg["smtp_password"])
+                server.sendmail(sender_addr, [to_email], msg.as_string())
 
         print(f"[EMAIL ENVIADO] A: {to_email} | Asunto: {subject}")
         return True
     except Exception as e:
         print(f"[ERROR ENVIANDO EMAIL] A: {to_email} | Error: {e}")
         return False
+
+
+def _format_spanish_appt_date(appointment_date: str, appointment_time: str, duration_minutes: int) -> str:
+    dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    try:
+        dt_start = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
+        dt_end = dt_start + timedelta(minutes=int(duration_minutes or 30))
+        return f"{dias[dt_start.weekday()]}, {dt_start.day}. {meses[dt_start.month - 1]} {dt_start.year}, {dt_start.strftime('%H:%M')} - {dt_end.strftime('%H:%M')}"
+    except Exception:
+        return f"{appointment_date}, {appointment_time}"
+
+
+def build_invite_ics(appt_id, client_name, appointment_date, appointment_time, duration_minutes=30, service="Anyd Nutrición Deportiva", modality="Presencial"):
+    try:
+        dt_start = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
+    except Exception:
+        dt_start = datetime.now()
+    dt_end = dt_start + timedelta(minutes=int(duration_minutes or 30))
+    location = "Online (Videollamada)" if "online" in str(modality or "").lower() else "Calle Industrias 39, Alcorcón"
+    uid = f"anyd-appt-{appt_id}-{dt_start.strftime('%Y%m%d%H%M')}@anyd.es"
+    now_str = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    return "\r\n".join([
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//ANyD Nutricionistas//Agenda//ES",
+        "METHOD:REQUEST",
+        "BEGIN:VEVENT",
+        f"UID:{uid}",
+        f"DTSTAMP:{now_str}",
+        f"DTSTART:{dt_start.strftime('%Y%m%dT%H%M%S')}",
+        f"DTEND:{dt_end.strftime('%Y%m%dT%H%M%S')}",
+        "ORGANIZER;CN=ANyD Nutricionistas:mailto:info@anyd.es",
+        f"SUMMARY:{service} - ANyD Nutricionistas",
+        f"DESCRIPTION:Cita de {service} para {client_name}. Contacto: anyd.es / +34625541513",
+        f"LOCATION:{location}",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+    ])
+
+
+def send_appointment_reservio_style_email(
+    to_email: str,
+    client_name: str,
+    appointment_date: str,
+    appointment_time: str,
+    duration_minutes: int = 30,
+    service: str = "Anyd Nutrición Deportiva",
+    modality: str = "Presencial",
+    action: str = "confirm",
+    appt_id: int = 0,
+    force_live: bool = True,
+):
+    fecha_txt = _format_spanish_appt_date(appointment_date, appointment_time, duration_minutes)
+    title_map = {
+        "confirm": "Cita confirmada",
+        "reschedule": "Cita modificada",
+        "cancel": "Cita cancelada",
+    }
+    heading = title_map.get(action, "Cita confirmada")
+    subject = f"{heading}: {service} · {fecha_txt} - ANyD Nutricionistas"
+    loc_line = "Consulta Online" if "online" in str(modality or "").lower() else "Calle Industrias 39<br>Alcorcón"
+    body = f"""
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A;">
+        <div style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; text-align: center;">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 500; color: #1E293B;">{heading}</h2>
+        </div>
+        <div style="padding: 24px; font-size: 14px; line-height: 1.6; color: #1E293B;">
+            <div style="margin-bottom: 18px;">
+                <div style="font-weight: 700; color: #0F172A;">Servicio</div>
+                <div>{service}</div>
+            </div>
+            <div style="margin-bottom: 18px;">
+                <div style="font-weight: 700; color: #0F172A;">Fecha</div>
+                <div>{fecha_txt}</div>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <div style="font-weight: 700; color: #0F172A;">Contacto</div>
+                <div><a href="https://anyd.es" style="color: #0369A1;">anyd.es</a></div>
+                <div>{loc_line}</div>
+                <div><a href="tel:+34625541513" style="color: #0369A1;">+34625541513</a></div>
+            </div>
+        </div>
+        <div style="padding: 14px 24px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #64748B;">
+            ANyD Nutricionistas · Román Illescas Quiroga (Col. MAD00274)
+        </div>
+    </div>
+    """
+    ics = None if action == "cancel" else build_invite_ics(
+        appt_id, client_name, appointment_date, appointment_time, duration_minutes, service, modality
+    )
+    return send_email(to_email, subject, body, force_live=force_live, ics_content=ics)
 
 def send_purchase_confirmation(to_email, client_name, order_id, tipo_bono, sessions_count):
     cfg = load_config()

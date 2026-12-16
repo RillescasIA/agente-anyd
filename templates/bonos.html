@@ -574,6 +574,9 @@
                         <button type="button" class="seg-tab" id="tab-completados" onclick="setStateFilter('completados')">
                             Agotados <span class="seg-count" id="cnt-completados">{{ stats.completed_bonos }}</span>
                         </button>
+                        <button type="button" class="seg-tab" id="tab-finance" onclick="setStateFilter('finance')">
+                            💶 Económico y Pagos
+                        </button>
                     </div>
                     <span id="visible-counter" style="font-size:12px; color:#64748B; font-weight:500;" class="tabular"></span>
                 </div>
@@ -643,6 +646,44 @@
             <div id="pending-appts-view" style="display:none;">
                 <div id="pending-appts-container" class="pending-grid">
                     <div class="empty-state" style="grid-column:1/-1;">Cargando citas pendientes de bono...</div>
+                </div>
+            </div>
+
+            <!-- VISTA CONTROL ECONÓMICO Y LIQUIDACIÓN NUTRICIONISTAS -->
+            <div id="finance-view" style="display:none; padding:18px; background:#F8FAFC;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:16px; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <select id="fin-period" class="select-control" onchange="onFinanceFilterChange()">
+                            <option value="month">Mensual</option>
+                            <option value="year">Anual</option>
+                            <option value="all">Todo el histórico</option>
+                        </select>
+                        <select id="fin-year" class="select-control" onchange="loadFinanceSummary()">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                        </select>
+                        <select id="fin-month" class="select-control" onchange="loadFinanceSummary()">
+                            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+                        </select>
+                        <select id="fin-centro" class="select-control" onchange="loadFinanceSummary()">
+                            <option value="">Todos los centros</option>
+                            <option value="ANYD">ANYD</option>
+                            <option value="Catedral">CF La Catedral</option>
+                            <option value="Tracius">Tracius</option>
+                        </select>
+                        <select id="fin-nutri" class="select-control" onchange="loadFinanceSummary()">
+                            <option value="">Todos los nutricionistas</option>
+                            <option value="Román">Román</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-exec btn-exec-secondary" style="height:34px;" onclick="loadFinanceSummary()">Recalcular</button>
+                </div>
+
+                <div id="finance-body">
+                    <div class="empty-state">Cargando control económico...</div>
                 </div>
             </div>
 
@@ -1308,13 +1349,207 @@
         document.getElementById('rail-' + state)?.classList.add('active');
 
         const isPending = (state === 'citas_sin_bono');
+        const isFinance = (state === 'finance');
         document.getElementById('pending-appts-view').style.display = isPending ? 'block' : 'none';
-        document.getElementById('bonos-table-view').style.display = isPending ? 'none' : 'block';
+        document.getElementById('finance-view').style.display = isFinance ? 'block' : 'none';
+        document.getElementById('bonos-table-view').style.display = (isPending || isFinance) ? 'none' : 'block';
 
         if (isPending) {
             loadPendingBonos();
+        } else if (isFinance) {
+            initFinanceSelectors();
+            loadFinanceSummary();
         } else {
             applyFilters();
+        }
+    }
+
+    let _finInitialized = false;
+    function initFinanceSelectors() {
+        if (_finInitialized) return;
+        _finInitialized = true;
+        const now = new Date();
+        const yEl = document.getElementById('fin-year');
+        const mEl = document.getElementById('fin-month');
+        if (yEl) yEl.value = String(now.getFullYear());
+        if (mEl) mEl.value = String(now.getMonth() + 1);
+    }
+
+    function onFinanceFilterChange() {
+        const p = document.getElementById('fin-period')?.value;
+        const mEl = document.getElementById('fin-month');
+        const yEl = document.getElementById('fin-year');
+        if (mEl) mEl.style.display = (p === 'month') ? '' : 'none';
+        if (yEl) yEl.style.display = (p === 'all') ? 'none' : '';
+        loadFinanceSummary();
+    }
+
+    async function saveNutriRate(nutri, idx) {
+        const inp = document.getElementById('nutri-rate-' + idx);
+        const rate = parseFloat(inp?.value || '0');
+        try {
+            const res = await fetch('/api/bonos/nutri-rates', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nutri, rate_per_consultation: rate })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`Tarifa de ${nutri} guardada: ${fmtEuro(data.rate_per_consultation)} / consulta.`);
+                loadFinanceSummary();
+            } else {
+                showToast('No se pudo guardar la tarifa.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error al guardar tarifa.', 'warn');
+        }
+    }
+
+    async function loadFinanceSummary() {
+        const body = document.getElementById('finance-body');
+        if (!body) return;
+        const period = document.getElementById('fin-period')?.value || 'month';
+        const year = document.getElementById('fin-year')?.value || new Date().getFullYear();
+        const month = document.getElementById('fin-month')?.value || (new Date().getMonth() + 1);
+        const centro = document.getElementById('fin-centro')?.value || '';
+        const nutri = document.getElementById('fin-nutri')?.value || '';
+        const qs = new URLSearchParams({ period, year, month, centro, nutri });
+
+        try {
+            const res = await fetch('/api/bonos/finance-summary?' + qs.toString());
+            const data = await res.json();
+            if (!data.success) {
+                body.innerHTML = '<div class="empty-state">No se pudo cargar el resumen económico.</div>';
+                return;
+            }
+            const bs = data.bonos_summary;
+            const np = data.nutri_payouts;
+
+            const ySel = document.getElementById('fin-year');
+            if (ySel && data.filters?.available_years?.length) {
+                const curY = ySel.value;
+                ySel.innerHTML = data.filters.available_years.map(y => `<option value="${y}">${y}</option>`).join('');
+                if (Array.from(ySel.options).some(o => o.value === curY)) ySel.value = curY;
+            }
+            const nSel = document.getElementById('fin-nutri');
+            if (nSel && np.rates) {
+                const curN = nSel.value;
+                const opts = ['<option value="">Todos los nutricionistas</option>']
+                    .concat(Object.keys(np.rates).map(n => `<option value="${esc(n)}">${esc(n)}</option>`));
+                nSel.innerHTML = opts.join('');
+                nSel.value = curN;
+            }
+
+            const renderMiniRows = (arr) => arr.length
+                ? arr.map(r => `<tr><td>${esc(r.label)}</td><td class="tabular" style="text-align:right;">${r.count}</td><td class="tabular" style="text-align:right;font-weight:600;">${fmtEuro(r.revenue)}</td></tr>`).join('')
+                : '<tr><td colspan="3" style="color:#94A3B8;text-align:center;">Sin datos en el periodo</td></tr>';
+
+            const nutriRows = (np.by_nutri || []).map((n, idx) => `
+                <tr>
+                    <td><strong>${esc(n.nutri)}</strong></td>
+                    <td class="tabular" style="text-align:right;"><strong>${n.consultations_count}</strong></td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;">
+                            <input type="number" step="0.5" min="0" id="nutri-rate-${idx}" value="${n.rate_per_consultation}" class="input-control tabular" style="width:86px;height:30px;text-align:right;">
+                            <span style="font-size:12px;color:#64748B;">€</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="saveNutriRate('${esc(n.nutri).replace(/'/g, "\\'")}', ${idx})">Guardar</button>
+                        </div>
+                    </td>
+                    <td class="tabular" style="text-align:right;font-size:15px;font-weight:700;color:#0369A1;">${fmtEuro(n.total_payout)}</td>
+                </tr>
+            `).join('');
+
+            const consultRows = (np.consultations || []).map(c => `
+                <tr>
+                    <td class="tabular">${esc(fmtDateES(c.date))} ${c.time ? '<span style="color:#64748B;">' + esc(c.time) + '</span>' : ''}</td>
+                    <td><strong>${esc(c.client_name)}</strong></td>
+                    <td class="tabular">${c.order_id !== 'Sin bono' ? '#' + esc(c.order_id) : '<span style="color:#94A3B8;">Sin bono</span>'}</td>
+                    <td>${esc(c.tipo_bono)}</td>
+                    <td>${esc(c.centro)} · ${esc(c.modality)}</td>
+                    <td>${esc(c.nutri)}</td>
+                    <td class="tabular" style="text-align:right;font-weight:600;">${fmtEuro(c.rate)}</td>
+                </tr>
+            `).join('');
+
+            const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+            const maxRev = Math.max(1, ...bs.monthly_evolution.map(m => m.revenue || 0));
+            const barsHtml = bs.monthly_evolution.map(m => {
+                const h = Math.round(((m.revenue || 0) / maxRev) * 100);
+                return `
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px;">
+                        <div style="font-size:10.5px;color:#475569;font-weight:600;" class="tabular">${m.revenue > 0 ? Math.round(m.revenue) + '€' : ''}</div>
+                        <div style="width:100%;height:70px;display:flex;align-items:flex-end;justify-content:center;">
+                            <div style="width:68%;height:${Math.max(4, h)}%;background:${m.revenue > 0 ? '#0086CD' : '#E2E8F0'};border-radius:4px 4px 0 0;" title="${monthNames[m.month - 1]}: ${fmtEuro(m.revenue)} (${m.bonos} bonos)"></div>
+                        </div>
+                        <div style="font-size:11px;color:#64748B;">${monthNames[m.month - 1]}</div>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="metric-strip" style="margin-bottom:16px;">
+                    <div class="metric-cell">
+                        <div class="metric-label"><span>Facturación bonos</span><span class="metric-dot" style="background:#0086CD;"></span></div>
+                        <div class="metric-value">${fmtEuro(bs.total_revenue)}</div>
+                        <div class="metric-sub">${bs.bonos_count} bono(s) en el periodo</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-label"><span>Ticket medio</span><span class="metric-dot" style="background:#10B981;"></span></div>
+                        <div class="metric-value">${fmtEuro(bs.avg_ticket)}</div>
+                        <div class="metric-sub">${bs.total_sessions_sold} sesiones contratadas</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-label"><span>Consultas realizadas</span><span class="metric-dot" style="background:#F59E0B;"></span></div>
+                        <div class="metric-value">${np.total_consultations}</div>
+                        <div class="metric-sub">Imputables a liquidación</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-label"><span>Total a pagar nutricionistas</span><span class="metric-dot" style="background:#8B5CF6;"></span></div>
+                        <div class="metric-value" style="color:#0369A1;">${fmtEuro(np.total_payout)}</div>
+                        <div class="metric-sub">Según tarifa €/consulta</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;">
+                    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Por forma de pago</div>
+                        <table class="sync-mini-table"><thead><tr><th>Método</th><th style="text-align:right;">Bonos</th><th style="text-align:right;">Total</th></tr></thead><tbody>${renderMiniRows(bs.by_payment)}</tbody></table>
+                    </div>
+                    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Por centro</div>
+                        <table class="sync-mini-table"><thead><tr><th>Centro</th><th style="text-align:right;">Bonos</th><th style="text-align:right;">Total</th></tr></thead><tbody>${renderMiniRows(bs.by_centro)}</tbody></table>
+                    </div>
+                    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Por tipo de bono</div>
+                        <table class="sync-mini-table"><thead><tr><th>Tipo</th><th style="text-align:right;">Bonos</th><th style="text-align:right;">Total</th></tr></thead><tbody>${renderMiniRows(bs.by_tipo)}</tbody></table>
+                    </div>
+                </div>
+
+                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <div style="font-size:12.5px;font-weight:700;margin-bottom:10px;">Evolución mensual de facturación en bonos (${data.filters.year})</div>
+                    <div style="display:flex;align-items:flex-end;gap:6px;overflow-x:auto;">${barsHtml}</div>
+                </div>
+
+                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">Liquidación de consultas por nutricionista</div>
+                    <table class="sync-mini-table">
+                        <thead><tr><th>Nutricionista</th><th style="text-align:right;">Consultas realizadas</th><th style="text-align:right;">Precio / consulta (€)</th><th style="text-align:right;">Total a pagar</th></tr></thead>
+                        <tbody>${nutriRows || '<tr><td colspan="4" style="text-align:center;color:#94A3B8;">Sin nutricionistas</td></tr>'}</tbody>
+                    </table>
+                </div>
+
+                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                    <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">Detalle de consultas contabilizadas (${np.consultations.length})</div>
+                    <div style="max-height:360px;overflow-y:auto;">
+                        <table class="sync-mini-table">
+                            <thead><tr><th>Fecha</th><th>Paciente</th><th>Bono</th><th>Servicio / Bono</th><th>Centro · Modalidad</th><th>Nutricionista</th><th style="text-align:right;">Tarifa</th></tr></thead>
+                            <tbody>${consultRows || '<tr><td colspan="7" style="text-align:center;color:#94A3B8;">Sin consultas realizadas en el periodo seleccionado</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        } catch (e) {
+            body.innerHTML = '<div class="empty-state">Error de red al calcular el control económico.</div>';
         }
     }
 

@@ -7,7 +7,8 @@
     <!-- Fuentes oficiales y FullCalendar 6 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;500;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261210-2">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js">    </script>
     <script>
         // ================= GESTIÓN IMAP, CITAS EN BONOS & ANALÍTICA =================
@@ -668,231 +669,368 @@
 
     <style>
         :root {
-            --anyd-blue: #0086cd;
-            --anyd-blue-hover: #30acee;
-            --reservio-blue-btn: #3B82F6;
-            --reservio-blue-hover: #2563EB;
+            --anyd-blue: #0086CD;
+            --anyd-blue-hover: #0273B1;
+            --anyd-teal: #0D9488;
+            --anyd-amber: #D97706;
+            --anyd-violet: #7C3AED;
+            --anyd-crimson: #E11D48;
+            --anyd-indigo: #4F46E5;
             --top-bg: #FFFFFF;
-            --sidebar-bg: #F8FAFC;
+            --sidebar-bg: #FFFFFF;
             --main-bg: #FFFFFF;
             --border: #E2E8F0;
-            --text-dark: #1E293B;
+            --text-dark: #0F172A;
             --text-muted: #64748B;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Lato', sans-serif; background: #F1F5F9; color: var(--text-dark); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-        /* --- BARRA SUPERIOR (NAVBAR ESTILO RESERVIO) --- */
-        .topbar {
-            background: var(--top-bg);
-            border-bottom: 1px solid var(--border);
-            height: 60px;
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F8FAFC;
+            color: var(--text-dark);
+            min-height: 100vh;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 25px;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- TOPBAR UNIFICADA (ESTILO CONTROL DE BONOS) --- */
+        .anyd-topbar {
+            height: 56px;
+            padding: 0 20px;
+            gap: 14px;
+            border-bottom: 1px solid #E2E8F0;
+            background: rgba(255, 255, 255, 0.98);
             flex-shrink: 0;
             z-index: 50;
         }
-        .topbar-left { display: flex; align-items: center; gap: 30px; }
-        .logo-img { height: 42px; width: auto; max-width: 170px; object-fit: contain; display: block; }
-        
-        .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
-        .nav-item a {
-            display: flex; align-items: center; gap: 6px; padding: 8px 14px;
-            color: var(--text-muted); text-decoration: none; font-family: 'Montserrat', sans-serif;
-            font-size: 13px; font-weight: 600; border-radius: 6px; transition: all 0.2s;
+        .anyd-topbar-left { flex: 1 1 auto; min-width: 0; gap: 16px; overflow: hidden; }
+        .anyd-logo-img { height: 28px; width: auto; flex-shrink: 0; }
+        .anyd-nav-links {
+            display: flex; align-items: center; gap: 4px;
+            overflow-x: auto; scrollbar-width: none; padding: 0; margin: 0; list-style: none;
         }
-        .nav-item a:hover { color: var(--anyd-blue); background: #F1F5F9; }
-        .nav-item.active a { color: var(--anyd-blue); background: rgba(0, 134, 205, 0.08); }
+        .anyd-nav-links::-webkit-scrollbar { display: none; }
+        .anyd-nav-item a {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 10px; border-radius: 7px; font-size: 13px; font-weight: 500;
+            color: #475569; white-space: nowrap; text-decoration: none;
+            transition: background .15s, color .15s;
+        }
+        .anyd-nav-item a:hover { background: #F1F5F9; color: #0F172A; }
+        .anyd-nav-item.active a { background: #EFF6FF; color: #0369A1; font-weight: 600; }
+        .anyd-topbar-right { flex: 0 0 auto; gap: 8px; }
+        .anyd-top-btn { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 7px; white-space: nowrap; }
+        .anyd-profile-chip { padding: 3px 8px; gap: 8px; }
+        .anyd-profile-chip strong { font-size: 12.5px; }
 
-        .topbar-right { display: flex; align-items: center; gap: 15px; }
-        .badge-unlimited {
-            background: #DEF7EC; color: #03543F; font-size: 12px; font-weight: 700;
-            padding: 6px 14px; border-radius: 20px; font-family: 'Montserrat', sans-serif;
-        }
-        .profile-chip {
-            display: flex; align-items: center; gap: 10px; font-size: 13px; font-family: 'Montserrat', sans-serif;
-        }
-        .avatar-circle {
-            width: 34px; height: 34px; border-radius: 50%; background: var(--anyd-blue);
-            color: white; display: flex; align-items: center; justify-content: center; font-weight: 700;
-        }
-
-        /* --- CONTENEDOR PRINCIPAL: SIDEBAR + CALENDARIO --- */
+        /* --- WORKSPACE AGENDA & CITAS --- */
         .app-body {
             display: flex;
             flex: 1;
-            overflow: hidden;
+            min-height: 0;
         }
-
-        /* SIDEBAR IZQUIERDA */
-        .sidebar {
-            width: 260px;
-            background: var(--sidebar-bg);
-            border-right: 1px solid var(--border);
-            padding: 20px 15px;
+        .agenda-workspace {
+            width: 100%;
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 18px 24px 28px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
-            flex-shrink: 0;
-            overflow-y: auto;
+            gap: 14px;
         }
-        .btn-create {
-            background: var(--reservio-blue-btn);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 13px;
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            width: 100%;
+        .agenda-page-header {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
-            transition: background 0.2s;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }
-        .btn-create:hover { background: var(--reservio-blue-hover); }
+        .agenda-title-group h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0F172A;
+            line-height: 1.2;
+        }
+        .agenda-subtitle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 12.5px;
+            color: #64748B;
+            flex-wrap: wrap;
+        }
+        .status-pill-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .status-dot-live {
+            width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+        }
+        .agenda-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-exec {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-decoration: none;
+            transition: background .15s, border-color .15s, color .15s;
+            white-space: nowrap;
+        }
+        .btn-exec-primary { background: #0086CD; color: #FFFFFF; }
+        .btn-exec-primary:hover { background: #0273B1; }
+        .btn-exec-teal { background: #0D9488; color: #FFFFFF; }
+        .btn-exec-teal:hover { background: #0F766E; }
+        .btn-exec-green-outline { background: #FFFFFF; color: #15803D; border-color: #86EFAC; }
+        .btn-exec-green-outline:hover { background: #F0FDF4; border-color: #4ADE80; }
+        .btn-exec-red-outline { background: #FFFFFF; color: #B91C1C; border-color: #FECACA; }
+        .btn-exec-red-outline:hover { background: #FEF2F2; border-color: #FCA5A5; }
+        .btn-exec-secondary { background: #FFFFFF; color: #0F172A; border-color: #CBD5E1; }
+        .btn-exec-secondary:hover { background: #F8FAFC; border-color: #94A3B8; }
 
+        /* KPI STRIP CON ACENTO CROMÁTICO POR MÉTRICA */
+        .agenda-kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .agenda-kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-top-width: 3px;
+            border-radius: 9px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .agenda-kpi-card.kpi-blue { border-top-color: #0086CD; }
+        .agenda-kpi-card.kpi-emerald { border-top-color: #059669; }
+        .agenda-kpi-card.kpi-amber { border-top-color: #D97706; }
+        .agenda-kpi-card.kpi-indigo { border-top-color: #4F46E5; }
+        .agenda-kpi-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .agenda-kpi-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.15;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+        .agenda-kpi-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .kpi-blue .agenda-kpi-badge { background: #EFF6FF; color: #0369A1; }
+        .kpi-emerald .agenda-kpi-badge { background: #ECFDF5; color: #047857; }
+        .kpi-amber .agenda-kpi-badge { background: #FFFBEB; color: #B45309; }
+        .kpi-indigo .agenda-kpi-badge { background: #EEF2FF; color: #4338CA; }
+
+        /* SHELL DE 2 COLUMNAS: SIDEBAR FILTROS + CALENDARIO */
+        .agenda-shell {
+            display: grid;
+            grid-template-columns: 248px minmax(0, 1fr);
+            gap: 14px;
+            align-items: start;
+        }
+        .agenda-sidebar {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
         .sidebar-section-title {
-            font-family: 'Montserrat', sans-serif;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #94A3B8;
-            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+            color: #64748B;
+            margin-bottom: 7px;
+            padding-left: 4px;
         }
-        .filter-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+        .filter-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
         .filter-item {
-            display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dark);
-            padding: 6px 8px; border-radius: 6px; cursor: pointer; transition: background 0.15s;
+            display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155;
+            padding: 6px 8px; border-radius: 7px; cursor: pointer; font-weight: 500;
+            border: 1px solid transparent;
+            transition: background 0.12s, border-color 0.12s, color 0.12s;
         }
-        .filter-item:hover { background: #E2E8F0; }
-        .filter-bullet { width: 10px; height: 10px; border-radius: 2px; }
+        .filter-item:hover { background: #F8FAFC; color: #0F172A; }
+        .filter-item.active-filter {
+            background: #EFF6FF;
+            border-color: #BAE6FD;
+            color: #0369A1;
+            font-weight: 600;
+        }
+        .filter-bullet { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+        .bullet-blue { background: #0284C7; }
+        .bullet-yellow { background: #D97706; }
+        .bullet-teal { background: #0D9488; }
+        .bullet-purple { background: #7C3AED; }
+        .bullet-crimson { background: #E11D48; }
 
-        .bullet-blue { background: #3B82F6; }
-        .bullet-yellow { background: #EAB308; }
-        .bullet-teal { background: #14B8A6; }
-        .bullet-purple { background: #A855F7; }
-
-        .reservas-limit-box {
-            margin-top: auto;
-            background: white;
-            border: 1px solid var(--border);
-            padding: 12px;
+        .sidebar-info-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
             border-radius: 8px;
-            font-size: 12px;
+            padding: 11px;
         }
-        .reservas-limit-box strong { color: var(--anyd-blue); display: block; margin-bottom: 2px; }
+        .sidebar-info-head {
+            font-size: 12px; font-weight: 700; color: #0F172A;
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;
+        }
+        .sidebar-info-desc {
+            font-size: 11.5px; color: #64748B; line-height: 1.4; margin-bottom: 8px;
+        }
 
-        /* ÁREA DEL CALENDARIO (CENTRAL) */
+        /* ÁREA DEL CALENDARIO */
         .calendar-container {
-            flex: 1;
-            background: var(--main-bg);
-            padding: 15px 20px 20px;
-            overflow-y: auto;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 16px 18px;
+            min-height: 760px;
             display: flex;
             flex-direction: column;
         }
 
-        /* ESTILOS PERSONALIZADOS FULLCALENDAR PARA IGUALAR A RESERVIO */
+        /* FULLCALENDAR 6 - ESTILO CLÍNICO NÍTIDO CON COLORES FUNCIONALES */
         .fc {
-            font-family: 'Lato', sans-serif !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
             height: 100% !important;
         }
-        .fc .fc-toolbar.fc-header-toolbar {
-            margin-bottom: 15px;
-        }
+        .fc .fc-toolbar.fc-header-toolbar { margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
         .fc-toolbar-title {
-            font-family: 'Montserrat', sans-serif !important;
-            font-size: 20px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 17px !important;
             font-weight: 700 !important;
-            color: var(--text-dark) !important;
+            letter-spacing: -0.015em;
+            color: #0F172A !important;
+            text-transform: capitalize;
         }
         .fc-button-primary {
-            background-color: white !important;
-            border-color: var(--border) !important;
-            color: var(--text-dark) !important;
-            font-family: 'Montserrat', sans-serif !important;
-            font-size: 13px !important;
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #334155 !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12.5px !important;
             font-weight: 600 !important;
-            padding: 7px 14px !important;
-            border-radius: 6px !important;
+            padding: 6px 12px !important;
+            border-radius: 7px !important;
             text-transform: capitalize !important;
             box-shadow: none !important;
         }
         .fc-button-primary:hover {
             background-color: #F8FAFC !important;
-            border-color: #CBD5E1 !important;
-            color: var(--anyd-blue) !important;
+            border-color: #94A3B8 !important;
+            color: #0F172A !important;
         }
         .fc-button-active {
-            background-color: rgba(0, 134, 205, 0.1) !important;
-            border-color: var(--anyd-blue) !important;
-            color: var(--anyd-blue) !important;
+            background-color: #EFF6FF !important;
+            border-color: #0086CD !important;
+            color: #0369A1 !important;
+        }
+        .fc-today-button {
+            background-color: #F0FDF4 !important;
+            border-color: #86EFAC !important;
+            color: #15803D !important;
+        }
+        .fc-today-button:disabled { opacity: 0.55 !important; }
+        .fc-col-header-cell {
+            background: #F8FAFC !important;
+            border-color: #E2E8F0 !important;
+        }
+        .fc-col-header-cell.fc-day-today {
+            background: #EFF6FF !important;
+        }
+        .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+            color: #0369A1 !important;
+            font-weight: 700 !important;
+        }
+        .fc-day-today {
+            background: rgba(239, 246, 255, 0.45) !important;
         }
         .fc-col-header-cell-cushion {
-            font-family: 'Montserrat', sans-serif !important;
+            font-family: 'Inter', sans-serif !important;
             font-weight: 600 !important;
-            font-size: 13px !important;
-            color: var(--text-dark) !important;
-            padding: 10px 0 !important;
+            font-size: 12.5px !important;
+            color: #334155 !important;
+            padding: 9px 0 !important;
             text-decoration: none !important;
+            text-transform: capitalize;
         }
         .fc-timegrid-slot-label-cushion {
-            font-size: 12px !important;
-            color: #94A3B8 !important;
-            font-family: 'Montserrat', sans-serif !important;
+            font-size: 11px !important;
+            color: #64748B !important;
+            font-family: 'Inter', sans-serif !important;
+            font-variant-numeric: tabular-nums;
         }
-        .fc-timegrid-slot {
-            height: 28px !important;
-        }
+        .fc-timegrid-slot { height: 28px !important; }
+        .fc-timegrid-now-indicator-line { border-color: #E11D48 !important; border-width: 2px !important; }
+        .fc-timegrid-now-indicator-arrow { border-color: #E11D48 !important; }
         .fc-event {
-            border-radius: 4px !important;
-            padding: 2px 4px !important;
-            cursor: grab !important;
-            transition: transform 0.1s, box-shadow 0.1s !important;
+            border-radius: 5px !important;
+            border-width: 1px !important;
+            border-left-width: 3.5px !important;
+            padding: 2px 5px !important;
+            cursor: pointer !important;
+            transition: filter 0.12s !important;
             user-select: none;
             overflow: hidden !important;
-            line-height: 1.15 !important;
+            line-height: 1.18 !important;
         }
-        .fc-event:active {
-            cursor: grabbing !important;
-        }
-        .fc-event:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-        }
-        .fc-event-resizer {
-            opacity: 0.8 !important;
-        }
-        .fc-event-resizer:hover {
-            opacity: 1 !important;
-        }
-        .fc-event-main {
-            padding: 0 !important;
-            overflow: hidden !important;
-            height: 100% !important;
-        }
+        .fc-event:hover { filter: brightness(0.97); }
+        .fc-event-resizer { opacity: 0.75 !important; }
+        .fc-event-resizer:hover { opacity: 1 !important; }
+        .fc-event-main { padding: 0 !important; overflow: hidden !important; height: 100% !important; color: inherit !important; }
         .event-duration-badge {
             font-size: 8.5px;
-            font-weight: 800;
-            padding: 0px 3px;
-            border-radius: 3px;
-            background: rgba(0, 0, 0, 0.08);
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.08);
             flex-shrink: 0;
             line-height: 1.1;
-            letter-spacing: -0.2px;
         }
         .event-client-name {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 10.5px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
             font-weight: 700;
             line-height: 1.15;
             margin-bottom: 1px;
@@ -901,12 +1039,16 @@
             text-overflow: ellipsis;
         }
         .event-service-name {
-            font-size: 9px;
-            opacity: 0.85;
+            font-size: 9.5px;
+            opacity: 0.88;
             line-height: 1.1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+        @media (max-width: 1024px) {
+            .agenda-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .agenda-shell { grid-template-columns: 1fr; }
         }
 
         /* TOAST NOTIFICATIONS FLOTANTES */
@@ -1275,50 +1417,50 @@
     <div id="anyd-new-order-banner-container" style="position:fixed; top:12px; left:50%; transform:translateX(-50%); width:92%; max-width:980px; z-index:999999; display:none; flex-direction:column; gap:8px; pointer-events:none;"></div>
 
 
-    <!-- BARRA SUPERIOR (ESTILO RESERVIO) -->
-    <header class="topbar">
-        <div class="topbar-left">
+    <!-- BARRA SUPERIOR UNIFICADA (ESTILO CONTROL DE BONOS) -->
+    <header class="anyd-topbar">
+        <div class="anyd-topbar-left">
             <a href="/" title="Menú Principal">
-                <img src="/static/logo.png" alt="ANYD Nutricionistas" class="logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
+                <img src="/static/logo.png" alt="ANyD Nutricionistas" class="anyd-logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
             </a>
-            <ul class="nav-links">
-                <li class="nav-item {% if current_tab != 'past' %}active{% endif %}">
-                    <a href="/admin">📅 Agenda & Citas</a>
+            <ul class="anyd-nav-links">
+                <li class="anyd-nav-item {% if current_tab != 'past' %}active{% endif %}">
+                    <a href="/admin">📅 Agenda</a>
                 </li>
-                <li class="nav-item">
-                    <a href="/consulta">👥 Pacientes & Consulta 360°</a>
+                <li class="anyd-nav-item">
+                    <a href="/consulta">👥 Pacientes 360°</a>
                 </li>
-                <li class="nav-item">
-                    <a href="/patrones-nutricionales">🥗 Patrones Nutricionales</a>
+                <li class="anyd-nav-item">
+                    <a href="/patrones-nutricionales">🥗 Patrones</a>
                 </li>
-                <li class="nav-item {% if current_tab == 'past' %}active{% endif %}">
-                    <a href="/bonos">🎟️ Control de Bonos</a>
+                <li class="anyd-nav-item {% if current_tab == 'past' %}active{% endif %}">
+                    <a href="/bonos">🎟️ Bonos</a>
                 </li>
-                <li class="nav-item">
-                    <a href="javascript:void(0)" onclick="togglePendingBonosDrawer()" style="display:flex; align-items:center; gap:5px;" title="Ver reservas pendientes de compra de bono">
-                        <span>💬 Bonos Pendientes</span>
-                        <span id="topbar-pending-badge" style="background:#D97706; color:white; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">0</span>
+                <li class="anyd-nav-item">
+                    <a href="javascript:void(0)" onclick="togglePendingBonosDrawer()" title="Ver reservas pendientes de compra de bono">
+                        <span>Pendientes</span>
+                        <span id="topbar-pending-badge" style="background:#D97706; color:white; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">{{ stats.pending_bono_appts or 0 }}</span>
                     </a>
                 </li>
             </ul>
         </div>
 
-        <div class="topbar-right">
-            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 12px; text-decoration:none;" title="Ver Portal de Reservas Web de Pacientes">
-                🌐 Portal Reservas ↗
+        <div class="anyd-topbar-right">
+            <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">
+                Portal ↗
             </a>
-            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir Agente Copiloto en Ventana Exclusiva">
-                🤖 Copiloto IA ⧉
+            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto en Ventana Exclusiva">
+                Copiloto IA
             </a>
-            <div class="profile-chip">
-                <div class="avatar-circle">R</div>
+            <div class="anyd-profile-chip">
+                <div class="anyd-avatar-circle">R</div>
                 <div>
                     <strong>Román Illescas</strong><br>
                     <span style="color:#64748B; font-size:11px;">Col. MAD00274</span>
                 </div>
             </div>
-            <a href="/logout" title="Cerrar sesión segura" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
-                <span>🚪</span> Salir
+            <a href="/logout" class="anyd-top-btn logout" title="Cerrar sesión segura">
+                Salir
             </a>
         </div>
     </header>
@@ -2459,163 +2601,195 @@
             </div>
         </div>
         {% else %}
-        <!-- SIDEBAR IZQUIERDA (FILTROS Y CREAR) -->
-        <aside class="sidebar">
-            <button class="btn-create" onclick="openNewBookingModal()">
-                + AGENDAR CONSULTA
-            </button>
-            <button class="btn-create" onclick="openBlockDayModal()" style="background:#FEF2F2; color:#B91C1C; border:1.5px solid #FCA5A5; font-weight:800; margin-top:8px; box-shadow:none;">
-                🚫 BLOQUEAR DÍA / CONGRESO
-            </button>
-            <button class="btn-create" onclick="openGcalModal()" style="background:#F0FDF4; color:#166534; border:1.5px solid #86EFAC; font-weight:700; margin-top:8px; box-shadow:none; display:flex; align-items:center; justify-content:center; gap:6px;">
-                📅 SINCRONIZAR GOOGLE CALENDAR
-            </button>
-            <a href="/nuevo-paciente" class="btn-create" style="background: linear-gradient(135deg, #0284c7 0%, #0086cd 100%); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);">
-                ✨ ALTA PACIENTE (360°)
-            </a>
-
-            <!-- FILTRO DE PERSONAL -->
-            <div>
-                <div class="sidebar-section-title">Personal</div>
-                <ul class="filter-list">
-                    <li class="filter-item" style="font-weight: 700; color: var(--anyd-blue);">
-                        <span>👤</span> Todo el personal
-                    </li>
-                    <li class="filter-item">
-                        <span>👤</span> Román Illescas ANYD
-                    </li>
-                    <li class="filter-item">
-                        <span>👤</span> Román CF Catedral
-                    </li>
-                    <li class="filter-item">
-                        <span>👤</span> Tracius
-                    </li>
-                </ul>
-            </div>
-
-            <!-- FILTRO DE SERVICIOS CON COLORES RESERVIO -->
-            <div>
-                <div class="sidebar-section-title">Servicios</div>
-                <ul class="filter-list">
-                    <li class="filter-item" style="font-weight: 600;">
-                        <span>🏷️</span> Todos los servicios
-                    </li>
-                    <li class="filter-item">
-                        <span class="filter-bullet bullet-blue"></span> Anyd Nutrición Deportiva
-                    </li>
-                    <li class="filter-item">
-                        <span class="filter-bullet bullet-yellow"></span> Anyd Consulta OnLine
-                    </li>
-                    <li class="filter-item">
-                        <span class="filter-bullet bullet-teal"></span> Anyd Nutrición Clínica
-                    </li>
-                    <li class="filter-item">
-                        <span class="filter-bullet bullet-purple"></span> CF Catedral Nutrición
-                    </li>
-                    <li class="filter-item">
-                        <span class="filter-bullet bullet-blue"></span> Tracius Nutrición
-                    </li>
-                </ul>
-            </div>
-
-            <!-- CONTROL DE DURACIÓN DE CONSULTAS -->
-            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-                <div style="font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>⏱️ Duración Consultas</span>
-                    <span style="background: #DEF7EC; color: #03543F; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">30m Estándar</span>
+        <div class="agenda-workspace">
+            <!-- CABECERA EJECUTIVA -->
+            <div class="agenda-page-header">
+                <div class="agenda-title-group">
+                    <h1>Agenda y Citas</h1>
+                    <div class="agenda-subtitle">
+                        <span class="status-pill-inline">
+                            <span class="status-dot-live"></span>
+                            <span>Sincronización Reservio + Google Calendar</span>
+                        </span>
+                        <span>· Duración estándar 30 min · Arrastra para reprogramar</span>
+                    </div>
                 </div>
-                <p style="color: #64748B; font-size: 11px; line-height: 1.4; margin-bottom: 8px;">
-                    Por norma general las sesiones duran <strong>30 min</strong>. Modificables arrastrando o al hacer clic.
-                </p>
-                <button onclick="bulkSetDuration30()" class="btn-anyd btn-outline" style="width: 100%; font-size: 11px; padding: 6px 10px; justify-content: center; font-weight: 600;">
-                    🔄 Ajustar todas las citas a 30 min
-                </button>
-            </div>
 
-            <!-- TARJETA FESTIVOS Y CIERRES (ALCORCÓN Y NACIONALES) -->
-            <div style="background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-                <div style="font-size: 12px; font-weight: 700; color: #1E293B; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>🎉 Festivos y Cierres</span>
-                    <span style="background: #FEE2E2; color: #991B1B; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 10px;">Cerrados</span>
+                <div class="agenda-header-actions">
+                    <button type="button" class="btn-exec btn-exec-primary" onclick="openNewBookingModal()">
+                        + Agendar consulta
+                    </button>
+                    <a href="/nuevo-paciente" class="btn-exec btn-exec-teal">
+                        + Alta paciente 360°
+                    </a>
+                    <button type="button" class="btn-exec btn-exec-green-outline" onclick="openGcalModal()">
+                        📅 Google Calendar
+                    </button>
+                    <button type="button" class="btn-exec btn-exec-red-outline" onclick="openBlockDayModal()">
+                        🚫 Bloquear día
+                    </button>
                 </div>
-                <p style="color: #64748B; font-size: 11px; line-height: 1.4; margin-bottom: 8px;">
-                    Festivos nacionales, de Madrid y locales de <strong>Alcorcón</strong> (San Dominguín y Ntra. Sra. de los Remedios) bloqueados.
-                </p>
-                <button onclick="openBlockDayModal()" class="btn-anyd btn-outline" style="width: 100%; font-size: 11px; padding: 6px 8px; justify-content: center; font-weight: 700; color: #B91C1C; border-color: #FCA5A5;">
-                    🚫 Gestionar Bloqueos & Congresos
-                </button>
             </div>
 
-            <!-- COMPARATIVA RESERVIO: SIN LÍMITES -->
-            <div class="reservas-limit-box">
-                <strong>Reservas este mes:</strong>
-                <span style="font-size: 14px; font-weight: 700; color: #10B981;">Ilimitadas</span>
-                <p style="color: #64748B; font-size: 11px; margin-top: 4px;">A diferencia de Reservio, tu sistema propio no te cobra ni limita por volumen de citas.</p>
+            <!-- KPI STRIP CON ACENTO CROMÁTICO -->
+            <div class="agenda-kpi-strip">
+                <div class="agenda-kpi-card kpi-blue">
+                    <div>
+                        <div class="agenda-kpi-label">Citas hoy</div>
+                        <div class="agenda-kpi-val">{{ stats.today_count }}</div>
+                    </div>
+                    <span class="agenda-kpi-badge">Hoy</span>
+                </div>
+                <div class="agenda-kpi-card kpi-emerald">
+                    <div>
+                        <div class="agenda-kpi-label">Próximas</div>
+                        <div class="agenda-kpi-val">{{ stats.future_count }}</div>
+                    </div>
+                    <span class="agenda-kpi-badge">Programadas</span>
+                </div>
+                <div class="agenda-kpi-card kpi-amber">
+                    <div>
+                        <div class="agenda-kpi-label">Realizadas</div>
+                        <div class="agenda-kpi-val">{{ stats.past_count }}</div>
+                    </div>
+                    <span class="agenda-kpi-badge">Historial</span>
+                </div>
+                <div class="agenda-kpi-card kpi-indigo">
+                    <div>
+                        <div class="agenda-kpi-label">Total citas</div>
+                        <div class="agenda-kpi-val">{{ stats.all_count }}</div>
+                    </div>
+                    <span class="agenda-kpi-badge">Base de datos</span>
+                </div>
             </div>
-        </aside>
 
-        <!-- ÁREA CENTRAL: CALENDARIO SEMANAL / DÍA / AGENDA -->
-        <main class="calendar-container">
-            <div id="calendar"></div>
-        </main>
+            <!-- CUERPO 2 COLUMNAS: FILTROS + CALENDARIO -->
+            <div class="agenda-shell">
+                <aside class="agenda-sidebar">
+                    <div>
+                        <div class="sidebar-section-title">Personal</div>
+                        <ul class="filter-list" id="agenda-personal-filters">
+                            <li class="filter-item active-filter" data-personal="" onclick="setAgendaPersonalFilter('', this)">
+                                <span class="filter-bullet" style="background:#0F172A;"></span> Todo el personal
+                            </li>
+                            <li class="filter-item" data-personal="anyd" onclick="setAgendaPersonalFilter('anyd', this)">
+                                <span class="filter-bullet bullet-blue"></span> Román Illescas ANYD
+                            </li>
+                            <li class="filter-item" data-personal="catedral" onclick="setAgendaPersonalFilter('catedral', this)">
+                                <span class="filter-bullet bullet-purple"></span> Román CF Catedral
+                            </li>
+                            <li class="filter-item" data-personal="tracius" onclick="setAgendaPersonalFilter('tracius', this)">
+                                <span class="filter-bullet bullet-crimson"></span> Tracius
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <div class="sidebar-section-title">Servicios y Centros</div>
+                        <ul class="filter-list" id="agenda-service-filters">
+                            <li class="filter-item active-filter" data-service="" onclick="setAgendaServiceFilter('', this)">
+                                <span class="filter-bullet" style="background:#64748B;"></span> Todos los servicios
+                            </li>
+                            <li class="filter-item" data-service="deportiva" onclick="setAgendaServiceFilter('deportiva', this)">
+                                <span class="filter-bullet bullet-blue"></span> Nutrición Deportiva
+                            </li>
+                            <li class="filter-item" data-service="online" onclick="setAgendaServiceFilter('online', this)">
+                                <span class="filter-bullet bullet-yellow"></span> Consulta OnLine
+                            </li>
+                            <li class="filter-item" data-service="clinica" onclick="setAgendaServiceFilter('clinica', this)">
+                                <span class="filter-bullet bullet-teal"></span> Nutrición Clínica
+                            </li>
+                            <li class="filter-item" data-service="catedral" onclick="setAgendaServiceFilter('catedral', this)">
+                                <span class="filter-bullet bullet-purple"></span> CF Catedral Nutrición
+                            </li>
+                            <li class="filter-item" data-service="tracius" onclick="setAgendaServiceFilter('tracius', this)">
+                                <span class="filter-bullet bullet-crimson"></span> Tracius Nutrición
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="sidebar-info-card">
+                        <div class="sidebar-info-head">
+                            <span>⏱️ Duración estándar</span>
+                            <span style="background:#ECFDF5; color:#047857; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;">30 min</span>
+                        </div>
+                        <p class="sidebar-info-desc">Modificable arrastrando el borde inferior de la cita o pulsando sobre ella.</p>
+                        <button type="button" onclick="bulkSetDuration30()" class="btn-exec btn-exec-secondary" style="width:100%; height:32px; font-size:12px; justify-content:center;">
+                            Ajustar citas a 30 min
+                        </button>
+                    </div>
+
+                    <div class="sidebar-info-card">
+                        <div class="sidebar-info-head">
+                            <span>📅 Festivos y cierres</span>
+                            <span style="background:#FEF2F2; color:#B91C1C; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;">Activos</span>
+                        </div>
+                        <p class="sidebar-info-desc">Nacionales, Madrid y locales de Alcorcón bloqueados automáticamente.</p>
+                        <button type="button" onclick="openBlockDayModal()" class="btn-exec btn-exec-red-outline" style="width:100%; height:32px; font-size:12px; justify-content:center;">
+                            Gestionar bloqueos
+                        </button>
+                    </div>
+                </aside>
+
+                <main class="calendar-container">
+                    <div id="calendar"></div>
+                </main>
+            </div>
+        </div>
         {% endif %}
     </div>
 
-    <!-- MODAL DETALLE DE CITA AL HACER CLIC EN UN EVENTO (DISEÑO PREMIUM CLÍNICO) -->
+    <!-- MODAL DETALLE DE CITA (ESTÉTICA CLÍNICA EDITORIAL) -->
     <div id="event-detail-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 600px; padding: 24px; border-radius: 14px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18); border: 1px solid #E2E8F0;">
-            <button class="modal-close" onclick="closeEventModal()" style="top: 18px; right: 20px; font-size: 26px;">&times;</button>
-            
-            <!-- CABECERA CON AVATAR E IDENTIFICACIÓN DEL DEPORTISTA -->
-            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-                <div id="d-client-avatar" onclick="actionViewHistory()" title="Pulsar para ver reservas pasadas y futuras de este deportista" style="cursor: pointer; width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #0086cd 0%, #0284c7 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; box-shadow: 0 4px 10px rgba(0, 134, 205, 0.25); flex-shrink: 0; transition: transform 0.15s ease;">
+        <div class="modal-box" style="max-width: 630px; padding: 20px 22px; border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); border: 1px solid #CBD5E1;">
+            <button class="modal-close" onclick="closeEventModal()" style="top: 14px; right: 16px; font-size: 22px;">&times;</button>
+
+            <!-- CABECERA DEL DEPORTISTA -->
+            <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #E2E8F0; margin-bottom: 14px;">
+                <div id="d-client-avatar" onclick="actionViewHistory()" title="Ver reservas pasadas y futuras" style="cursor: pointer; width: 42px; height: 42px; border-radius: 9px; background: #EFF6FF; border: 1px solid #BAE6FD; color: #0369A1; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0;">
                     👤
                 </div>
                 <div style="flex: 1; min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <h2 class="modal-title" id="d-client-name" onclick="actionViewHistory()" title="Pulsar para ver reservas pasadas y futuras de este deportista" style="cursor: pointer; margin: 0; font-size: 18px; font-weight: 800; color: #0F172A; line-height: 1.2; text-decoration: underline dotted #0284c7;">Detalle de la Consulta</h2>
-                        <span id="d-modality-badge" style="background: #E0F2FE; color: #0369A1; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 12px; border: 1px solid #BAE6FD;">Presencial</span>
-                        <span style="background: #DEF7EC; color: #03543F; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px;">⚡ Reservio</span>
+                        <h2 class="modal-title" id="d-client-name" onclick="actionViewHistory()" title="Ver reservas de este deportista" style="cursor: pointer; margin: 0; font-size: 17px; font-weight: 700; color: #0F172A; line-height: 1.2;">Detalle de la Consulta</h2>
+                        <span id="d-modality-badge" style="background: #EFF6FF; color: #0369A1; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #BAE6FD;">Presencial</span>
+                        <span style="background: #ECFDF5; color: #047857; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #A7F3D0;">Reservio</span>
                     </div>
-                    <div style="font-size: 12px; color: #64748B; margin-top: 3px; display: flex; align-items: center; gap: 6px;">
-                        <span>📋 Consulta Registrada en Agenda</span>
-                    </div>
-                    <div onclick="actionViewHistory()" style="cursor: pointer; font-size: 11.5px; color: #0284C7; font-weight: 700; margin-top: 4px; display: inline-flex; align-items: center; gap: 4px;" title="Ver todas las reservas de este deportista">
-                        <span>🔍 Ver todas las reservas pasadas y futuras</span> ➔
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 12px; color: #64748B;">
+                        <span>Consulta en agenda</span>
+                        <span onclick="actionViewHistory()" style="cursor: pointer; color: #0369A1; font-weight: 600;">Ver historial de reservas ↗</span>
                     </div>
                 </div>
             </div>
 
-            <!-- BARRA DE ACCESO CLÍNICO DIRECTO 1-CLIC -->
-            <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;">
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
-                    <span>⚡ Acceso Clínico Rápido:</span>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <button type="button" onclick="actionConsulta()" class="btn-anyd" style="padding: 5px 10px; font-size: 11.5px; background: #0086cd; border-color: #0086cd; flex: 1; min-width: 110px;">
-                        🩺 Consulta
+            <!-- ACCESO CLÍNICO EN 1 SOLA FILA UNIFORME -->
+            <div style="margin-bottom: 14px;">
+                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Acceso clínico</div>
+                <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
+                    <button type="button" onclick="actionConsulta()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#0284C7;"></span> Consulta
                     </button>
-                    <button type="button" onclick="actionDietowin()" class="btn-anyd" style="padding: 5px 10px; font-size: 11.5px; background: #EA580C; border-color: #EA580C; flex: 1.2; min-width: 130px;" title="Diseñar Patrón Nutricional ACSM en Dietowin">
-                        🥗 Patrón ACSM
+                    <button type="button" onclick="actionDietowin()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;" title="Diseñar Patrón Nutricional ACSM">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#EA580C;"></span> Patrón
                     </button>
-                    <button type="button" onclick="actionTanita()" class="btn-anyd" style="padding: 5px 10px; font-size: 11.5px; background: #0284c7; border-color: #0284c7; flex: 1; min-width: 110px;">
-                        ⚖️ Tanita MC-580
+                    <button type="button" onclick="actionTanita()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#0D9488;"></span> Tanita
                     </button>
-                    <button type="button" onclick="actionOpenDriveFromModal()" class="btn-anyd" style="padding: 5px 10px; font-size: 11.5px; background: #059669; border-color: #059669; flex: 1; min-width: 110px;">
-                        📁 Drive
+                    <button type="button" onclick="actionOpenDriveFromModal()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#16A34A;"></span> Drive
                     </button>
-                    <button type="button" onclick="actionViewHistory()" class="btn-anyd" style="padding: 5px 10px; font-size: 11.5px; background: #4F46E5; border-color: #4F46E5; flex: 0.8; min-width: 90px;">
-                        👤 Historial
+                    <button type="button" onclick="actionViewHistory()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#4F46E5;"></span> Historial
                     </button>
                 </div>
             </div>
 
-            <!-- DETALLES DE CITA: GRID DE 2 COLUMNAS -->
-            <div style="background: white; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+            <!-- DETALLES DE CITA -->
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
                     <div>
-                        <label style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px;">Tipo de Consulta:</label>
-                        <select id="d-service-select" class="modal-select" style="width: 100%; padding: 6px 10px; font-size: 12.5px; font-weight: 700; border: 1.5px solid #CBD5E1; border-radius: 6px; color: #1E293B; background: #FFFFFF;" onchange="onModalServiceChange()">
+                        <label style="display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">Tipo de consulta</label>
+                        <select id="d-service-select" class="modal-select" style="width: 100%; padding: 6px 9px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; border-radius: 6px; color: #0F172A; background: #FFFFFF;" onchange="onModalServiceChange()">
                             <option value="Anyd Nutrición Deportiva">Anyd Nutrición Deportiva (Presencial)</option>
                             <option value="Anyd Consulta OnLine">Anyd Consulta OnLine (Videollamada)</option>
                             <option value="Anyd Nutrición Clínica">Anyd Nutrición Clínica</option>
@@ -2626,8 +2800,8 @@
                         <strong id="d-service" style="display:none;">Anyd Nutrición Deportiva</strong>
                     </div>
                     <div>
-                        <label style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px;">Modalidad:</label>
-                        <select id="d-modality-select" class="modal-select" style="width: 100%; padding: 6px 10px; font-size: 12.5px; font-weight: 600; border: 1.5px solid #CBD5E1; border-radius: 6px; color: #1E293B; background: #FFFFFF;">
+                        <label style="display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">Modalidad</label>
+                        <select id="d-modality-select" class="modal-select" style="width: 100%; padding: 6px 9px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; border-radius: 6px; color: #0F172A; background: #FFFFFF;">
                             <option value="Presencial">Presencial</option>
                             <option value="Online">Online</option>
                         </select>
@@ -2635,69 +2809,70 @@
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div>
-                        <label style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px;">📅 Fecha:</label>
-                        <input type="date" id="d-date-input" class="modal-input" style="width: 100%; padding: 6px 10px; font-size: 12.5px; font-weight: 600; border: 1.5px solid #CBD5E1; border-radius: 6px;">
+                        <label style="display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">Fecha</label>
+                        <input type="date" id="d-date-input" class="modal-input" style="width: 100%; padding: 6px 9px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF;">
                     </div>
                     <div>
-                        <label style="display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px;">⏰ Hora:</label>
-                        <input type="time" id="d-time-input" class="modal-input" style="width: 100%; padding: 6px 10px; font-size: 12.5px; font-weight: 600; border: 1.5px solid #CBD5E1; border-radius: 6px;">
+                        <label style="display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">Hora</label>
+                        <input type="time" id="d-time-input" class="modal-input" style="width: 100%; padding: 6px 9px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF;">
                     </div>
                 </div>
             </div>
 
-            <!-- CONTROL RÁPIDO DE DURACIÓN (1 CLIC O PERSONALIZADA) -->
-            <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;">
+            <!-- DURACIÓN DE LA SESIÓN -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 12px; font-weight: 700; color: #1E293B;">⏱️ Duración de la Sesión:</span>
-                    <span id="d-duration-badge" style="background: #0284C7; color: white; font-weight: 800; font-size: 12px; padding: 2px 10px; border-radius: 12px;">30 min</span>
+                    <span style="font-size: 12px; font-weight: 600; color: #334155;">Duración de la sesión</span>
+                    <span id="d-duration-badge" style="background: #EFF6FF; color: #0369A1; border: 1px solid #BAE6FD; font-weight: 700; font-size: 11.5px; padding: 2px 8px; border-radius: 6px;">30 min</span>
                 </div>
-                <!-- Botonera de 1 clic -->
-                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
                     <button type="button" onclick="quickSetDuration(15)" class="btn-duration-chip" id="chip-15">15 min</button>
-                    <button type="button" onclick="quickSetDuration(30)" class="btn-duration-chip active" id="chip-30">30 min (Estándar)</button>
+                    <button type="button" onclick="quickSetDuration(30)" class="btn-duration-chip active" id="chip-30">30 min</button>
                     <button type="button" onclick="quickSetDuration(45)" class="btn-duration-chip" id="chip-45">45 min</button>
                     <button type="button" onclick="quickSetDuration(60)" class="btn-duration-chip" id="chip-60">60 min</button>
                     <button type="button" onclick="quickSetDuration(90)" class="btn-duration-chip" id="chip-90">90 min</button>
-                </div>
-                <!-- Duración personalizada libre -->
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 11px; color: #64748B;">O personalizar minutos:</span>
-                    <input type="number" id="d-custom-duration-input" min="5" max="240" step="5" placeholder="min" style="width: 70px; padding: 4px 8px; border: 1.5px solid #CBD5E1; border-radius: 4px; font-size: 12px; font-weight: 600;">
-                    <button type="button" onclick="applyCustomDuration()" class="btn-anyd" style="padding: 4px 10px; font-size: 11px; background: #0086cd;">Fijar</button>
+                    <div style="display: flex; align-items: center; gap: 5px; margin-left: auto;">
+                        <input type="number" id="d-custom-duration-input" min="5" max="240" step="5" placeholder="min" style="width: 62px; padding: 4px 7px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                        <button type="button" onclick="applyCustomDuration()" class="btn-exec btn-exec-secondary" style="height: 28px; padding: 0 10px; font-size: 11.5px;">Fijar</button>
+                    </div>
                 </div>
                 <input type="hidden" id="d-duration-select" value="30">
             </div>
 
             <!-- CONTACTO Y OBSERVACIONES -->
-            <div style="background: white; border: 1.5px solid #E2E8F0; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 12px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                    <span style="font-weight: 700; color: #475569;">📞 Contacto:</span>
-                    <span id="d-contact" style="color: #1E293B; font-weight: 500;">--</span>
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; font-size: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                    <span style="font-weight: 600; color: #64748B; min-width: 92px;">Contacto</span>
+                    <span id="d-contact" style="color: #0F172A; font-weight: 500;">--</span>
                 </div>
                 <div style="display: flex; align-items: flex-start; gap: 8px;" id="d-notes-row">
-                    <span style="font-weight: 700; color: #475569;">📝 Observaciones:</span>
-                    <span id="d-notes" style="font-style: italic; color: #475569; flex: 1;">--</span>
+                    <span style="font-weight: 600; color: #64748B; min-width: 92px;">Observaciones</span>
+                    <span id="d-notes" style="color: #475569; flex: 1;">--</span>
                 </div>
             </div>
 
             <input type="hidden" id="d-appt-id">
 
-            <!-- BOTONERA DE ACCIÓN INFERIOR -->
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button onclick="saveModalScheduleChanges()" class="btn-anyd" style="flex: 1.3; padding: 9px 16px; font-size: 12.5px; font-weight: 700; background: #2563EB; border-color: #2563EB;">
-                    💾 Guardar Cambios
-                </button>
-                <button onclick="actionComplete()" class="btn-anyd btn-success" style="flex: 1.2; padding: 9px 14px; font-size: 12.5px; font-weight: 700;">
-                    ✓ Marcar Asistida
-                </button>
-                <button onclick="actionWhatsApp()" class="btn-anyd" style="background:#25D366; border-color:#25D366; color:white; padding: 9px 14px; font-size: 12.5px; font-weight: 700;">
-                    💬 WhatsApp
-                </button>
-                <button onclick="actionCancel()" class="btn-anyd" style="background: white; border: 1.5px solid #EF4444; color: #EF4444; padding: 9px 12px; font-size: 12px; font-weight: 700;">
-                    ✕ Cancelar
-                </button>
+            <!-- BOTONERA DE ACCIÓN -->
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #E2E8F0;">
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" onclick="actionCancel()" class="btn-exec btn-exec-red-outline" style="height: 34px; padding: 0 12px; font-size: 12.5px;">
+                        Cancelar cita
+                    </button>
+                    <button type="button" onclick="actionWhatsApp()" class="btn-exec btn-exec-green-outline" style="height: 34px; padding: 0 12px; font-size: 12.5px;">
+                        WhatsApp
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" onclick="actionComplete()" class="btn-exec btn-exec-teal" style="height: 34px; padding: 0 14px; font-size: 12.5px;">
+                        ✓ Marcar asistida
+                    </button>
+                    <button type="button" onclick="saveModalScheduleChanges()" class="btn-exec btn-exec-primary" style="height: 34px; padding: 0 16px; font-size: 12.5px;">
+                        Guardar cambios
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -3235,6 +3410,40 @@
                     listWeek: 'Agenda'
                 },
                 events: '/api/calendar/events',
+                eventDidMount: function(info) {
+                    const ep = info.event.extendedProps || {};
+                    if (ep.is_holiday) return;
+                    const srv = String(ep.service || '').toLowerCase();
+                    const mod = String(ep.modality || '').toLowerCase();
+                    // Aplicar filtro lateral si hay alguno activo
+                    let visible = true;
+                    if (window._agendaPersonalFilter) {
+                        if (window._agendaPersonalFilter === 'catedral' && !srv.includes('catedral')) visible = false;
+                        if (window._agendaPersonalFilter === 'tracius' && !srv.includes('tracius')) visible = false;
+                        if (window._agendaPersonalFilter === 'anyd' && (srv.includes('catedral') || srv.includes('tracius'))) visible = false;
+                    }
+                    if (window._agendaServiceFilter) {
+                        if (window._agendaServiceFilter === 'online' && !srv.includes('online') && !mod.includes('online')) visible = false;
+                        else if (window._agendaServiceFilter !== 'online' && !srv.includes(window._agendaServiceFilter)) visible = false;
+                    }
+                    info.el.style.display = visible ? '' : 'none';
+
+                    // Paleta clínica viva y nítida por servicio (borde izquierdo 3.5px + fondo limpio)
+                    let bg = '#EFF6FF', border = '#0284C7', text = '#0C4A6E';
+                    if (srv.includes('online') || mod.includes('online')) {
+                        bg = '#FFFBEB'; border = '#D97706'; text = '#78350F';
+                    } else if (srv.includes('clínica') || srv.includes('clinica')) {
+                        bg = '#F0FDFA'; border = '#0D9488'; text = '#134E4A';
+                    } else if (srv.includes('catedral')) {
+                        bg = '#F5F3FF'; border = '#7C3AED'; text = '#4C1D95';
+                    } else if (srv.includes('tracius')) {
+                        bg = '#FFF1F2'; border = '#E11D48'; text = '#881337';
+                    }
+                    info.el.style.backgroundColor = bg;
+                    info.el.style.borderColor = '#E2E8F0';
+                    info.el.style.borderLeftColor = border;
+                    info.el.style.color = text;
+                },
                 eventContent: function(arg) {
                     const client = arg.event.title;
                     const service = arg.event.extendedProps.service || 'Nutrición';
@@ -3333,6 +3542,21 @@
             calendar.render();
         });
 
+        window._agendaPersonalFilter = '';
+        window._agendaServiceFilter = '';
+        function setAgendaPersonalFilter(val, el) {
+            window._agendaPersonalFilter = val || '';
+            document.querySelectorAll('#agenda-personal-filters .filter-item').forEach(i => i.classList.remove('active-filter'));
+            if (el) el.classList.add('active-filter');
+            if (calendar) calendar.rerenderEvents();
+        }
+        function setAgendaServiceFilter(val, el) {
+            window._agendaServiceFilter = val || '';
+            document.querySelectorAll('#agenda-service-filters .filter-item').forEach(i => i.classList.remove('active-filter'));
+            if (el) el.classList.add('active-filter');
+            if (calendar) calendar.rerenderEvents();
+        }
+
         // Conversión segura de Date a formato YYYY-MM-DD y HH:MM local (evita desfase UTC)
         function formatLocalDateTime(dateObj) {
             const y = dateObj.getFullYear();
@@ -3375,6 +3599,7 @@
                 if (data.success) {
                     showToast(`✓ Cita de ${info.event.title} guardada: ${dateStr} ${timeStr} (${duration} min)`, 'success');
                     if (typeof calendar !== 'undefined' && calendar) calendar.refetchEvents();
+                    if (data.appointment) openNotifyClientModal(data.appointment, 'reschedule');
                 } else {
                     info.revert();
                     showToast(`Error al mover: ${data.message || 'No se pudo guardar'}`, 'error');
@@ -3602,6 +3827,7 @@
                     showToast(`✓ Cita actualizada: ${service || ''} (${date} ${time})`, 'success');
                     closeEventModal();
                     if (typeof calendar !== 'undefined' && calendar) calendar.refetchEvents();
+                    if (data.appointment) openNotifyClientModal(data.appointment, 'reschedule');
                 } else {
                     alert("Error: " + data.message);
                 }
@@ -5346,6 +5572,7 @@
                     if (typeof calendar !== 'undefined' && calendar) {
                         calendar.refetchEvents();
                     }
+                    if (data.appointment) openNotifyClientModal(data.appointment, 'confirm');
                 } else {
                     alert("Error agendando cita: " + (data.message || 'Error'));
                 }
@@ -5761,5 +5988,150 @@
         </div>
     </div>
 
+    <!-- MODAL AVISAR AL CLIENTE TRAS CREAR O MODIFICAR CITA (EMAIL + WHATSAPP) -->
+    <div id="notify-client-modal" class="modal-overlay hidden" style="z-index: 2200;">
+        <div class="modal-box" style="max-width: 520px; padding: 22px 24px; border-radius: 10px; border: 1px solid #CBD5E1; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);">
+            <button type="button" class="modal-close" onclick="closeNotifyClientModal()" style="top:14px; right:16px;">&times;</button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <span id="notify-action-badge" style="background:#EFF6FF; color:#0369A1; border:1px solid #BAE6FD; font-size:11px; font-weight:700; padding:3px 9px; border-radius:6px;">Cita confirmada</span>
+                <h2 style="margin:0; font-size:16.5px; font-weight:700; color:#0F172A;">¿Avisar al paciente?</h2>
+            </div>
+
+            <div id="notify-appt-summary" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#334155; margin-bottom:14px; line-height:1.5;"></div>
+
+            <!-- OPCIÓN 1: CORREO ESTILO RESERVIO + .ICS -->
+            <div style="border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:12px; font-weight:700; color:#0F172A; margin-bottom:6px;">✉️ Enviar confirmación por correo (formato Reservio + invite.ics)</div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="email" id="notify-email-input" class="modal-input" placeholder="correo@paciente.com" style="flex:1; padding:8px 10px; font-size:13px;">
+                    <button type="button" id="btn-send-notify-email" onclick="sendNotifyEmail()" class="btn-exec btn-exec-primary" style="height:36px;">
+                        Enviar Email
+                    </button>
+                </div>
+                <div id="notify-email-status" style="font-size:11.5px; margin-top:6px; color:#64748B;"></div>
+            </div>
+
+            <!-- OPCIÓN 2: WHATSAPP -->
+            <div style="border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; padding:12px; margin-bottom:14px;">
+                <div style="font-size:12px; font-weight:700; color:#14532D; margin-bottom:6px;">💬 Enviar recordatorio por WhatsApp</div>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+                    <input type="text" id="notify-phone-input" class="modal-input" placeholder="+34 600 000 000" style="flex:1; padding:7px 10px; font-size:13px; background:white;">
+                    <button type="button" onclick="openNotifyWhatsApp()" class="btn-exec" style="height:36px; background:#16A34A; color:white;">
+                        Abrir WhatsApp ↗
+                    </button>
+                </div>
+                <textarea id="notify-wa-text" rows="3" class="modal-textarea" style="width:100%; padding:8px 10px; font-size:12px; background:white; border-color:#BBF7D0;"></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+                <button type="button" onclick="closeNotifyClientModal()" class="btn-exec btn-exec-secondary" style="height:34px;">
+                    Cerrar / No avisar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let _notifyApptContext = null;
+
+        function formatSpanishDateLong(dateStr, timeStr, durMin) {
+            try {
+                const [y, m, d] = String(dateStr).split('-').map(Number);
+                const [hh, mm] = String(timeStr || '10:00').split(':').map(Number);
+                const start = new Date(y, m - 1, d, hh, mm);
+                const end = new Date(start.getTime() + (parseInt(durMin || 30) * 60000));
+                const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+                const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                const pad = n => String(n).padStart(2, '0');
+                return `${dias[start.getDay()]}, ${start.getDate()}. ${meses[start.getMonth()]} ${start.getFullYear()}, ${pad(start.getHours())}:${pad(start.getMinutes())} - ${pad(end.getHours())}:${pad(end.getMinutes())}`;
+            } catch (e) {
+                return `${dateStr} ${timeStr}`;
+            }
+        }
+
+        function openNotifyClientModal(appt, action) {
+            if (!appt) return;
+            _notifyApptContext = { appt, action: action || 'confirm' };
+            const isMod = _notifyApptContext.action === 'reschedule';
+            const badge = document.getElementById('notify-action-badge');
+            badge.innerText = isMod ? 'Cita modificada' : 'Cita confirmada';
+            badge.style.background = isMod ? '#FFFBEB' : '#EFF6FF';
+            badge.style.color = isMod ? '#B45309' : '#0369A1';
+            badge.style.borderColor = isMod ? '#FDE68A' : '#BAE6FD';
+
+            const fechaLarga = formatSpanishDateLong(appt.date, appt.time, appt.duration_minutes);
+            const isOnline = String(appt.modality || '').toLowerCase().includes('online') || String(appt.service || '').toLowerCase().includes('online');
+            document.getElementById('notify-appt-summary').innerHTML = `
+                <div><strong>${escapeHtmlSafe(appt.client_name)}</strong> · ${escapeHtmlSafe(appt.service || 'Anyd Nutrición Deportiva')}</div>
+                <div style="color:#0369A1; font-weight:600; margin-top:2px;">📅 ${escapeHtmlSafe(fechaLarga)} (${isOnline ? 'Online' : 'Calle Industrias 39, Alcorcón'})</div>
+            `;
+
+            document.getElementById('notify-email-input').value = appt.client_email || '';
+            document.getElementById('notify-phone-input').value = appt.client_phone || '';
+            const statusEl = document.getElementById('notify-email-status');
+            statusEl.innerText = '';
+            statusEl.style.color = '#64748B';
+
+            const primerNombre = String(appt.client_name || '').trim().split(/\s+/)[0] || '';
+            const accionTxt = isMod ? 'hemos modificado tu cita de nutrición' : 'te confirmamos tu cita de nutrición';
+            const lugarTxt = isOnline ? 'Modalidad Online' : 'Calle Industrias 39, Alcorcón';
+            document.getElementById('notify-wa-text').value =
+                `Hola ${primerNombre}, ${accionTxt}:\n📅 ${fechaLarga}\n🏷️ ${appt.service || 'ANyD Nutrición'}\n📍 ${lugarTxt}\n¡Nos vemos! ANyD Nutricionistas (+34625541513)`;
+
+            document.getElementById('notify-client-modal').classList.remove('hidden');
+        }
+
+        function closeNotifyClientModal() {
+            document.getElementById('notify-client-modal').classList.add('hidden');
+        }
+
+        async function sendNotifyEmail() {
+            if (!_notifyApptContext || !_notifyApptContext.appt) return;
+            const email = (document.getElementById('notify-email-input').value || '').trim();
+            const statusEl = document.getElementById('notify-email-status');
+            const btn = document.getElementById('btn-send-notify-email');
+            if (!email || !email.includes('@')) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Introduce un correo electrónico válido.';
+                return;
+            }
+            btn.disabled = true;
+            btn.innerText = 'Enviando...';
+            try {
+                const res = await fetch(`/api/appointments/${_notifyApptContext.appt.id}/notify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: _notifyApptContext.action, email_override: email })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusEl.style.color = '#15803D';
+                    statusEl.innerText = '✓ ' + data.message;
+                    showToast(data.message, 'success');
+                } else {
+                    statusEl.style.color = '#B91C1C';
+                    statusEl.innerText = '✕ ' + (data.message || 'Error enviando correo.');
+                }
+            } catch (e) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Error de conexión al enviar el correo.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Enviar Email';
+            }
+        }
+
+        function openNotifyWhatsApp() {
+            const rawPhone = (document.getElementById('notify-phone-input').value || '').replace(/[^\d+]/g, '');
+            const cleanDigits = rawPhone.replace(/^\+/, '');
+            const phone = cleanDigits.length === 9 ? ('34' + cleanDigits) : cleanDigits;
+            const msg = document.getElementById('notify-wa-text').value || '';
+            if (!phone || phone.length < 9) {
+                alert('Introduce un teléfono válido para abrir WhatsApp.');
+                return;
+            }
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+    </script>
 </body>
 </html>
