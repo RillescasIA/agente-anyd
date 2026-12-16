@@ -7,6 +7,7 @@ import threading
 
 EXCEL_PATH = os.environ.get("EXCEL_PATH", r"G:\Mi unidad\1.- ANyD\Bonos activos_claude.xlsx")
 BACKUP_DIR = os.environ.get("BACKUP_DIR", r"G:\Mi unidad\1.- IA\IA Gemini\Agente anyd\backups")
+EXCEL_READ_ONLY = os.environ.get("EXCEL_READ_ONLY", "1") != "0"  # Excel solo lectura por defecto
 
 excel_lock = threading.Lock()
 
@@ -106,6 +107,8 @@ def delete_purchase_from_excel(n_pedido):
     Elimina la fila del pedido indicado en la hoja 'Bonos activos' o 'Bonos agotados'.
     Retorna True si se borró, False si no se encontró o el archivo está bloqueado/no disponible.
     """
+    if EXCEL_READ_ONLY:
+        return False
     if not n_pedido or not os.path.exists(EXCEL_PATH):
         return False
     with excel_lock:
@@ -144,6 +147,8 @@ def add_purchase_to_excel(centro, nombre, tipo_bono, fecha_compra, n_pedido, imp
     y crea las celdas de consultas en blanco (' ') según el tipo de bono.
     Maneja PermissionError de forma segura si el archivo está abierto en Excel.
     """
+    if EXCEL_READ_ONLY:
+        return False
     if not os.path.exists(EXCEL_PATH):
         print(f"[AVISO EXCEL] Archivo '{EXCEL_PATH}' no encontrado en este entorno. Se omite escritura en disco.")
         return False
@@ -220,6 +225,8 @@ def record_consultations_batch_in_excel(records):
     records: lista de dicts {"n_pedido", "nombre", "date_str", "nutri"}.
     Retorna número de consultas firmadas con éxito en Excel.
     """
+    if EXCEL_READ_ONLY:
+        return 0
     if not records or not os.path.exists(EXCEL_PATH):
         return 0
 
@@ -325,6 +332,8 @@ def record_consultation_in_excel(n_pedido=None, nombre=None, date_str=None, nutr
     Si se completan todas las consultas, traslada la fila a 'Bonos agotados'.
     Maneja PermissionError de forma segura si el archivo está abierto.
     """
+    if EXCEL_READ_ONLY:
+        return False, False
     if not os.path.exists(EXCEL_PATH):
         print(f"[AVISO EXCEL] Archivo '{EXCEL_PATH}' no encontrado en este entorno. Se omite firma de consulta.")
         return False, False
@@ -428,6 +437,8 @@ def update_bono_in_excel(old_order_id, new_order_id, client_name, tipo_bono, pri
     Sincroniza cambios manuales de un bono (edición de pedido, importe, sesiones consumidas)
     con la fila correspondiente en 'Bonos activos'.
     """
+    if EXCEL_READ_ONLY:
+        return False
     if not os.path.exists(EXCEL_PATH):
         return False
 

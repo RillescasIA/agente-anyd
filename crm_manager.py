@@ -26,6 +26,29 @@ COMPOUND_SPANISH_NAMES = [
     "pedro jose", "pedro antonio"
 ]
 
+SPANISH_LOWER_PARTICLES = {"de", "del", "la", "las", "los", "y", "e", "da", "do", "dos", "das"}
+
+
+def format_spanish_name(name: Optional[str]) -> str:
+    """Normaliza nombres y apellidos a Title Case español (sin todo MAYÚSCULAS ni todo minúsculas)."""
+    clean = re.sub(r"\s+", " ", (name or "").strip())
+    if not clean:
+        return ""
+    words = clean.split(" ")
+    formatted = []
+    for idx, w in enumerate(words):
+        parts = w.split("-")
+        cap_parts = []
+        for p_idx, part in enumerate(parts):
+            low = part.lower()
+            if idx > 0 and p_idx == 0 and low in SPANISH_LOWER_PARTICLES:
+                cap_parts.append(low)
+            elif low:
+                cap_parts.append(low[0].upper() + low[1:])
+        formatted.append("-".join(cap_parts))
+    return " ".join(formatted)
+
+
 def strip_accents(text: str) -> str:
     """Elimina tildes y diacríticos para comparaciones robustas."""
     if not text:
@@ -69,6 +92,65 @@ def split_spanish_fullname(fullname: str) -> Tuple[str, str]:
     else:
         return (parts[0], " ".join(parts[1:]))
 
+def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = None, phone: Optional[str] = None):
+    """Busca un cliente existente por email, nombre exacto, teléfono o nombre aproximado. Retorna (row, match_reason)."""
+    c_name_clean = re.sub(r"\s+", " ", (client_name or "").strip())
+    email_clean = (email or "").strip().lower()
+    phone_norm = normalize_phone((phone or "").strip())
+
+    if email_clean:
+        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE LOWER(email) = LOWER(?)", (email_clean,))
+        row = cursor.fetchone()
+        if row:
+            return row, "email"
+
+    if c_name_clean:
+        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE LOWER(fullname) = LOWER(?)", (c_name_clean,))
+        row = cursor.fetchone()
+        if row:
+            return row, "nombre exacto"
+
+    if phone_norm and len(phone_norm) == 9:
+        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE phone IS NOT NULL AND phone != ''")
+        for r in cursor.fetchall():
+            if normalize_phone(r["phone"]) == phone_norm:
+                return r, "teléfono"
+
+    if c_name_clean:
+        parts = c_name_clean.split()
+        if len(parts) >= 2:
+            cursor.execute("""
+                SELECT id, firstname, lastname, fullname, email, phone
+                FROM clients
+                WHERE (fullname LIKE ? AND fullname LIKE ?)
+                   OR (firstname LIKE ? AND lastname LIKE ?)
+            """, (f"%{parts[0]}%", f"%{parts[1]}%", f"%{parts[0]}%", f"%{parts[1]}%"))
+            for cand in cursor.fetchall():
+                cand_lower = (cand["fullname"] or "").lower()
+                if parts[0].lower() in cand_lower and parts[1].lower() in cand_lower:
+                    return cand, "nombre aproximado"
+
+    return None, ""
+
+
+def find_existing_client_preview(conn: sqlite3.Connection, client_name: str, email: Optional[str] = None, phone: Optional[str] = None) -> Dict[str, Any]:
+    """Comprueba sin modificar la BD si el comprador/paciente ya existe en clients."""
+    row, reason = _find_existing_client_row(conn.cursor(), client_name, email, phone)
+    if row:
+        return {
+            "client_exists": True,
+            "existing_client_id": row["id"],
+            "existing_client_name": row["fullname"] or "",
+            "match_reason": reason,
+        }
+    return {
+        "client_exists": False,
+        "existing_client_id": None,
+        "existing_client_name": "",
+        "match_reason": "",
+    }
+
+
 def find_or_create_client_for_bono(
     conn: sqlite3.Connection,
     client_name: str,
@@ -85,51 +167,11 @@ def find_or_create_client_for_bono(
     Retorna: (client_id, was_created, mensaje)
     """
     cursor = conn.cursor()
-    c_name_clean = re.sub(r"\s+", " ", (client_name or "").strip())
+    c_name_clean = format_spanish_name(client_name)
     email_clean = (email or "").strip().lower()
     phone_clean = (phone or "").strip()
-    phone_norm = normalize_phone(phone_clean)
 
-    existing_client = None
-
-    # 1. Búsqueda por Email (la clave más unívoca si existe)
-    if email_clean:
-        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE LOWER(email) = LOWER(?)", (email_clean,))
-        existing_client = cursor.fetchone()
-
-    # 2. Búsqueda por Nombre Completo exacto
-    if not existing_client and c_name_clean:
-        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE LOWER(fullname) = LOWER(?)", (c_name_clean,))
-        existing_client = cursor.fetchone()
-
-    # 3. Búsqueda por Teléfono normalizado (si se proporcionó teléfono)
-    if not existing_client and phone_norm and len(phone_norm) == 9:
-        cursor.execute("""
-            SELECT id, firstname, lastname, fullname, email, phone 
-            FROM clients 
-            WHERE phone IS NOT NULL AND phone != ''
-        """)
-        for r in cursor.fetchall():
-            if normalize_phone(r["phone"]) == phone_norm:
-                existing_client = r
-                break
-
-    # 4. Búsqueda por coincidencia aproximada de nombre de pila + primer apellido
-    if not existing_client and c_name_clean:
-        parts = c_name_clean.split()
-        if len(parts) >= 2:
-            cursor.execute("""
-                SELECT id, firstname, lastname, fullname, email, phone 
-                FROM clients 
-                WHERE (fullname LIKE ? AND fullname LIKE ?)
-                   OR (firstname LIKE ? AND lastname LIKE ?)
-            """, (f"%{parts[0]}%", f"%{parts[1]}%", f"%{parts[0]}%", f"%{parts[1]}%"))
-            candidates = cursor.fetchall()
-            for cand in candidates:
-                cand_lower = (cand["fullname"] or "").lower()
-                if parts[0].lower() in cand_lower and parts[1].lower() in cand_lower:
-                    existing_client = cand
-                    break
+    existing_client, _ = _find_existing_client_row(cursor, c_name_clean, email_clean, phone_clean)
 
     # --- SI EL CLIENTE YA EXISTE ---
     if existing_client:

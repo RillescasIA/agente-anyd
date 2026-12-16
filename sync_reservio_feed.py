@@ -300,7 +300,7 @@ def run_reservio_sync():
     bono_sync_res = {"linked_count": 0, "consumed_count": 0, "excel_signed_count": 0, "consumed_details": []}
     try:
         import bono_sync_engine
-        bono_sync_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+        bono_sync_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
     except Exception as e:
         print(f"[AVISO BONOS RESERVIO] No se pudieron reconciliar bonos tras sincronizar Reservio: {e}")
 

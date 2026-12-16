@@ -63,6 +63,7 @@ import sync_excel
 import sync_reservio_feed
 import diet_manager
 import clinical_manager
+from gestion_bonos import bono_rules
 import dossier_pdf_generator
 import auth_manager
 import security_shield
@@ -226,6 +227,18 @@ def init_db():
         nutri TEXT DEFAULT 'Román',
         FOREIGN KEY (client_id) REFERENCES clients (id)
     )""")
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN expiry_grace_until TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE clients ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS appointments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -246,6 +259,18 @@ def init_db():
         FOREIGN KEY (bono_id) REFERENCES bonos (id),
         FOREIGN KEY (client_id) REFERENCES clients (id)
     )""")
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN expiry_grace_until TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE clients ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS order_notifications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -284,6 +309,18 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (client_id) REFERENCES clients (id)
     )""")
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN expiry_grace_until TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE bonos ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cursor.execute("ALTER TABLE clients ADD COLUMN photo_url TEXT")
+    except sqlite3.OperationalError:
+        pass
 
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS imap_processed_orders (
@@ -372,6 +409,7 @@ def get_db():
 
 class BookingRequest(BaseModel):
     bono_id: int
+    client_id: Optional[int] = None
     client_id: Optional[int] = None
     client_name: str
     client_email: str
@@ -567,6 +605,7 @@ def page_reservar(request: Request):
     return templates.TemplateResponse(request=request, name="reservar.html")
 
 class ManualBookingRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     client_email: Optional[str] = ""
     client_phone: Optional[str] = ""
@@ -680,6 +719,8 @@ def page_admin(
            b.total_sessions, b.status, COALESCE(b.price, 0) as price,
            COALESCE(b.forma_pago, 'Online') as forma_pago, COALESCE(b.centro, 'ANYD') as centro,
            COALESCE(b.nutri, 'Román') as nutri,
+           COALESCE(b.expiry_grace_until, '') as expiry_grace_until,
+           COALESCE(NULLIF(b.photo_url, ''), c.photo_url, '') as photo_url,
            COALESCE(c.lastname, '') as lastname, COALESCE(c.firstname, '') as firstname
     FROM bonos b
     LEFT JOIN clients c ON b.client_id = c.id
@@ -723,6 +764,8 @@ def page_admin(
     unstarted_count = 0
     ficticio_count = 0
     completed_bonos_count = 0
+    por_caducar_count = 0
+    caducados_count = 0
     total_available_sessions = 0
     real_active_bonos_count = 0
 
@@ -786,13 +829,13 @@ def page_admin(
                     return None
             return None
 
-        ex_past = [e for e in ex_consultas if not (_extract_slot_date(e.get("text")) and _extract_slot_date(e.get("text")) >= today_dt)]
+        ex_past = [e for e in ex_consultas if not (_extract_slot_date(e.get("text")) and _extract_slot_date(e.get("text")) > today_dt)]
         ex_future_count = len(ex_consultas) - len(ex_past)
         appts_for_bono = appts_by_bono_id.get(b_id, [])
         appts_past = [
             a for a in appts_for_bono
             if str(a.get("status") or "").strip().lower() == "completada"
-            or ((_extract_slot_date(a.get("appointment_date")) or today_dt) < today_dt)
+            or ((_extract_slot_date(a.get("appointment_date")) or today_dt) <= today_dt)
         ]
         appts_future_count = len(appts_for_bono) - len(appts_past)
         # Si en BD se habían sumado citas futuras antes de esta regla, descontarlas del usado real
@@ -859,28 +902,60 @@ def page_admin(
         is_ficticio = p_id.upper().startswith("FIC-") or "ficticio" in str(item.get("forma_pago") or "").lower()
         item["is_ficticio"] = is_ficticio
 
-        if rem_sessions == 0 or item.get("status") not in ("Activo", "Completado"):
-            item["computed_state"] = "completado"
+        consult_dates_for_eval = [e.get("text") for e in ex_past] + [a.get("appointment_date") for a in appts_past]
+        eval_res = bono_rules.evaluate_bono_state(
+            db_status=item.get("status") or "Activo",
+            used_sessions=num_done,
+            total_sessions=tot,
+            purchase_date=raw_pd,
+            consultation_dates=consult_dates_for_eval,
+            grace_until=item.get("expiry_grace_until"),
+            today_dt=today_dt,
+        )
+        item["computed_state"] = eval_res["computed_state"]
+        item["last_activity_display"] = eval_res["last_activity_display"]
+        item["days_since_last"] = eval_res["days_since_last"]
+        item["needs_expiry_validation"] = eval_res["needs_expiry_validation"]
+
+        if item["computed_state"] == "caducado":
+            caducados_count += 1
+        elif item["computed_state"] == "completado":
             completed_bonos_count += 1
         else:
             real_active_bonos_count += 1
             total_available_sessions += rem_sessions
-            if rem_sessions == 1:
-                item["computed_state"] = "ultima"
+            if item["computed_state"] == "por_caducar":
+                por_caducar_count += 1
+            elif item["computed_state"] == "ultima":
                 last_session_count += 1
-            elif num_done == 0:
-                item["computed_state"] = "nuevo"
+            elif item["computed_state"] == "nuevo":
                 unstarted_count += 1
-            else:
-                item["computed_state"] = "en_curso"
             if is_ficticio:
                 ficticio_count += 1
         
+        merged_done = []
+        for a in appts_past:
+            a_dt = _extract_slot_date(a.get("appointment_date")) or today_dt
+            merged_done.append({"date_obj": a_dt, "ex_item": "", "appt_item": a})
+
+        for e in ex_past:
+            e_txt = e.get("text") or ""
+            e_dt = _extract_slot_date(e_txt)
+            matched_entry = next((m for m in merged_done if e_dt and m["date_obj"] == e_dt), None)
+            if matched_entry:
+                if not matched_entry["ex_item"]:
+                    matched_entry["ex_item"] = e_txt
+            else:
+                merged_done.append({"date_obj": e_dt or datetime(2000, 1, 1).date(), "ex_item": e_txt, "appt_item": None})
+
+        merged_done.sort(key=lambda x: x["date_obj"])
+
         slots = []
         for i in range(1, tot + 1):
             is_done = i <= num_done
-            ex_item = ex_consultas[i-1]["text"] if i <= len(ex_consultas) else ""
-            appt_item = b_appts[i-1] if i <= len(b_appts) else None
+            entry = merged_done[i - 1] if (is_done and i <= len(merged_done)) else None
+            ex_item = entry["ex_item"] if entry else ""
+            appt_item = entry["appt_item"] if entry else None
             
             d_str = ""
             short_d_str = ""
@@ -948,7 +1023,7 @@ def page_admin(
         bonos.append(item)
 
     # Obtener lista de clientes para el selector de cita manual y alta de bono
-    cursor.execute("SELECT id, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != '' ORDER BY fullname ASC")
+    cursor.execute("SELECT id, fullname, email, phone, COALESCE(photo_url, '') as photo_url FROM clients WHERE fullname IS NOT NULL AND fullname != '' ORDER BY fullname ASC")
     clients_list = cursor.fetchall()
 
     conn.close()
@@ -959,6 +1034,8 @@ def page_admin(
         "last_session_bonos": last_session_count,
         "unstarted_bonos": unstarted_count,
         "ficticio_bonos": ficticio_count,
+        "por_caducar_bonos": por_caducar_count,
+        "caducados_bonos": caducados_count,
         "completed_bonos": completed_bonos_count,
         "pending_bono_appts": pending_bono_appts_count,
         "total_available_sessions": total_available_sessions,
@@ -1630,7 +1707,7 @@ def book_appointment(req: BookingRequest):
             bono_id=req.bono_id,
             appointment_date=req.date,
             nutri="Román",
-            sync_to_excel=True
+            sync_to_excel=False
         )
         if res_b:
             remaining = res_b["remaining_sessions"]
@@ -1933,7 +2010,7 @@ def resolve_pending_bono(
 
 
 @app.delete("/api/admin/bonos/{bono_id}")
-def api_delete_bono(bono_id: int, delete_excel: bool = True):
+def api_delete_bono(bono_id: int, delete_excel: bool = False):
     """
     Borra un pedido/bono (p. ej. pedidos de prueba o duplicados).
     - Desvincula las citas asociadas (no se borran las consultas).
@@ -2145,7 +2222,7 @@ def manual_booking(req: ManualBookingRequest):
             bono_id=bono_id,
             appointment_date=req.date,
             nutri="Román",
-            sync_to_excel=True
+            sync_to_excel=False
         )
         if res_b:
             bono_msg = f" · Bono #{res_b['order_id']}: {res_b['used_sessions']}/{res_b['total_sessions']} usadas."
@@ -2363,6 +2440,7 @@ async def woocommerce_webhook(request: Request):
 # --- ENDPOINTS GESTIÓN DE BONOS Y COMPRAS (FASE 1 AGENTE ANYD) ---
 
 class CreateBonoRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     buyer_name: Optional[str] = ""
     email: Optional[str] = ""
@@ -2377,6 +2455,7 @@ class CreateBonoRequest(BaseModel):
     nutri: Optional[str] = "Román"
     order_note: Optional[str] = ""
     consume_first_session: Optional[bool] = False
+    photo_url: Optional[str] = None
 
 class ConsumeBonoSessionRequest(BaseModel):
     date: Optional[str] = None
@@ -2397,6 +2476,7 @@ class UpdateBonoRequest(BaseModel):
     centro: Optional[str] = None
     purchase_date: Optional[str] = None
     status: Optional[str] = None
+    photo_url: Optional[str] = None
 
 @app.post("/api/bonos/crear")
 def api_crear_bono(req: CreateBonoRequest):
@@ -2405,7 +2485,7 @@ def api_crear_bono(req: CreateBonoRequest):
     Crea la fila y las celdas de consultas en el archivo Excel 'Bonos activos_claude.xlsx'
     en función del tipo de bono, y lo archiva en la base de datos de pacientes.
     """
-    client_name = req.client_name.strip()
+    client_name = crm_manager.format_spanish_name(req.client_name)
     if not client_name:
         raise HTTPException(status_code=400, detail="El nombre del deportista es obligatorio.")
 
@@ -2442,25 +2522,45 @@ def api_crear_bono(req: CreateBonoRequest):
     email = (req.email or "").strip().lower()
     phone = (req.phone or "").strip()
 
-    client_id, was_created, crm_msg = crm_manager.find_or_create_client_for_bono(
-        conn=conn,
-        client_name=client_name,
-        email=email,
-        phone=phone,
-        order_id=order_id,
-        tipo_bono=req.tipo_bono
-    )
-    print(f"[CRM Manual] {crm_msg} para el bono #{order_id}")
+    if req.client_id:
+        cursor.execute("SELECT id, fullname, email, phone FROM clients WHERE id = ?", (req.client_id,))
+        c_row = cursor.fetchone()
+        if c_row:
+            client_id = c_row["id"]
+            if c_row["fullname"]:
+                client_name = crm_manager.format_spanish_name(c_row["fullname"])
+            if not email and c_row["email"]:
+                email = c_row["email"]
+            if not phone and c_row["phone"]:
+                phone = c_row["phone"]
+        else:
+            client_id, was_created, crm_msg = crm_manager.find_or_create_client_for_bono(
+                conn=conn, client_name=client_name, email=email, phone=phone, order_id=order_id, tipo_bono=req.tipo_bono
+            )
+    else:
+        client_id, was_created, crm_msg = crm_manager.find_or_create_client_for_bono(
+            conn=conn,
+            client_name=client_name,
+            email=email,
+            phone=phone,
+            order_id=order_id,
+            tipo_bono=req.tipo_bono
+        )
+        print(f"[CRM Manual] {crm_msg} para el bono #{order_id}")
 
     init_used = 1 if req.consume_first_session else 0
     init_status = "Completado" if init_used >= num_sessions else "Activo"
 
-    buyer_name = (req.buyer_name or "").strip() or client_name
+    buyer_name = crm_manager.format_spanish_name(req.buyer_name) or client_name
     order_note = (req.order_note or "").strip()
 
+    photo_url = (req.photo_url or "").strip() or None
+    if photo_url and client_id:
+        cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ? AND (photo_url IS NULL OR photo_url = '')", (photo_url, client_id))
+
     cursor.execute("""
-    INSERT INTO bonos (order_id, client_id, client_name, client_email, client_phone, buyer_name, order_note, source, tipo_bono, total_sessions, used_sessions, purchase_date, price, status, centro, forma_pago, nutri)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO bonos (order_id, client_id, client_name, client_email, client_phone, buyer_name, order_note, source, tipo_bono, total_sessions, used_sessions, purchase_date, price, status, centro, forma_pago, nutri, photo_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(order_id) DO UPDATE SET
         client_name = excluded.client_name,
         buyer_name = CASE WHEN excluded.buyer_name != '' THEN excluded.buyer_name ELSE bonos.buyer_name END,
@@ -2471,8 +2571,9 @@ def api_crear_bono(req: CreateBonoRequest):
         status = excluded.status,
         price = excluded.price,
         forma_pago = excluded.forma_pago,
-        centro = excluded.centro
-    """, (order_id, client_id, client_name, email, phone, buyer_name, order_note, req.tipo_bono, num_sessions, init_used, str(fecha)[:10], float(req.price or 0.0), init_status, req.centro or "ANYD", req.forma_pago or "Transferencia", req.nutri or "Román"))
+        centro = excluded.centro,
+        photo_url = COALESCE(excluded.photo_url, bonos.photo_url)
+    """, (order_id, client_id, client_name, email, phone, buyer_name, order_note, req.tipo_bono, num_sessions, init_used, str(fecha)[:10], float(req.price or 0.0), init_status, req.centro or "ANYD", req.forma_pago or "Transferencia", req.nutri or "Román", photo_url))
 
     cursor.execute("SELECT id FROM bonos WHERE order_id = ?", (order_id,))
     bono_row = cursor.fetchone()
@@ -2623,13 +2724,19 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
     else:
         status = "Completado" if used >= tot else "Activo"
 
+    photo_url = req.photo_url.strip() if req.photo_url is not None else (bono["photo_url"] if "photo_url" in bono.keys() else None)
+    if photo_url == "":
+        photo_url = None
+    if photo_url and bono["client_id"]:
+        cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ?", (photo_url, bono["client_id"]))
+
     cursor.execute("""
         UPDATE bonos
         SET order_id = ?, client_name = ?, buyer_name = ?, order_note = ?, tipo_bono = ?, total_sessions = ?,
             used_sessions = ?, price = ?, forma_pago = ?, centro = ?,
-            purchase_date = ?, status = ?
+            purchase_date = ?, status = ?, photo_url = ?
         WHERE id = ?
-    """, (order_id, client_name, buyer_name, order_note, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, bono_id))
+    """, (order_id, client_name, buyer_name, order_note, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, photo_url, bono_id))
 
     # Si se redujo used_sessions manualmente, desvincular citas sobrantes vinculadas a este bono
     cursor.execute("SELECT id FROM appointments WHERE bono_id = ? ORDER BY appointment_date ASC, id ASC", (bono_id,))
@@ -2680,6 +2787,57 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
         "message": f"Bono #{order_id} de {client_name} actualizado ({used}/{tot} sesiones · {status})."
     }
 
+
+class ValidateBonoExpiryRequest(BaseModel):
+    action: str = "caducar"  # "caducar" o "mantener"
+    grace_days: int = 30
+
+
+@app.post("/api/bonos/{bono_id}/validate-expiry")
+def api_validate_bono_expiry(bono_id: int, req: ValidateBonoExpiryRequest = Body(default=ValidateBonoExpiryRequest())):
+    """Valida manualmente el paso de un bono (>6 meses sin consulta) a Caducado o lo mantiene Activo."""
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, order_id, client_name, status FROM bonos WHERE id = ?", (bono_id,))
+    bono = cursor.fetchone()
+    if not bono:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Bono no encontrado")
+
+    action = (req.action or "caducar").strip().lower()
+    if action == "mantener":
+        grace_until = (datetime.now().date() + timedelta(days=max(1, int(req.grace_days or 30)))).isoformat()
+        cursor.execute("UPDATE bonos SET status = 'Activo', expiry_grace_until = ? WHERE id = ?", (grace_until, bono_id))
+        msg = f"Bono #{bono['order_id']} de {bono['client_name']} mantenido Activo hasta {grace_until}."
+        new_status = "Activo"
+    else:
+        cursor.execute("UPDATE bonos SET status = 'Caducado' WHERE id = ?", (bono_id,))
+        msg = f"Bono #{bono['order_id']} de {bono['client_name']} validado como Caducado."
+        new_status = "Caducado"
+
+    conn.commit()
+    conn.close()
+    return {"success": True, "bono_id": bono_id, "status": new_status, "message": msg}
+
+@app.post("/api/bonos/upload-photo")
+async def api_upload_bono_photo(file: UploadFile = File(...)):
+    """Sube una foto de paciente/bono a static/uploads/photos/ y devuelve su URL."""
+    import uuid
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        raise HTTPException(status_code=400, detail="Formato de imagen no válido (usa JPG, PNG o WEBP).")
+    upload_dir = os.path.join(BASE_DIR, "static", "uploads", "photos")
+    os.makedirs(upload_dir, exist_ok=True)
+    fname = f"bono_{uuid.uuid4().hex[:12]}{ext}"
+    dest_path = os.path.join(upload_dir, fname)
+    content = await file.read()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="La foto supera el límite de 5 MB.")
+    with open(dest_path, "wb") as f:
+        f.write(content)
+    return {"success": True, "photo_url": f"/static/uploads/photos/{fname}"}
+
+
 @app.get("/api/bonos/activos-recientes")
 def api_bonos_activos_recientes():
     """Devuelve los bonos activos recientes para selección en 1-clic."""
@@ -2718,16 +2876,30 @@ def api_imap_scan_orders(mark_as_read: bool = False, max_messages: int = 35, dry
     """
     Sondea la cuenta info@anyd.es en mail.anyd.es:993,
     contrasta contra BD, Excel y pedidos ya procesados/cancelados,
-    e integra únicamente los pedidos de bonos NUEVOS.
+    e integra únicamente los pedidos de bonos NUEVOS (o devuelve vista previa si dry_run=True).
     """
     res = email_order_scanner.scan_imap_orders(mark_as_read=mark_as_read, max_messages=max_messages, dry_run=dry_run)
     # Tras integrar bonos nuevos, reconciliar si ya tenían alguna cita agendada en Reservio/Agenda
     if res.get("status") == "success" and not dry_run and res.get("new_orders_count", 0) > 0:
         try:
-            usage = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+            usage = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
             res["bono_usage"] = usage
         except Exception as e:
             print(f"[AVISO RECONCILE POST-IMAP] {e}")
+    return res
+
+
+@app.post("/api/imap/commit-orders")
+def api_imap_commit_orders(payload: Dict[str, Any] = Body(...)):
+    """Confirma pedidos revisados manualmente (ingresar bono sí/no, dar de alta cliente sí/no) y reconcilia citas."""
+    decisions = payload.get("decisions") or []
+    res = email_order_scanner.commit_reviewed_orders(decisions)
+    if res.get("imported_count", 0) > 0:
+        try:
+            usage = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
+            res["bono_usage"] = usage
+        except Exception as e:
+            print(f"[AVISO RECONCILE POST-COMMIT] {e}")
     return res
 
 @app.post("/api/bonos/reconcile-appointments")
@@ -2744,7 +2916,7 @@ def api_reconcile_bonos_appointments(include_reservio: bool = True):
             reservio_res = {"error": str(e), "inserted": 0, "updated": 0, "bonos_consumed": 0, "bonos_details": []}
 
     # Reconciliar también citas locales del gestor de citas del agente
-    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
 
     # Combinar detalles de consultas consumidas (Reservio + Agenda local)
     all_consumed = list((reservio_res or {}).get("bonos_details", [])) + list(usage_res.get("consumed_details", []))
@@ -2763,13 +2935,12 @@ def api_reconcile_bonos_appointments(include_reservio: bool = True):
     }
 
 @app.post("/api/bonos/sync-all")
-def api_bonos_sync_all(max_messages: int = 35):
+def api_bonos_sync_all(max_messages: int = 35, preview_orders: bool = False):
     """
     Sincronización integral en 1 clic desde Control de Bonos:
     0) Sincroniza bonos activos desde el Excel vinculado (si es accesible).
-    1) Contrasta info@anyd.es e integra SOLO pedidos de bonos NUEVOS (sin repetir anteriores).
-    2) Sincroniza Reservio y cruza con el gestor de citas del agente para marcar
-       automáticamente las consultas utilizadas en cada bono (BD + Excel).
+    1) Contrasta info@anyd.es (en modo preview si preview_orders=True para revisión previa).
+    2) Sincroniza Reservio y cruza con el gestor de citas del agente.
     """
     excel_synced = 0
     try:
@@ -2777,7 +2948,7 @@ def api_bonos_sync_all(max_messages: int = 35):
     except Exception:
         excel_synced = 0
 
-    imap_res = email_order_scanner.scan_imap_orders(mark_as_read=False, max_messages=max_messages, dry_run=False)
+    imap_res = email_order_scanner.scan_imap_orders(mark_as_read=False, max_messages=max_messages, dry_run=preview_orders)
 
     reservio_res = None
     reservio_error = None
@@ -2788,7 +2959,7 @@ def api_bonos_sync_all(max_messages: int = 35):
         reservio_res = {"inserted": 0, "updated": 0, "bonos_consumed": 0, "bonos_details": []}
 
     # Pase final de reconciliación (citas locales del agente + nuevos bonos recién entrados)
-    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=True)
+    usage_res = bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
 
     consumed_details = list((reservio_res or {}).get("bonos_details", [])) + list(usage_res.get("consumed_details", []))
     new_orders = imap_res.get("new_orders", []) if imap_res.get("status") == "success" else []
@@ -2977,6 +3148,7 @@ def api_analytics_financial_sessions(period: str = "month", limit: int = 12):
 # --- ENDPOINTS WHATSAPP 1-CLIC ---
 
 class WhatsAppLinkRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     phone: str
     msg_type: str = "confirmation"
@@ -3091,6 +3263,7 @@ class TanitaConnectRequest(BaseModel):
     baud_rate: int = 9600
 
 class TanitaSaveRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     measurement: dict
     appointment_id: Optional[int] = None
@@ -3609,6 +3782,7 @@ class SmartWeekRequest(BaseModel):
     target_protein_g: float = 140.0
 
 class SavePlanRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     plan_name: str
     client_id: Optional[int] = None
@@ -3624,6 +3798,7 @@ class SavePlanRequest(BaseModel):
     notes: Optional[str] = ""
 
 class CompleteNuevoPacienteRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     email: Optional[str] = ""
     phone: Optional[str] = ""
@@ -4179,6 +4354,7 @@ def api_get_dietowin_client_sheet(client_name: str):
     return dietowin_scanner.scan_client_dietowin_profile(client_name)
 
 class SaveDietowinCompositionRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     weight: Optional[float] = None
     ffm: Optional[float] = None
@@ -4214,6 +4390,7 @@ def api_save_dietowin_composition(req: SaveDietowinCompositionRequest):
     }
 
 class LoadOrRegisterPatientRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     phone: Optional[str] = ""
     email: Optional[str] = ""
@@ -4260,6 +4437,7 @@ def api_get_athlete_evolution(client_name: str):
     return dietowin_scanner.get_athlete_evolution_history(client_name)
 
 class AddConsultationMeasurementRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     measurement_date: Optional[str] = None
     weight: float
@@ -4292,6 +4470,7 @@ def api_add_consultation_measurement(req: AddConsultationMeasurementRequest):
 # ==========================================
 
 class OfficialDossierRequest(BaseModel):
+    client_id: Optional[int] = None
     client_name: str
     weekly_plan: Optional[Dict[str, Any]] = None
     overrides: Optional[Dict[str, Any]] = None

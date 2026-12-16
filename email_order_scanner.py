@@ -527,10 +527,15 @@ def parse_order_from_email_text(subject, body, date_str=None):
     }
 
 
-def register_order_to_crm_and_excel(order_data, known_order_ids=None):
+def register_order_to_crm_and_excel(
+    order_data,
+    known_order_ids=None,
+    create_bono: bool = True,
+    create_or_link_client: bool = True,
+):
     """
     Registra un pedido NUEVO parseado en SQLite (clients, bonos, imap_processed_orders)
-    y en Excel asegurando idempotencia estricta (jamás vuelve a crear uno ya tenido en cuenta).
+    respetando la selección manual del nutricionista (ingresar bono sí/no, dar de alta cliente sí/no).
     """
     order_id = excel_manager.normalize_order_id(order_data["order_id"])
     conn = sqlite3.connect(get_db_path())
@@ -564,8 +569,8 @@ def register_order_to_crm_and_excel(order_data, known_order_ids=None):
             "message": f"El pedido #{order_id} ya se había tenido en cuenta previamente."
         }
 
-    client_name = (order_data["client_name"] or "").strip()
-    buyer_name = (order_data.get("buyer_name") or client_name).strip()
+    client_name = crm_manager.format_spanish_name(order_data["client_name"])
+    buyer_name = crm_manager.format_spanish_name(order_data.get("buyer_name") or client_name)
     email_clean = (order_data.get("email") or "").strip().lower()
     phone_clean = (order_data.get("phone") or "").strip()
     tipo_bono = order_data["tipo_bono"]
@@ -576,16 +581,48 @@ def register_order_to_crm_and_excel(order_data, known_order_ids=None):
     forma_pago = order_data.get("forma_pago", "Online")
     fecha = str(order_data.get("fecha") or datetime.now().strftime("%Y-%m-%d"))[:10]
 
-    # 1. Alta o búsqueda del cliente en CRM
-    client_id, was_created, crm_msg = crm_manager.find_or_create_client_for_bono(
-        conn=conn,
-        client_name=client_name,
-        email=email_clean,
-        phone=phone_clean,
-        order_id=order_id,
-        tipo_bono=tipo_bono
-    )
-    print(f"[CRM] {crm_msg} para el pedido #{order_id}")
+    # 1. Alta o búsqueda del cliente en CRM (según selección)
+    client_id = None
+    was_created = False
+    if create_or_link_client:
+        client_id, was_created, crm_msg = crm_manager.find_or_create_client_for_bono(
+            conn=conn,
+            client_name=client_name,
+            email=email_clean,
+            phone=phone_clean,
+            order_id=order_id,
+            tipo_bono=tipo_bono
+        )
+        print(f"[CRM] {crm_msg} para el pedido #{order_id}")
+    else:
+        preview = crm_manager.find_existing_client_preview(conn, client_name, email_clean, phone_clean)
+        client_id = preview.get("existing_client_id")
+
+    if not create_bono:
+        record_processed_order(
+            conn,
+            order_id=order_id,
+            status="skipped_manual",
+            buyer_name=buyer_name,
+            client_name=client_name,
+            client_email=email_clean,
+            tipo_bono=tipo_bono,
+            price=price,
+            purchase_date=fecha,
+            notes="Omitido manualmente del conteo ANyD"
+        )
+        conn.commit()
+        conn.close()
+        return {
+            "already_existed": False,
+            "skipped_manual": True,
+            "bono_id": None,
+            "order_id": order_id,
+            "client_id": client_id,
+            "client_name": client_name,
+            "client_created": was_created,
+            "message": f"Pedido #{order_id} omitido del conteo ANyD."
+        }
 
     # 2. Insertar bono con todos los datos (paciente, comprador, teléfono, producto, nota, importe real)
     cursor.execute("""
@@ -646,24 +683,9 @@ def register_order_to_crm_and_excel(order_data, known_order_ids=None):
     conn.commit()
     conn.close()
 
-    # 3. Registrar en Excel activo
+    # Excel en modo solo lectura: no se escriben nuevos pedidos en el .xlsx
     excel_created = False
     excel_error = None
-    try:
-        excel_created = excel_manager.add_purchase_to_excel(
-            centro="ANYD",
-            nombre=client_name,
-            tipo_bono=tipo_bono,
-            fecha_compra=fecha,
-            n_pedido=order_id,
-            importe=price,
-            forma_pago=forma_pago,
-            nutri="Román",
-            num_sesiones=num_sessions
-        )
-    except Exception as e:
-        excel_error = str(e)
-        print(f"[AVISO EXCEL] No se pudo escribir el pedido #{order_id} en Excel: {e}")
 
     return {
         "already_existed": False,
@@ -817,8 +839,15 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
                 seen_in_this_run.add(oid)
 
                 if dry_run:
+                    client_info = crm_manager.find_existing_client_preview(
+                        conn_known,
+                        parsed.get("client_name", ""),
+                        parsed.get("email", ""),
+                        parsed.get("phone", ""),
+                    )
                     new_orders.append({
                         **parsed,
+                        **client_info,
                         "total_sessions": excel_manager.determine_num_sessions(parsed["tipo_bono"]),
                         "already_existed": False,
                         "dry_run": True
@@ -870,3 +899,50 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
             "new_orders": [],
             "orders_processed": []
         }
+
+
+def commit_reviewed_orders(decisions: list):
+    """
+    Aplica las decisiones seleccionadas por el nutricionista tras localizar pedidos nuevos:
+    para cada item, decide si ingresa el bono al conteo ANyD y si da de alta/vincula la persona.
+    """
+    conn = sqlite3.connect(get_db_path())
+    conn.row_factory = sqlite3.Row
+    ensure_imap_schema(conn)
+    known_ids = get_known_order_ids(conn)
+    conn.close()
+
+    imported_bonos = []
+    skipped_bonos = []
+    created_clients = 0
+
+    for item in decisions or []:
+        include_bono = bool(item.get("include_bono", True))
+        include_client = bool(item.get("include_client", True))
+        res = register_order_to_crm_and_excel(
+            item,
+            known_order_ids=known_ids,
+            create_bono=include_bono,
+            create_or_link_client=include_client,
+        )
+        if res.get("client_created"):
+            created_clients += 1
+        if res.get("skipped_manual"):
+            skipped_bonos.append(res)
+        elif not res.get("already_existed"):
+            imported_bonos.append(res)
+        if item.get("order_id"):
+            known_ids.add(excel_manager.normalize_order_id(item["order_id"]))
+
+    return {
+        "status": "success",
+        "imported_count": len(imported_bonos),
+        "skipped_count": len(skipped_bonos),
+        "created_clients_count": created_clients,
+        "imported_bonos": imported_bonos,
+        "skipped_bonos": skipped_bonos,
+        "message": (
+            f"Confirmación completada: {len(imported_bonos)} bono(s) ingresado(s), "
+            f"{created_clients} cliente(s) dado(s) de alta y {len(skipped_bonos)} pedido(s) omitido(s)."
+        ),
+    }

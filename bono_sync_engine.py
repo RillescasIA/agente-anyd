@@ -143,7 +143,7 @@ def is_billable_appointment(service: str, status: str, notes: str) -> bool:
     return True
 
 
-def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=True):
+def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
     """
     Cruza TODAS las citas válidas (Reservio + Gestor de citas del agente) sin bono asignado
     con los bonos activos de cada deportista y las marca automáticamente como consultas
@@ -217,8 +217,8 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=True):
         appt_date = parse_iso_date(a.get("appointment_date"))
         if not appt_date:
             continue
-        # Regla ANyD: no completar/descontar consulta hasta que pase la fecha de la reserva
-        if appt_date >= today_date and str(a.get("status") or "").strip().lower() != "completada":
+        # Regla ANyD: no imputar consulta hasta el día en que se realiza (o si se marca completada manualmente)
+        if appt_date > today_date and str(a.get("status") or "").strip().lower() != "completada":
             continue
 
         a_cid = a.get("client_id")
@@ -327,7 +327,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=True):
     }
 
 
-def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str, nutri: str = "Román", sync_to_excel: bool = True):
+def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str, nutri: str = "Román", sync_to_excel: bool = False):
     """
     Descuenta inmediatamente 1 consulta del bono al agendar una cita desde el gestor de citas
     del agente (/api/manual-booking) o desde el portal (/api/book-appointment), y firma la fecha en Excel.
