@@ -1076,16 +1076,24 @@ def page_admin(
                 else:
                     slot_source = "Registrada"
 
+            iso_d_str = ""
+            if appt_item and appt_item.get("appointment_date"):
+                iso_d_str = str(appt_item.get("appointment_date"))[:10]
             if d_str:
                 # Formatear etiqueta corta DD/MM para la píldora rápida
                 if re.match(r'^\d{4}-\d{2}-\d{2}', d_str):
                     parts_d = d_str[:10].split("-")
+                    if not iso_d_str:
+                        iso_d_str = f"{parts_d[0]}-{parts_d[1]}-{parts_d[2]}"
                     short_d_str = f"{parts_d[2]}/{parts_d[1]}"
                     d_str = f"{parts_d[2]}/{parts_d[1]}/{parts_d[0]}"
                 else:
                     parts_d = re.split(r'[\/\-\.]', d_str)
                     if len(parts_d) >= 2:
                         short_d_str = f"{parts_d[0].zfill(2)}/{parts_d[1].zfill(2)}"
+                        if not iso_d_str and len(parts_d) >= 3:
+                            yy = parts_d[2] if len(parts_d[2]) == 4 else f"20{parts_d[2]}"
+                            iso_d_str = f"{yy}-{parts_d[1].zfill(2)}-{parts_d[0].zfill(2)}"
                     else:
                         short_d_str = d_str
                     
@@ -1096,10 +1104,13 @@ def page_admin(
                 "status": "Realizada" if is_done else "Disponible",
                 "source": slot_source,
                 "date": d_str,
+                "iso_date": iso_d_str,
                 "short_date": short_d_str or (f"{i}ª OK" if is_done else f"{i}ª libre"),
                 "time": t_str,
                 "nutri": nutri_str,
                 "modality": mod_str,
+                "service": (appt_item.get("service") or "Anyd Nutrición Deportiva") if appt_item else "Anyd Nutrición Deportiva",
+                "appointment_id": appt_item.get("id") if appt_item else None,
                 "notes": notes_str,
                 "patient_name": (appt_item.get("client_name") or "") if appt_item else ""
             })
@@ -2949,6 +2960,72 @@ def api_crear_bono(req: CreateBonoRequest):
         "excel_created": excel_created,
         "message": f"Bono #{order_id} ({req.tipo_bono}) creado con éxito para {client_name}."
     }
+
+class UpdateBonoSlotRequest(BaseModel):
+    appointment_id: Optional[int] = None
+    date: Optional[str] = None
+    time: Optional[str] = "10:00"
+    modality: Optional[str] = "Presencial"
+    service: Optional[str] = "Anyd Nutrición Deportiva"
+    notes: Optional[str] = None
+    unlink: bool = False
+
+
+@app.post("/api/bonos/{bono_id}/update-slot")
+def api_update_bono_slot(bono_id: int, req: UpdateBonoSlotRequest):
+    """Permite modificar o desvincular/anular una consulta ya realizada dentro de un bono."""
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM bonos WHERE id = ?", (bono_id,))
+    bono = cursor.fetchone()
+    if not bono:
+        conn.close()
+        return {"success": False, "message": "Bono no encontrado."}
+
+    if req.unlink:
+        if req.appointment_id:
+            cursor.execute("SELECT id, notes FROM appointments WHERE id = ? AND bono_id = ?", (req.appointment_id, bono_id))
+            appt = cursor.fetchone()
+            if appt:
+                nts = (appt["notes"] or "").lower()
+                if "firmada desde control de bonos" in nts or "importada de excel" in nts or "1ª sesión imputada" in nts:
+                    cursor.execute("DELETE FROM appointments WHERE id = ?", (req.appointment_id,))
+                else:
+                    cursor.execute("UPDATE appointments SET bono_id = NULL WHERE id = ?", (req.appointment_id,))
+        new_used = max(0, int(bono["used_sessions"] or 0) - 1)
+        new_status = "Completado" if new_used >= int(bono["total_sessions"] or 3) else "Activo"
+        cursor.execute("UPDATE bonos SET used_sessions = ?, status = ? WHERE id = ?", (new_used, new_status, bono_id))
+        conn.commit()
+        conn.close()
+        return {"success": True, "used_sessions": new_used, "status": new_status, "message": f"Sesión devuelta al bono #{bono['order_id']} ({new_used}/{bono['total_sessions']})."}
+
+    new_date = (req.date or "").strip()[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", new_date):
+        conn.close()
+        return {"success": False, "message": "Fecha inválida (usa YYYY-MM-DD)."}
+    new_time = (req.time or "10:00").strip()[:5] or "10:00"
+    new_mod = (req.modality or "Presencial").strip()
+    new_srv = (req.service or "Anyd Nutrición Deportiva").strip()
+
+    if req.appointment_id:
+        cursor.execute(
+            """UPDATE appointments
+               SET appointment_date = ?, appointment_time = ?, modality = ?, service = ?,
+                   notes = COALESCE(NULLIF(?, ''), notes)
+               WHERE id = ? AND bono_id = ?""",
+            (new_date, new_time, new_mod, new_srv, (req.notes or "").strip(), req.appointment_id, bono_id)
+        )
+    else:
+        cursor.execute(
+            """INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, notes, service)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, ?)""",
+            (bono_id, bono["client_id"], bono["client_name"], bono["client_email"], bono["client_phone"], new_date, new_time, new_mod, (req.notes or "Modificada desde Control de Bonos").strip(), new_srv)
+        )
+
+    conn.commit()
+    conn.close()
+    return {"success": True, "message": f"Consulta del bono #{bono['order_id']} actualizada ({new_date} {new_time} · {new_srv})."}
+
 
 @app.post("/api/bonos/{bono_id}/consume-session")
 def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):

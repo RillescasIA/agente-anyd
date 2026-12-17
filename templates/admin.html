@@ -1424,17 +1424,17 @@
                 <img src="/static/logo.png" alt="ANyD Nutricionistas" class="anyd-logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
             </a>
             <ul class="anyd-nav-links">
+                <li class="anyd-nav-item {% if current_tab == 'past' %}active{% endif %}">
+                    <a href="/bonos">🎟️ Bonos</a>
+                </li>
                 <li class="anyd-nav-item {% if current_tab != 'past' %}active{% endif %}">
-                    <a href="/admin">📅 Agenda</a>
+                    <a href="/admin">📅 Reservas</a>
                 </li>
                 <li class="anyd-nav-item">
                     <a href="/consulta">👥 Pacientes 360°</a>
                 </li>
                 <li class="anyd-nav-item">
                     <a href="/patrones-nutricionales">🥗 Patrones</a>
-                </li>
-                <li class="anyd-nav-item {% if current_tab == 'past' %}active{% endif %}">
-                    <a href="/bonos">🎟️ Bonos</a>
                 </li>
                 <li class="anyd-nav-item">
                     <a href="javascript:void(0)" onclick="togglePendingBonosDrawer()" title="Ver reservas pendientes de compra de bono">
