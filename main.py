@@ -455,6 +455,26 @@ class BookingRequest(BaseModel):
     duration_minutes: Optional[int] = 30
     modality: str = "Presencial"
 
+def _fetch_clients_ordered_by_bono(cursor):
+    """Lista clientes ordenados por la fecha de su bono más reciente (sin bono al final)."""
+    cursor.execute("""
+        SELECT c.id, c.fullname, c.email, c.phone,
+               COALESCE(c.photo_url, '') as photo_url,
+               MAX(b.purchase_date) as last_bono_date
+        FROM clients c
+        LEFT JOIN bonos b ON (
+            b.client_id = c.id
+            OR EXISTS (SELECT 1 FROM bono_beneficiaries bb WHERE bb.bono_id = b.id AND bb.client_id = c.id)
+        )
+        WHERE c.fullname IS NOT NULL AND c.fullname != ''
+        GROUP BY c.id
+        ORDER BY CASE WHEN MAX(b.purchase_date) IS NOT NULL AND MAX(b.purchase_date) != '' THEN 0 ELSE 1 END ASC,
+                 MAX(b.purchase_date) DESC,
+                 c.fullname ASC
+    """)
+    return cursor.fetchall()
+
+
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
     return templates.TemplateResponse(request=request, name="index.html")
@@ -1087,9 +1107,8 @@ def page_admin(
         item["consultation_slots"] = slots
         bonos.append(item)
 
-    # Obtener lista de clientes para el selector de cita manual y alta de bono
-    cursor.execute("SELECT id, fullname, email, phone, COALESCE(photo_url, '') as photo_url FROM clients WHERE fullname IS NOT NULL AND fullname != '' ORDER BY fullname ASC")
-    clients_list = cursor.fetchall()
+    # Obtener lista de clientes ordenados por la fecha de su bono más reciente
+    clients_list = _fetch_clients_ordered_by_bono(cursor)
 
     conn.close()
 
@@ -1131,13 +1150,20 @@ def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
     conn = get_db()
     cursor = conn.cursor()
 
-    query = "SELECT id, bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, notes, service FROM appointments WHERE status != 'Cancelada'"
+    query = """
+        SELECT a.id, a.bono_id, a.client_id, a.client_name, a.client_email, a.client_phone,
+               a.appointment_date, a.appointment_time, a.duration_minutes, a.modality, a.status,
+               a.notes, a.service, b.order_id as bono_order_id, b.tipo_bono as bono_tipo
+        FROM appointments a
+        LEFT JOIN bonos b ON a.bono_id = b.id
+        WHERE a.status != 'Cancelada'
+    """
     params = []
 
     if start and end:
         start_date = start[:10]
         end_date = end[:10]
-        query += " AND appointment_date >= ? AND appointment_date <= ?"
+        query += " AND a.appointment_date >= ? AND a.appointment_date <= ?"
         params.extend([start_date, end_date])
 
     cursor.execute(query, params)
@@ -1204,7 +1230,9 @@ def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
             border_color = "#93C5FD"
             text_color = "#1E40AF"
 
-        event_title = r["client_name"]
+        bono_order_id = r["bono_order_id"] if "bono_order_id" in r.keys() and r["bono_order_id"] else ""
+        bono_tipo = r["bono_tipo"] if "bono_tipo" in r.keys() and r["bono_tipo"] else ""
+        event_title = f"{r['client_name']} · #{bono_order_id}" if bono_order_id else r["client_name"]
         if r["status"] == "Pendiente de Bono":
             bg_color = "#FEF3C7"
             border_color = "#F59E0B"
@@ -1229,6 +1257,8 @@ def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
                 "status": r["status"],
                 "notes": r["notes"] or "",
                 "bono_id": r["bono_id"],
+                "bono_order_id": bono_order_id,
+                "bono_tipo": bono_tipo,
                 "date": r["appointment_date"],
                 "time": f"{hh:02d}:{mm:02d}",
                 "duration_minutes": duration
@@ -1759,10 +1789,18 @@ def book_appointment(req: BookingRequest):
     phone = client_row["phone"] if client_row and client_row["phone"] else ""
 
     # Insertar cita con duración de 30 min por defecto (o personalizada)
+    bono_order_id = None
+    booking_notes = None
+    if req.bono_id:
+        cursor.execute("SELECT order_id FROM bonos WHERE id = ?", (req.bono_id,))
+        b_ord_row = cursor.fetchone()
+        if b_ord_row and b_ord_row["order_id"]:
+            bono_order_id = b_ord_row["order_id"]
+            booking_notes = f"Bono #{bono_order_id}"
     cursor.execute("""
-    INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, reminder_sent)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0)
-    """, (req.bono_id, req.client_id, req.client_name, req.client_email, phone, req.date, req.time, dur, req.modality))
+    INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, reminder_sent, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0, ?)
+    """, (req.bono_id, req.client_id, req.client_name, req.client_email, phone, req.date, req.time, dur, req.modality, booking_notes))
 
     # Regla ANyD: La reserva de consulta se contabiliza de inmediato en el saldo del bono y en Excel
     remaining = None
@@ -2303,10 +2341,21 @@ def manual_booking(req: ManualBookingRequest):
 
     serv = req.service or "Anyd Nutrición Deportiva"
 
+    bono_order_id = None
+    if bono_id:
+        cursor.execute("SELECT order_id FROM bonos WHERE id = ?", (bono_id,))
+        b_ord_row = cursor.fetchone()
+        if b_ord_row and b_ord_row["order_id"]:
+            bono_order_id = b_ord_row["order_id"]
+
+    final_notes = (req.notes or "").strip()
+    if bono_order_id and f"#{bono_order_id}" not in final_notes:
+        final_notes = f"{final_notes} · [Bono #{bono_order_id}]".strip(" ·")
+
     cursor.execute("""
     INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, reminder_sent, notes, service)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0, ?, ?)
-    """, (bono_id, client_id, req.client_name, req.client_email, req.client_phone, req.date, req.time, dur, req.modality, req.notes, serv))
+    """, (bono_id, client_id, req.client_name, req.client_email, req.client_phone, req.date, req.time, dur, req.modality, final_notes or None, serv))
     new_appt_id = cursor.lastrowid
 
     # Descontar automáticamente la consulta utilizada en el bono (si no es sesión informativa)
@@ -2338,6 +2387,8 @@ def manual_booking(req: ManualBookingRequest):
             "date": req.date,
             "time": req.time,
             "duration_minutes": dur,
+            "bono_id": bono_id,
+            "bono_order_id": bono_order_id,
             "service": serv,
             "modality": req.modality,
         },
@@ -3589,8 +3640,7 @@ class TanitaSaveRequest(BaseModel):
 def page_tanita(request: Request):
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != '' ORDER BY fullname ASC")
-    clients_list = cursor.fetchall()
+    clients_list = _fetch_clients_ordered_by_bono(cursor)
     conn.close()
     return templates.TemplateResponse(request=request, name="tanita.html", context={"clients_list": clients_list})
 
@@ -3836,8 +3886,7 @@ def page_agente_standalone(request: Request, client: Optional[str] = None):
     logo_b64 = dossier_pdf_generator.get_logo_base64()
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, fullname, phone, email FROM clients ORDER BY fullname ASC")
-    clients = cursor.fetchall()
+    clients = _fetch_clients_ordered_by_bono(cursor)
     conn.close()
 
     return templates.TemplateResponse(
@@ -4431,8 +4480,7 @@ def api_upload_patient_photo(req: PatientPhotoUploadRequest):
 def page_patrones_nutricionales(request: Request, client: Optional[str] = None):
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, fullname, phone, email FROM clients ORDER BY fullname ASC")
-    clients = cursor.fetchall()
+    clients = _fetch_clients_ordered_by_bono(cursor)
     conn.close()
 
     groups = diet_manager.get_canonical_groups()
