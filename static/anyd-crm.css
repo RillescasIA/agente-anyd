@@ -624,7 +624,6 @@ html, body {
   display: none;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-left: 3px solid var(--brand-primary);
   border-radius: var(--radius-md);
   padding: 14px 16px;
   box-shadow: var(--shadow-xs);
@@ -935,19 +934,10 @@ html, body {
 .bono-type-competicion { background: var(--bono-comp-bg); color: var(--bono-comp-fg); border-color: var(--bono-comp-border); }
 .bono-type-competicion .bono-pill-dot { background: var(--bono-comp-dot); }
 
-/* Acento lateral por tipo de bono y progreso visual de sesiones */
+/* Filas de tabla limpias y progreso sobrio */
 tr.bono-row {
   transition: background 0.12s ease;
 }
-tr.bono-row td:first-child {
-  border-left: 3px solid transparent;
-}
-tr.bono-row[data-bkey="individual"] td:first-child { border-left-color: var(--bono-individual-dot); }
-tr.bono-row[data-bkey="deportiva_3"] td:first-child { border-left-color: var(--bono-dep3-dot); }
-tr.bono-row[data-bkey="deportiva_5"] td:first-child { border-left-color: var(--bono-dep5-dot); }
-tr.bono-row[data-bkey="clinica_3"] td:first-child { border-left-color: var(--bono-cli3-dot); }
-tr.bono-row[data-bkey="clinica_5"] td:first-child { border-left-color: var(--bono-cli5-dot); }
-tr.bono-row[data-bkey="competicion"] td:first-child { border-left-color: var(--bono-comp-dot); }
 
 .session-progress-bar {
   height: 4px;
@@ -960,14 +950,14 @@ tr.bono-row[data-bkey="competicion"] td:first-child { border-left-color: var(--b
 .session-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0086CD, #0EA5E9);
+  background: #0F172A;
   transition: width 0.25s ease;
 }
 .session-progress-fill.warn {
-  background: linear-gradient(90deg, #F59E0B, #D97706);
+  background: #D97706;
 }
 .session-progress-fill.done {
-  background: linear-gradient(90deg, #059669, #10B981);
+  background: #16A34A;
 }
 
 /* ==========================================================================
