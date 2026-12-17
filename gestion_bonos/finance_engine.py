@@ -168,8 +168,11 @@ def build_finance_summary(
         for n, r in rates.items()
     }
 
+    now_dt = datetime.now()
     for a in appts_rows:
         if not bono_sync_engine.is_billable_appointment(a.get("service"), a.get("status"), a.get("notes")):
+            continue
+        if not bono_sync_engine.is_appointment_elapsed(a.get("appointment_date"), a.get("appointment_time"), a.get("status"), now_dt=now_dt):
             continue
         ad = str(a.get("appointment_date") or "")[:10]
         if not _matches_period(ad, p_norm, ref_year, ref_month):

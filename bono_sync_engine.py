@@ -129,6 +129,28 @@ def _load_excel_existing_dates_by_order(excel_path=None):
     return dates_by_order, dates_by_name
 
 
+def is_appointment_elapsed(appointment_date: str, appointment_time: str = None, status: str = None, now_dt: datetime = None) -> bool:
+    """Regla ANyD: una sesión no se considera usada hasta que pasa el día y la hora de la consulta (o se marca Completada)."""
+    if str(status or "").strip().lower() == "completada":
+        return True
+    d = parse_iso_date(appointment_date)
+    if not d:
+        return False
+    now = now_dt or datetime.now()
+    hh, mm = 23, 59
+    t_str = str(appointment_time or "").strip()
+    m = re.match(r'^(\d{1,2}):(\d{2})', t_str)
+    if m:
+        try:
+            cand_h, cand_m = int(m.group(1)), int(m.group(2))
+            if 0 <= cand_h <= 23 and 0 <= cand_m <= 59:
+                hh, mm = cand_h, cand_m
+        except Exception:
+            pass
+    appt_dt = datetime(d.year, d.month, d.day, hh, mm)
+    return now >= appt_dt
+
+
 def is_billable_appointment(service: str, status: str, notes: str) -> bool:
     """Determina si una cita debe descontar consulta de un bono."""
     st = (status or "").strip().lower()
@@ -227,7 +249,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
     excel_signed_count = 0
     bonos_exhausted_count = 0
 
-    today_date = datetime.now().date()
+    now_dt = datetime.now()
     for a in all_appts:
         if a["bono_id"] is not None:
             continue
@@ -237,8 +259,8 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
         appt_date = parse_iso_date(a.get("appointment_date"))
         if not appt_date:
             continue
-        # Regla ANyD: no imputar consulta hasta el día en que se realiza (o si se marca completada manualmente)
-        if appt_date > today_date and str(a.get("status") or "").strip().lower() != "completada":
+        # Regla ANyD: no imputar consulta hasta que pase el día y la hora (o si se marca completada manualmente)
+        if not is_appointment_elapsed(a.get("appointment_date"), a.get("appointment_time"), a.get("status"), now_dt=now_dt):
             continue
 
         a_cid = a.get("client_id")
@@ -358,7 +380,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
     }
 
 
-def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str, nutri: str = "Román", sync_to_excel: bool = False):
+def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str, nutri: str = "Román", sync_to_excel: bool = False, appointment_time: str = None):
     """
     Descuenta inmediatamente 1 consulta del bono al agendar una cita desde el gestor de citas
     del agente (/api/manual-booking) o desde el portal (/api/book-appointment), y firma la fecha en Excel.
@@ -373,9 +395,8 @@ def consume_session_for_direct_booking(conn, bono_id: int, appointment_date: str
 
     tot = int(bono["total_sessions"] or 3)
     curr_used = int(bono["used_sessions"] or 0)
-    appt_dt = parse_iso_date(appointment_date)
-    if appt_dt and appt_dt >= datetime.now().date():
-        # Regla ANyD: cita futura reservada no consume/completa el bono hasta pasar su fecha
+    if not is_appointment_elapsed(appointment_date, appointment_time):
+        # Regla ANyD: cita futura reservada no consume/completa el bono hasta pasar su fecha y hora
         return {
             "bono_id": bono_id,
             "order_id": bono["order_id"],

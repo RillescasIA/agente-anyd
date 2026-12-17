@@ -894,10 +894,12 @@ def page_admin(
         ex_past = [e for e in ex_consultas if not (_extract_slot_date(e.get("text")) and _extract_slot_date(e.get("text")) > today_dt)]
         ex_future_count = len(ex_consultas) - len(ex_past)
         appts_for_bono = appts_by_bono_id.get(b_id, [])
+        now_dt_eval = datetime.now()
         appts_past = [
             a for a in appts_for_bono
-            if str(a.get("status") or "").strip().lower() == "completada"
-            or ((_extract_slot_date(a.get("appointment_date")) or today_dt) <= today_dt)
+            if bono_sync_engine.is_appointment_elapsed(
+                a.get("appointment_date"), a.get("appointment_time"), a.get("status"), now_dt=now_dt_eval
+            )
         ]
         appts_future_count = len(appts_for_bono) - len(appts_past)
         # Si en BD se habían sumado citas futuras antes de esta regla, descontarlas del usado real
@@ -2139,20 +2141,23 @@ def complete_appointment(id: int):
         return {"success": False, "message": "Cita no encontrada."}
 
     already_completed = (appt["status"] == "Completada")
-    today_iso = datetime.now().strftime("%Y-%m-%d")
-    appt_date_iso = str(appt["appointment_date"] or "")[:10]
+    now_dt = datetime.now()
     bono_id = appt["bono_id"]
     cursor.execute("SELECT * FROM bonos WHERE id = ?", (bono_id,))
     bono = cursor.fetchone()
 
     already_counted = False
-    if bono and not already_completed and appt_date_iso and appt_date_iso <= today_iso:
+    if bono and not already_completed and bono_sync_engine.is_appointment_elapsed(
+        appt["appointment_date"], appt["appointment_time"], appt["status"], now_dt=now_dt
+    ):
         cursor.execute("""
-            SELECT COUNT(*) FROM appointments
+            SELECT appointment_date, appointment_time, status FROM appointments
             WHERE bono_id = ? AND status != 'Cancelada'
-              AND (status = 'Completada' OR appointment_date <= ?)
-        """, (bono_id, today_iso))
-        consumed_appts = cursor.fetchone()[0] or 0
+        """, (bono_id,))
+        consumed_appts = sum(
+            1 for r in cursor.fetchall()
+            if bono_sync_engine.is_appointment_elapsed(r["appointment_date"], r["appointment_time"], r["status"], now_dt=now_dt)
+        )
         if (bono["used_sessions"] or 0) >= consumed_appts:
             already_counted = True
 
@@ -2529,7 +2534,7 @@ def cancel_appointment(req: ActionAppointmentRequest):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, bono_id, status, appointment_date FROM appointments WHERE id = ?", (req.id,))
+    cursor.execute("SELECT id, bono_id, status, appointment_date, appointment_time FROM appointments WHERE id = ?", (req.id,))
     appt = cursor.fetchone()
     if not appt:
         conn.close()
@@ -2537,9 +2542,9 @@ def cancel_appointment(req: ActionAppointmentRequest):
 
     prev_status = appt["status"]
     bono_id = appt["bono_id"]
-    today_iso = datetime.now().strftime("%Y-%m-%d")
-    appt_date_iso = str(appt["appointment_date"] or "")[:10]
-    was_consumed = (prev_status == "Completada") or (bool(appt_date_iso) and appt_date_iso < today_iso)
+    was_consumed = (prev_status == "Completada") or bono_sync_engine.is_appointment_elapsed(
+        appt["appointment_date"], appt["appointment_time"], prev_status
+    )
 
     cursor.execute("UPDATE appointments SET status = 'Cancelada' WHERE id = ?", (req.id,))
 
