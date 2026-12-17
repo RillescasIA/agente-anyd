@@ -2077,18 +2077,31 @@ def complete_appointment(id: int):
         return {"success": False, "message": "Cita no encontrada."}
 
     already_completed = (appt["status"] == "Completada")
-    cursor.execute("UPDATE appointments SET status = 'Completada' WHERE id = ?", (id,))
-
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    appt_date_iso = str(appt["appointment_date"] or "")[:10]
     bono_id = appt["bono_id"]
     cursor.execute("SELECT * FROM bonos WHERE id = ?", (bono_id,))
     bono = cursor.fetchone()
+
+    already_counted = False
+    if bono and not already_completed and appt_date_iso and appt_date_iso <= today_iso:
+        cursor.execute("""
+            SELECT COUNT(*) FROM appointments
+            WHERE bono_id = ? AND status != 'Cancelada'
+              AND (status = 'Completada' OR appointment_date <= ?)
+        """, (bono_id, today_iso))
+        consumed_appts = cursor.fetchone()[0] or 0
+        if (bono["used_sessions"] or 0) >= consumed_appts:
+            already_counted = True
+
+    cursor.execute("UPDATE appointments SET status = 'Completada' WHERE id = ?", (id,))
 
     msg = "Consulta marcada como completada."
     excel_ok = False
     if bono:
         tot = bono["total_sessions"] or 3
         curr_used = bono["used_sessions"] or 0
-        new_used = curr_used if already_completed else min(tot, curr_used + 1)
+        new_used = curr_used if (already_completed or already_counted) else min(tot, curr_used + 1)
         new_status = "Completado" if new_used >= tot else "Activo"
         cursor.execute("UPDATE bonos SET used_sessions = ?, status = ? WHERE id = ?", (new_used, new_status, bono_id))
 
@@ -2179,31 +2192,36 @@ def manual_booking(req: ManualBookingRequest):
     conn = get_db()
     cursor = conn.cursor()
 
-    # Buscar si el cliente tiene bono activo o usar el seleccionado
+    clean_name = crm_manager.format_spanish_name(req.client_name) or req.client_name.strip()
+    clean_email = (req.client_email or "").strip().lower() or None
+    clean_phone = (req.client_phone or "").strip() or None
+
+    # Buscar si el cliente tiene bono activo o usar el seleccionado (FIFO: más antiguo primero)
     bono_id = req.bono_id
     if not bono_id:
         cursor.execute("""
         SELECT id, total_sessions, used_sessions FROM bonos
         WHERE (LOWER(client_name) LIKE ? OR (client_email IS NOT NULL AND LOWER(client_email) = ?))
           AND status = 'Activo' AND used_sessions < total_sessions
-        ORDER BY id DESC LIMIT 1
-        """, (f"%{req.client_name.strip().lower()}%", req.client_email.strip().lower() if req.client_email else ""))
+        ORDER BY COALESCE(NULLIF(purchase_date, ''), '2000-01-01') ASC, id ASC LIMIT 1
+        """, (f"%{clean_name.lower()}%", clean_email or ""))
         bono = cursor.fetchone()
         bono_id = bono["id"] if bono else None
 
     # Buscar client_id o enriquecer ficha
     cursor.execute("SELECT id, email, phone FROM clients WHERE LOWER(fullname) LIKE ? OR (email IS NOT NULL AND email != '' AND LOWER(email) = ?) LIMIT 1",
-                   (f"%{req.client_name.strip().lower()}%", req.client_email.strip().lower() if req.client_email else ""))
+                   (f"%{clean_name.lower()}%", clean_email or ""))
     client_row = cursor.fetchone()
     if client_row:
         client_id = client_row["id"]
-        if req.client_phone and not client_row["phone"]:
-            cursor.execute("UPDATE clients SET phone = ? WHERE id = ?", (req.client_phone, client_id))
-        if req.client_email and not client_row["email"]:
-            cursor.execute("UPDATE clients SET email = ? WHERE id = ?", (req.client_email, client_id))
+        if clean_phone and not client_row["phone"]:
+            cursor.execute("UPDATE clients SET phone = ? WHERE id = ?", (clean_phone, client_id))
+        if clean_email and not client_row["email"]:
+            cursor.execute("UPDATE clients SET email = ? WHERE id = ?", (clean_email, client_id))
     else:
-        cursor.execute("INSERT INTO clients (fullname, email, phone) VALUES (?, ?, ?)",
-                       (req.client_name, req.client_email or "", req.client_phone or ""))
+        fname, lname = crm_manager.split_spanish_fullname(clean_name)
+        cursor.execute("INSERT INTO clients (firstname, lastname, fullname, email, phone) VALUES (?, ?, ?, ?, ?)",
+                       (fname, lname, clean_name, clean_email, clean_phone))
         client_id = cursor.lastrowid
 
     dur = req.duration_minutes or 30
@@ -2441,7 +2459,7 @@ def cancel_appointment(req: ActionAppointmentRequest):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, bono_id, status FROM appointments WHERE id = ?", (req.id,))
+    cursor.execute("SELECT id, bono_id, status, appointment_date FROM appointments WHERE id = ?", (req.id,))
     appt = cursor.fetchone()
     if not appt:
         conn.close()
@@ -2449,11 +2467,14 @@ def cancel_appointment(req: ActionAppointmentRequest):
 
     prev_status = appt["status"]
     bono_id = appt["bono_id"]
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    appt_date_iso = str(appt["appointment_date"] or "")[:10]
+    was_consumed = (prev_status == "Completada") or (bool(appt_date_iso) and appt_date_iso < today_iso)
 
     cursor.execute("UPDATE appointments SET status = 'Cancelada' WHERE id = ?", (req.id,))
 
-    # Si estaba activa y tenía bono, liberar la sesión al saldo
-    if bono_id and prev_status != "Cancelada":
+    # Solo devolver sesión si la cita estaba realmente imputada al bono (completada o pasada)
+    if bono_id and prev_status != "Cancelada" and was_consumed:
         cursor.execute("""
         UPDATE bonos
         SET used_sessions = MAX(0, used_sessions - 1),

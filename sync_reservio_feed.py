@@ -215,12 +215,16 @@ def run_reservio_sync():
 
         if not matched_client and client_name:
             try:
+                import crm_manager
+                formatted_name = crm_manager.format_spanish_name(client_name) or client_name
+                fname, lname = crm_manager.split_spanish_fullname(formatted_name)
                 cursor.execute("""
-                INSERT INTO clients (fullname, email, phone, note)
-                VALUES (?, ?, ?, 'Importado de Reservio')
-                """, (client_name, clean_em, clean_ph))
+                INSERT INTO clients (firstname, lastname, fullname, email, phone, note)
+                VALUES (?, ?, ?, ?, ?, 'Importado de Reservio')
+                """, (fname, lname, formatted_name, clean_em, clean_ph))
                 client_id = cursor.lastrowid
-                new_c = {"id": client_id, "fullname": client_name, "email": clean_em, "phone": clean_ph}
+                client_name = formatted_name
+                new_c = {"id": client_id, "fullname": formatted_name, "email": clean_em, "phone": clean_ph}
                 name_to_client[c_clean] = new_c
                 if clean_em:
                     email_to_client[clean_em] = new_c

@@ -691,6 +691,8 @@ def register_order_to_crm_and_excel(
         "already_existed": False,
         "bono_id": bono_id,
         "order_id": order_id,
+        "client_id": client_id,
+        "client_created": was_created,
         "client_name": client_name,
         "buyer_name": buyer_name,
         "email": email_clean,
