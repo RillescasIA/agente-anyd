@@ -2796,8 +2796,10 @@
                             <option value="Anyd Nutrición Clínica">Anyd Nutrición Clínica</option>
                             <option value="CF Catedral Nutrición">CF Catedral Nutrición</option>
                             <option value="Tracius Nutrición Deportiva">Tracius Nutrición Deportiva</option>
+                            <option value="Entrega de patrón">Entrega de patrón</option>
                             <option value="Sesión informativa">Sesión informativa (15 min)</option>
                         </select>
+                        <div id="d-service-warning" style="display:none; margin-top:6px; padding:6px 8px; border-radius:6px; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; font-size:11px; line-height:1.35;"></div>
                         <strong id="d-service" style="display:none;">Anyd Nutrición Deportiva</strong>
                     </div>
                     <div>
@@ -3051,6 +3053,7 @@
                     <option value="Anyd Nutrición Clínica">Anyd Nutrición Clínica</option>
                     <option value="CF Catedral Nutrición">CF Catedral Nutrición</option>
                     <option value="Tracius Nutrición Deportiva">Tracius Nutrición Deportiva</option>
+                    <option value="Entrega de patrón">Entrega de patrón</option>
                     <option value="Sesión informativa">Sesión informativa (15 min)</option>
                 </select>
             </div>
@@ -3715,6 +3718,9 @@
             // Selección de Tipo de Consulta (Servicio)
             const sSelect = document.getElementById('d-service-select');
             const rawService = props.service || 'Anyd Nutrición Deportiva';
+            window._origModalService = rawService;
+            const sWarn = document.getElementById('d-service-warning');
+            if (sWarn) { sWarn.style.display = 'none'; sWarn.innerText = ''; }
             if (sSelect) {
                 let found = false;
                 for (let opt of sSelect.options) {
@@ -3784,6 +3790,17 @@
             const sSelect = document.getElementById('d-service-select');
             if (!sSelect) return;
             const s = sSelect.value;
+            const sWarn = document.getElementById('d-service-warning');
+            if (sWarn) {
+                const orig = window._origModalService || '';
+                if (orig && s.toLowerCase() !== orig.toLowerCase()) {
+                    sWarn.innerText = `Aviso: estás cambiando el tipo de consulta reservado (${orig} → ${s}). Pulsa "Guardar Cambios" para aplicarlo.`;
+                    sWarn.style.display = 'block';
+                } else {
+                    sWarn.style.display = 'none';
+                    sWarn.innerText = '';
+                }
+            }
             const mSelect = document.getElementById('d-modality-select');
             if (document.getElementById('d-service')) {
                 document.getElementById('d-service').innerText = s;
