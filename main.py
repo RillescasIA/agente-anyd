@@ -1,4 +1,5 @@
 import crm_manager
+import whatsapp_service
 import os
 import re
 
@@ -2301,8 +2302,10 @@ def reschedule_appointment(req: RescheduleRequest):
 
 
 class NotifyAppointmentRequest(BaseModel):
+    channel: str = "email"
     action: str = "confirm"
     email_override: Optional[str] = None
+    phone_override: Optional[str] = None
 
 
 @app.post("/api/appointments/{appt_id}/notify")
@@ -2311,15 +2314,40 @@ def notify_appointment_client(appt_id: int, req: NotifyAppointmentRequest):
     row = conn.execute("""
         SELECT a.id, a.client_id, a.client_name,
                COALESCE(NULLIF(TRIM(a.client_email), ''), c.email, '') as client_email,
+               COALESCE(NULLIF(TRIM(a.client_phone), ''), c.phone, '') as client_phone,
                a.appointment_date, a.appointment_time, a.duration_minutes, a.service, a.modality
         FROM appointments a
         LEFT JOIN clients c ON a.client_id = c.id
         WHERE a.id = ?
     """, (appt_id,)).fetchone()
-    to_email = (req.email_override or "").strip() or (row["client_email"] if row else "").strip()
     if not row:
         conn.close()
         return {"success": False, "message": "Cita no encontrada."}
+
+    ch = (req.channel or "email").strip().lower()
+    if ch == "whatsapp":
+        to_phone = (req.phone_override or "").strip() or (row["client_phone"] or "").strip()
+        if not to_phone:
+            conn.close()
+            return {"success": False, "message": "El paciente no tiene teléfono registrado."}
+        if req.phone_override and req.phone_override.strip() != (row["client_phone"] or "").strip():
+            conn.execute("UPDATE appointments SET client_phone = ? WHERE id = ?", (to_phone, appt_id))
+            if row["client_id"]:
+                conn.execute("UPDATE clients SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')", (to_phone, row["client_id"]))
+            conn.commit()
+        conn.close()
+        return whatsapp_service.send_appointment_notification(
+            to_phone=to_phone,
+            client_name=row["client_name"],
+            appointment_date=row["appointment_date"],
+            appointment_time=row["appointment_time"] or "10:00",
+            duration_minutes=row["duration_minutes"] or 30,
+            service=row["service"] or "Anyd Nutrición Deportiva",
+            modality=row["modality"] or "Presencial",
+            action=req.action or "confirm",
+        )
+
+    to_email = (req.email_override or "").strip() or (row["client_email"] if row else "").strip()
     if not to_email or "@" not in to_email:
         conn.close()
         return {"success": False, "message": "El paciente no tiene un correo válido registrado."}
@@ -2345,6 +2373,47 @@ def notify_appointment_client(appt_id: int, req: NotifyAppointmentRequest):
     if ok:
         return {"success": True, "message": f"Correo enviado a {to_email} (con invite.ics adjunto)."}
     return {"success": False, "message": f"No se pudo enviar el correo a {to_email}. Revisa la configuración SMTP."}
+
+
+class WhatsAppConfigRequest(BaseModel):
+    whatsapp_enabled: bool = True
+    whatsapp_phone_number_id: str = ""
+    whatsapp_access_token: Optional[str] = None
+    whatsapp_template_name: str = "confirmacion_cita_anyd"
+    whatsapp_template_lang: str = "es"
+
+
+@app.get("/api/config/whatsapp")
+def get_whatsapp_config():
+    cfg = whatsapp_service.load_whatsapp_config()
+    tok = str(cfg.get("whatsapp_access_token") or "")
+    return {
+        "whatsapp_enabled": bool(cfg.get("whatsapp_enabled")),
+        "whatsapp_configured": whatsapp_service.is_whatsapp_configured(cfg),
+        "whatsapp_phone_number_id": cfg.get("whatsapp_phone_number_id") or "",
+        "has_token": bool(tok),
+        "token_preview": (tok[:6] + "..." + tok[-4:]) if len(tok) > 12 else ("***" if tok else ""),
+        "whatsapp_template_name": cfg.get("whatsapp_template_name") or "confirmacion_cita_anyd",
+        "whatsapp_template_lang": cfg.get("whatsapp_template_lang") or "es",
+    }
+
+
+@app.post("/api/config/whatsapp")
+def update_whatsapp_config(req: WhatsAppConfigRequest):
+    updates = {
+        "whatsapp_enabled": req.whatsapp_enabled,
+        "whatsapp_phone_number_id": req.whatsapp_phone_number_id.strip(),
+        "whatsapp_template_name": req.whatsapp_template_name.strip() or "confirmacion_cita_anyd",
+        "whatsapp_template_lang": req.whatsapp_template_lang.strip() or "es",
+    }
+    if req.whatsapp_access_token is not None and req.whatsapp_access_token.strip():
+        updates["whatsapp_access_token"] = req.whatsapp_access_token.strip()
+    saved = whatsapp_service.save_whatsapp_config(updates)
+    return {
+        "success": True,
+        "whatsapp_configured": whatsapp_service.is_whatsapp_configured(saved),
+        "message": "Configuración de WhatsApp Cloud API guardada.",
+    }
 
 class BulkDurationRequest(BaseModel):
     duration_minutes: int = 30

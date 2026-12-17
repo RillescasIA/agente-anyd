@@ -6011,16 +6011,38 @@
                 <div id="notify-email-status" style="font-size:11.5px; margin-top:6px; color:#64748B;"></div>
             </div>
 
-            <!-- OPCIÓN 2: WHATSAPP -->
+            <!-- OPCIÓN 2: WHATSAPP (API OFICIAL META + RESPALDO WEB) -->
             <div style="border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; padding:12px; margin-bottom:14px;">
-                <div style="font-size:12px; font-weight:700; color:#14532D; margin-bottom:6px;">💬 Enviar recordatorio por WhatsApp</div>
-                <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-                    <input type="text" id="notify-phone-input" class="modal-input" placeholder="+34 600 000 000" style="flex:1; padding:7px 10px; font-size:13px; background:white;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                    <span style="font-size:12px; font-weight:700; color:#14532D;">💬 WhatsApp al paciente</span>
+                    <button type="button" onclick="toggleWaApiConfig()" style="background:none; border:none; color:#15803D; font-size:11px; font-weight:600; cursor:pointer; text-decoration:underline;">
+                        ⚙️ Configurar API Meta
+                    </button>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                    <input type="text" id="notify-phone-input" class="modal-input" placeholder="+34 600 000 000" style="flex:1; min-width:140px; padding:7px 10px; font-size:13px; background:white;">
+                    <button type="button" id="btn-send-notify-wa-api" onclick="sendNotifyWhatsAppApi()" class="btn-exec" style="height:36px; background:#0D9488; color:white;">
+                        Enviar API
+                    </button>
                     <button type="button" onclick="openNotifyWhatsApp()" class="btn-exec" style="height:36px; background:#16A34A; color:white;">
-                        Abrir WhatsApp ↗
+                        Abrir Web ↗
                     </button>
                 </div>
                 <textarea id="notify-wa-text" rows="3" class="modal-textarea" style="width:100%; padding:8px 10px; font-size:12px; background:white; border-color:#BBF7D0;"></textarea>
+                <div id="notify-wa-status" style="font-size:11.5px; margin-top:6px; color:#166534;"></div>
+
+                <!-- SUBPANEL CONFIGURACIÓN META CLOUD API -->
+                <div id="wa-api-config-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #86EFAC;">
+                    <div style="font-size:11px; font-weight:700; color:#14532D; margin-bottom:6px;">Credenciales WhatsApp Business Cloud API (Meta)</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+                        <input type="text" id="wa-cfg-phone-id" class="modal-input" placeholder="Phone Number ID" style="padding:6px 8px; font-size:12px; background:white;">
+                        <input type="text" id="wa-cfg-template" class="modal-input" placeholder="Plantilla (ej: confirmacion_cita_anyd)" style="padding:6px 8px; font-size:12px; background:white;">
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="password" id="wa-cfg-token" class="modal-input" placeholder="Access Token permanente de Meta" style="flex:1; padding:6px 8px; font-size:12px; background:white;">
+                        <button type="button" onclick="saveWaApiConfig()" class="btn-exec btn-exec-primary" style="height:32px; padding:0 12px; font-size:12px;">Guardar API</button>
+                    </div>
+                </div>
             </div>
 
             <div style="display:flex; justify-content:flex-end;">
@@ -6071,6 +6093,11 @@
             const statusEl = document.getElementById('notify-email-status');
             statusEl.innerText = '';
             statusEl.style.color = '#64748B';
+            const waStatusEl = document.getElementById('notify-wa-status');
+            if (waStatusEl) {
+                waStatusEl.innerText = '';
+                waStatusEl.style.color = '#166534';
+            }
 
             const primerNombre = String(appt.client_name || '').trim().split(/\s+/)[0] || '';
             const accionTxt = isMod ? 'hemos modificado tu cita de nutrición' : 'te confirmamos tu cita de nutrición';
@@ -6101,7 +6128,7 @@
                 const res = await fetch(`/api/appointments/${_notifyApptContext.appt.id}/notify`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: _notifyApptContext.action, email_override: email })
+                    body: JSON.stringify({ channel: 'email', action: _notifyApptContext.action, email_override: email })
                 });
                 const data = await res.json();
                 if (data.success) {
@@ -6118,6 +6145,84 @@
             } finally {
                 btn.disabled = false;
                 btn.innerText = 'Enviar Email';
+            }
+        }
+
+        async function sendNotifyWhatsAppApi() {
+            if (!_notifyApptContext || !_notifyApptContext.appt) return;
+            const phone = (document.getElementById('notify-phone-input').value || '').trim();
+            const statusEl = document.getElementById('notify-wa-status');
+            const btn = document.getElementById('btn-send-notify-wa-api');
+            if (!phone) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Introduce un teléfono válido.';
+                return;
+            }
+            btn.disabled = true;
+            btn.innerText = 'Enviando...';
+            try {
+                const res = await fetch(`/api/appointments/${_notifyApptContext.appt.id}/notify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel: 'whatsapp', action: _notifyApptContext.action, phone_override: phone })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusEl.style.color = '#15803D';
+                    statusEl.innerText = '✓ ' + data.message;
+                    showToast(data.message, 'success');
+                } else {
+                    statusEl.style.color = '#B91C1C';
+                    statusEl.innerText = '✕ ' + (data.message || 'Error enviando WhatsApp API.');
+                    if (data.configured === false) {
+                        document.getElementById('wa-api-config-box').style.display = 'block';
+                    }
+                }
+            } catch (e) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Error de conexión con WhatsApp API.';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Enviar API';
+            }
+        }
+
+        async function toggleWaApiConfig() {
+            const box = document.getElementById('wa-api-config-box');
+            const show = box.style.display === 'none';
+            box.style.display = show ? 'block' : 'none';
+            if (show) {
+                try {
+                    const res = await fetch('/api/config/whatsapp');
+                    const cfg = await res.json();
+                    document.getElementById('wa-cfg-phone-id').value = cfg.whatsapp_phone_number_id || '';
+                    document.getElementById('wa-cfg-template').value = cfg.whatsapp_template_name || 'confirmacion_cita_anyd';
+                    document.getElementById('wa-cfg-token').placeholder = cfg.has_token ? `Token guardado (${cfg.token_preview})` : 'Access Token permanente de Meta';
+                } catch (e) {}
+            }
+        }
+
+        async function saveWaApiConfig() {
+            const phoneId = (document.getElementById('wa-cfg-phone-id').value || '').trim();
+            const tpl = (document.getElementById('wa-cfg-template').value || '').trim() || 'confirmacion_cita_anyd';
+            const token = (document.getElementById('wa-cfg-token').value || '').trim();
+            const statusEl = document.getElementById('notify-wa-status');
+            const res = await fetch('/api/config/whatsapp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    whatsapp_enabled: true,
+                    whatsapp_phone_number_id: phoneId,
+                    whatsapp_access_token: token || null,
+                    whatsapp_template_name: tpl,
+                    whatsapp_template_lang: 'es'
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                statusEl.style.color = '#15803D';
+                statusEl.innerText = '✓ ' + data.message;
+                document.getElementById('wa-api-config-box').style.display = 'none';
             }
         }
 
