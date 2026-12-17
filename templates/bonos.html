@@ -739,7 +739,8 @@
                                 data-status="{{ b.status }}"
                                 data-state="{{ b.computed_state }}"
                                 data-photo="{{ b.photo_url or '' }}"
-                                data-search="{{ (b.client_name ~ ' ' ~ (b.buyer_name or '') ~ ' ' ~ b.order_id ~ ' ' ~ b.tipo_bono ~ ' ' ~ (b.client_email or '') ~ ' ' ~ (b.client_phone or '') ~ ' ' ~ (b.centro or '') ~ ' ' ~ (b.order_note or ''))|lower }}"
+                                data-beneficiaries='{{ b.beneficiary_names|tojson }}'
+                                data-search="{{ (b.client_name ~ ' ' ~ (b.buyer_name or '') ~ ' ' ~ (b.beneficiary_names|join(' ')) ~ ' ' ~ b.order_id ~ ' ' ~ b.tipo_bono ~ ' ' ~ (b.client_email or '') ~ ' ' ~ (b.client_phone or '') ~ ' ' ~ (b.centro or '') ~ ' ' ~ (b.order_note or ''))|lower }}"
                                 style="{% if b.computed_state in ('completado', 'caducado') %}display:none;{% endif %}">
 
                                 <!-- 1. PEDIDO -->
@@ -772,6 +773,11 @@
                                             {% if b.buyer_name %}
                                             <div class="buyer-tag {% if b.buyer_name|lower != b.client_name|lower %}diff{% endif %}">
                                                 Comprador: {{ b.buyer_name }}
+                                            </div>
+                                            {% endif %}
+                                            {% if b.beneficiary_names %}
+                                            <div class="buyer-tag diff" title="Bono compartido con {{ b.beneficiary_names|join(', ') }}">
+                                                Compartido: {{ b.beneficiary_names|join(', ') }}
                                             </div>
                                             {% endif %}
                                             <div class="client-sub">
@@ -841,8 +847,8 @@
                                         {% set ns = namespace(next_found=false) %}
                                         {% for s in b.consultation_slots %}
                                             {% if s.is_done %}
-                                                <span class="slot-chip used" onclick="openDetailDrawer({{ b.id }})" title="Consulta {{ s.slot_number }} · {{ s.date or 'Registrada' }} · {{ s.source or 'Registrada' }}">
-                                                    {{ s.short_date }}{% if s.source in ['Reservio', 'Agenda'] %}<span class="slot-src">· {{ s.source }}</span>{% endif %}
+                                                <span class="slot-chip used" onclick="openDetailDrawer({{ b.id }})" title="Consulta {{ s.slot_number }} · {{ s.date or 'Registrada' }} · {{ s.source or 'Registrada' }}{% if s.patient_name %} · {{ s.patient_name }}{% endif %}">
+                                                    {{ s.short_date }}{% if s.source in ['Reservio', 'Agenda'] %}<span class="slot-src">· {{ s.source }}</span>{% endif %}{% if b.beneficiary_names and s.patient_name %}<span class="slot-src">· {{ s.patient_name.split()[0] }}</span>{% endif %}
                                                 </span>
                                             {% elif not ns.next_found %}
                                                 {% set ns.next_found = true %}
@@ -1013,9 +1019,24 @@
                     <label for="dd-note">Nota del pedido</label>
                     <input type="text" id="dd-note" class="input-control" placeholder="Observaciones del pedido...">
                 </div>
+
+                <div class="field">
+                    <label for="dd-shared-input">Compartido con (familiares / otros pacientes)</label>
+                    <div id="dd-shared-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;"></div>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="dd-shared-input" class="input-control" list="clients-datalist-shared" placeholder="Escribe o elige paciente para compartir..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBeneficiary('dd');}">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addBeneficiary('dd')">+ Añadir</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
+
+    <datalist id="clients-datalist-shared">
+        {% for c in clients_list %}
+        <option value="{{ c.fullname }}"></option>
+        {% endfor %}
+    </datalist>
 
     <div class="drawer-footer">
         <div style="display:flex; gap:6px;">
@@ -1151,6 +1172,15 @@
             <div class="field">
                 <label for="nb-order-id">Nº Pedido (opcional)</label>
                 <input type="text" id="nb-order-id" class="input-control tabular" placeholder="Automático si vacío">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="nb-shared-input">Compartido con (opcional)</label>
+            <div id="nb-shared-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;"></div>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="nb-shared-input" class="input-control" list="clients-datalist-shared" placeholder="Ej. David, hijo..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBeneficiary('nb');}">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addBeneficiary('nb')">+ Añadir</button>
             </div>
         </div>
 
@@ -2024,6 +2054,38 @@
         }
     }
 
+    const _sharedBeneficiaries = { dd: [], nb: [] };
+
+    function renderBeneficiaryChips(prefix) {
+        const box = document.getElementById(prefix + '-shared-chips');
+        if (!box) return;
+        const list = _sharedBeneficiaries[prefix] || [];
+        box.innerHTML = list.map((name, idx) => `
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:#EEF2FF;color:#3730A3;font-size:12px;font-weight:500;">
+                ${esc(name)}
+                <button type="button" onclick="removeBeneficiary('${prefix}', ${idx})" style="border:none;background:none;color:#4338CA;cursor:pointer;font-weight:700;padding:0;line-height:1;" title="Quitar">×</button>
+            </span>
+        `).join('');
+    }
+
+    function addBeneficiary(prefix) {
+        const inp = document.getElementById(prefix + '-shared-input');
+        if (!inp) return;
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        const list = _sharedBeneficiaries[prefix];
+        if (!list.some(x => x.toLowerCase() === val.toLowerCase())) {
+            list.push(val);
+            renderBeneficiaryChips(prefix);
+        }
+        inp.value = '';
+    }
+
+    function removeBeneficiary(prefix, idx) {
+        _sharedBeneficiaries[prefix].splice(idx, 1);
+        renderBeneficiaryChips(prefix);
+    }
+
     function openDetailDrawer(bonoId) {
         const row = document.getElementById('bono-row-' + bonoId);
         if (!row) return;
@@ -2063,6 +2125,13 @@
         document.getElementById('dd-centro').value = row.getAttribute('data-centro-raw') || 'ANYD';
         document.getElementById('dd-note').value = row.getAttribute('data-note') || '';
 
+        try {
+            _sharedBeneficiaries.dd = JSON.parse(row.getAttribute('data-beneficiaries') || '[]');
+        } catch (e) {
+            _sharedBeneficiaries.dd = [];
+        }
+        renderBeneficiaryChips('dd');
+
         const encName = encodeURIComponent(fullname);
         document.getElementById('dd-link-ficha').href = `/consulta?client=${encName}`;
         document.getElementById('dd-link-tanita').href = `/tanita?client=${encName}`;
@@ -2078,7 +2147,7 @@
                             <div>
                                 <div style="font-weight:600; font-size:12.5px; color:var(--ok-fg);">Consulta ${s.slot_number} · Utilizada</div>
                                 <div style="font-size:11.5px; color:var(--text-secondary);" class="tabular">
-                                    ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''} · ${esc(s.source || 'Registrada')} · ${esc(s.modality || 'Presencial')}
+                                    ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''} · ${esc(s.source || 'Registrada')} · ${esc(s.modality || 'Presencial')}${s.patient_name ? ' · <strong>' + esc(s.patient_name) + '</strong>' : ''}
                                 </div>
                             </div>
                             <span class="status-badge ok">OK</span>
@@ -2119,7 +2188,8 @@
             centro: document.getElementById('dd-centro').value,
             purchase_date: document.getElementById('dd-date').value,
             status: document.getElementById('dd-status').value,
-            photo_url: document.getElementById('dd-photo-url')?.value ?? null
+            photo_url: document.getElementById('dd-photo-url')?.value ?? null,
+            beneficiaries: _sharedBeneficiaries.dd
         };
 
         try {
@@ -2218,7 +2288,8 @@
                     order_id: document.getElementById('nb-order-id').value.trim() || null,
                     order_note: document.getElementById('nb-note').value.trim(),
                     consume_first_session: document.getElementById('nb-consume-first').checked,
-                    photo_url: document.getElementById('nb-photo-url')?.value || null
+                    photo_url: document.getElementById('nb-photo-url')?.value || null,
+                    beneficiaries: _sharedBeneficiaries.nb
                 })
             });
             const data = await res.json();

@@ -241,6 +241,18 @@ def init_db():
     except sqlite3.OperationalError:
         pass
     cursor.execute("""
+    CREATE TABLE IF NOT EXISTS bono_beneficiaries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bono_id INTEGER NOT NULL,
+        client_id INTEGER,
+        client_name TEXT NOT NULL,
+        client_email TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(bono_id, client_name),
+        FOREIGN KEY (bono_id) REFERENCES bonos (id) ON DELETE CASCADE,
+        FOREIGN KEY (client_id) REFERENCES clients (id)
+    )""")
+    cursor.execute("""
     CREATE TABLE IF NOT EXISTS appointments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         bono_id INTEGER,
@@ -272,6 +284,18 @@ def init_db():
         cursor.execute("ALTER TABLE clients ADD COLUMN photo_url TEXT")
     except sqlite3.OperationalError:
         pass
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS bono_beneficiaries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bono_id INTEGER NOT NULL,
+        client_id INTEGER,
+        client_name TEXT NOT NULL,
+        client_email TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(bono_id, client_name),
+        FOREIGN KEY (bono_id) REFERENCES bonos (id) ON DELETE CASCADE,
+        FOREIGN KEY (client_id) REFERENCES clients (id)
+    )""")
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS order_notifications (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -322,6 +346,18 @@ def init_db():
         cursor.execute("ALTER TABLE clients ADD COLUMN photo_url TEXT")
     except sqlite3.OperationalError:
         pass
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS bono_beneficiaries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        bono_id INTEGER NOT NULL,
+        client_id INTEGER,
+        client_name TEXT NOT NULL,
+        client_email TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(bono_id, client_name),
+        FOREIGN KEY (bono_id) REFERENCES bonos (id) ON DELETE CASCADE,
+        FOREIGN KEY (client_id) REFERENCES clients (id)
+    )""")
 
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS imap_processed_orders (
@@ -728,6 +764,21 @@ def page_admin(
     ORDER BY CASE WHEN b.status = 'Activo' THEN 0 ELSE 1 END ASC, b.purchase_date DESC, CAST(b.order_id AS INTEGER) DESC, b.id DESC
     """)
     bonos_raw = cursor.fetchall()
+
+    cursor.execute("""
+        SELECT bb.bono_id, bb.client_id, bb.client_name,
+               COALESCE(NULLIF(bb.client_email, ''), c.email, '') as client_email
+        FROM bono_beneficiaries bb
+        LEFT JOIN clients c ON bb.client_id = c.id
+        ORDER BY bb.id ASC
+    """)
+    beneficiaries_by_bono = {}
+    for br in cursor.fetchall():
+        beneficiaries_by_bono.setdefault(br["bono_id"], []).append({
+            "client_id": br["client_id"],
+            "client_name": br["client_name"],
+            "client_email": br["client_email"] or ""
+        })
     
     # Cargar consultas del Excel y citas de la base de datos
     excel_c_map = load_excel_consultations_cache()
@@ -772,6 +823,9 @@ def page_admin(
 
     for r in bonos_raw:
         item = dict(r)
+        b_id = item.get("id")
+        item["beneficiaries"] = beneficiaries_by_bono.get(b_id, [])
+        item["beneficiary_names"] = [x["client_name"] for x in item["beneficiaries"]]
         c_name = (item.get("client_name") or "").strip()
         ln = (item.get("lastname") or "").strip()
         if not ln or ln.lower() == "none":
@@ -806,6 +860,13 @@ def page_admin(
             b_appts = [a for a in appts_by_client_id.get(cl_id, []) if str(a.get("appointment_date") or "") >= p_date]
         if not b_appts:
             b_appts = [a for a in appts_by_client_name.get(c_name_clean, []) if str(a.get("appointment_date") or "") >= p_date]
+            for ben in item["beneficiaries"]:
+                ben_cid = ben.get("client_id")
+                ben_name_clean = re.sub(r'\s*[-/].*$', '', ben.get("client_name") or "").strip().lower()
+                if ben_cid:
+                    b_appts.extend([a for a in appts_by_client_id.get(ben_cid, []) if str(a.get("appointment_date") or "") >= p_date])
+                elif ben_name_clean:
+                    b_appts.extend([a for a in appts_by_client_name.get(ben_name_clean, []) if str(a.get("appointment_date") or "") >= p_date])
             
         tot = item.get("total_sessions") or 3
         used = item.get("used_sessions") or 0
@@ -1017,7 +1078,8 @@ def page_admin(
                 "time": t_str,
                 "nutri": nutri_str,
                 "modality": mod_str,
-                "notes": notes_str
+                "notes": notes_str,
+                "patient_name": (appt_item.get("client_name") or "") if appt_item else ""
             })
             
         item["consultation_slots"] = slots
@@ -2200,11 +2262,19 @@ def manual_booking(req: ManualBookingRequest):
     bono_id = req.bono_id
     if not bono_id:
         cursor.execute("""
-        SELECT id, total_sessions, used_sessions FROM bonos
-        WHERE (LOWER(client_name) LIKE ? OR (client_email IS NOT NULL AND LOWER(client_email) = ?))
-          AND status = 'Activo' AND used_sessions < total_sessions
-        ORDER BY COALESCE(NULLIF(purchase_date, ''), '2000-01-01') ASC, id ASC LIMIT 1
-        """, (f"%{clean_name.lower()}%", clean_email or ""))
+        SELECT b.id, b.total_sessions, b.used_sessions FROM bonos b
+        WHERE (
+            LOWER(b.client_name) LIKE ?
+            OR (b.client_email IS NOT NULL AND LOWER(b.client_email) = ?)
+            OR EXISTS (
+                SELECT 1 FROM bono_beneficiaries bb
+                WHERE bb.bono_id = b.id
+                  AND (LOWER(bb.client_name) LIKE ? OR (bb.client_email IS NOT NULL AND LOWER(bb.client_email) = ?))
+            )
+        )
+          AND b.status = 'Activo' AND b.used_sessions < b.total_sessions
+        ORDER BY COALESCE(NULLIF(b.purchase_date, ''), '2000-01-01') ASC, b.id ASC LIMIT 1
+        """, (f"%{clean_name.lower()}%", clean_email or "", f"%{clean_name.lower()}%", clean_email or ""))
         bono = cursor.fetchone()
         bono_id = bono["id"] if bono else None
 
@@ -2623,6 +2693,7 @@ class CreateBonoRequest(BaseModel):
     order_note: Optional[str] = ""
     consume_first_session: Optional[bool] = False
     photo_url: Optional[str] = None
+    beneficiaries: Optional[List[str]] = None
 
 class ConsumeBonoSessionRequest(BaseModel):
     date: Optional[str] = None
@@ -2644,6 +2715,41 @@ class UpdateBonoRequest(BaseModel):
     purchase_date: Optional[str] = None
     status: Optional[str] = None
     photo_url: Optional[str] = None
+    beneficiaries: Optional[List[str]] = None
+
+
+def _save_bono_beneficiaries(cursor, bono_id: int, beneficiaries: Optional[List[str]], owner_name: str = "", owner_client_id: Optional[int] = None) -> List[str]:
+    """Guarda los pacientes adicionales que comparten un bono sin duplicar al titular."""
+    if beneficiaries is None or not bono_id:
+        return []
+    cursor.execute("DELETE FROM bono_beneficiaries WHERE bono_id = ?", (bono_id,))
+    owner_norm = (owner_name or "").strip().lower()
+    saved = []
+    seen = set()
+    for raw in beneficiaries:
+        b_name = crm_manager.format_spanish_name(str(raw or "").strip())
+        if not b_name:
+            continue
+        b_norm = b_name.lower()
+        if b_norm == owner_norm or b_norm in seen:
+            continue
+        seen.add(b_norm)
+        cursor.execute(
+            "SELECT id, fullname, email FROM clients WHERE LOWER(fullname) = ? OR LOWER(fullname) LIKE ? ORDER BY id ASC LIMIT 1",
+            (b_norm, f"%{b_norm}%")
+        )
+        c_row = cursor.fetchone()
+        c_id = c_row["id"] if c_row else None
+        if c_id and owner_client_id and c_id == owner_client_id:
+            continue
+        c_email = (c_row["email"] if c_row and c_row["email"] else None)
+        final_name = crm_manager.format_spanish_name(c_row["fullname"]) if (c_row and c_row["fullname"]) else b_name
+        cursor.execute(
+            "INSERT OR IGNORE INTO bono_beneficiaries (bono_id, client_id, client_name, client_email) VALUES (?, ?, ?, ?)",
+            (bono_id, c_id, final_name, c_email)
+        )
+        saved.append(final_name)
+    return saved
 
 @app.post("/api/bonos/crear")
 def api_crear_bono(req: CreateBonoRequest):
@@ -2745,6 +2851,8 @@ def api_crear_bono(req: CreateBonoRequest):
     cursor.execute("SELECT id FROM bonos WHERE order_id = ?", (order_id,))
     bono_row = cursor.fetchone()
     bono_id = bono_row["id"] if bono_row else None
+    if bono_id and req.beneficiaries is not None:
+        _save_bono_beneficiaries(cursor, bono_id, req.beneficiaries, owner_name=client_name, owner_client_id=client_id)
 
     if req.consume_first_session and bono_id:
         today_iso = datetime.now().strftime("%Y-%m-%d")
@@ -2914,8 +3022,18 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
             cursor.execute("DELETE FROM appointments WHERE id = ? AND notes LIKE '%firmada desde Control de Bonos%'", (ex_id,))
             cursor.execute("UPDATE appointments SET bono_id = NULL WHERE id = ?", (ex_id,))
 
+    saved_beneficiaries = None
+    if req.beneficiaries is not None:
+        saved_beneficiaries = _save_bono_beneficiaries(cursor, bono_id, req.beneficiaries, owner_name=client_name, owner_client_id=bono["client_id"])
+
     conn.commit()
     conn.close()
+
+    if saved_beneficiaries:
+        try:
+            bono_sync_engine.reconcile_appointments_to_bonos(db_path=DB_PATH, sync_to_excel=False)
+        except Exception as e:
+            print(f"[AVISO RECONCILE BENEFICIARIES] {e}")
 
     excel_synced = False
     try:

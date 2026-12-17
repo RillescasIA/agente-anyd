@@ -4181,7 +4181,9 @@
                 targetPhone = '34' + targetPhone;
             }
 
-            const msg = `Hola ${name}, te escribo de ANyD Nutricionistas (Román Illescas) para confirmar tu consulta (${service} - ${modality}) programada para el ${date} a las ${time}. ¡Nos vemos pronto!`;
+            const firstName = String(name || '').trim().split(/\s+/)[0] || '';
+            const lugarTxt = String(modality || '').toLowerCase().includes('online') ? 'Modalidad Online' : 'Calle Industrias 39, Alcorcón';
+            const msg = `Hola ${firstName}, te confirmamos tu cita de nutrición:\n*Fecha:* ${date} a las ${time}\n*Servicio:* ${service}\n*Lugar:* ${lugarTxt}\n¡Nos vemos pronto! ANyD Nutricionistas (+34625541513)`;
             const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`;
             window.open(waUrl, '_blank');
         }
@@ -6103,7 +6105,7 @@
             const accionTxt = isMod ? 'hemos modificado tu cita de nutrición' : 'te confirmamos tu cita de nutrición';
             const lugarTxt = isOnline ? 'Modalidad Online' : 'Calle Industrias 39, Alcorcón';
             document.getElementById('notify-wa-text').value =
-                `Hola ${primerNombre}, ${accionTxt}:\n- Fecha: ${fechaLarga}\n- Servicio: ${appt.service || 'ANyD Nutrición'}\n- Lugar: ${lugarTxt}\n¡Nos vemos! ANyD Nutricionistas (+34625541513)`;
+                `Hola ${primerNombre}, ${accionTxt}:\n*Fecha:* ${fechaLarga}\n*Servicio:* ${appt.service || 'ANyD Nutrición'}\n*Lugar:* ${lugarTxt}\n¡Nos vemos pronto! ANyD Nutricionistas (+34625541513)`;
 
             document.getElementById('notify-client-modal').classList.remove('hidden');
         }

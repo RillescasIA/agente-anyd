@@ -170,6 +170,25 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
     """)
     bonos = [dict(r) for r in cursor.fetchall()]
 
+    # Cargar beneficiarios de bonos compartidos
+    beneficiaries_by_bono = {}
+    try:
+        cursor.execute("""
+            SELECT bb.bono_id, bb.client_id, bb.client_name,
+                   COALESCE(NULLIF(bb.client_email, ''), c.email, '') as client_email
+            FROM bono_beneficiaries bb
+            LEFT JOIN clients c ON bb.client_id = c.id
+        """)
+        for br in cursor.fetchall():
+            beneficiaries_by_bono.setdefault(br["bono_id"], []).append({
+                "client_id": br["client_id"],
+                "raw_name": br["client_name"] or "",
+                "norm_name": normalize_person_name(br["client_name"]),
+                "email": (br["client_email"] or "").strip().lower(),
+            })
+    except sqlite3.OperationalError:
+        pass
+
     # Cargar fechas ya vinculadas a cada bono desde appointments
     cursor.execute("""
         SELECT id, bono_id, client_id, client_name, client_email,
@@ -195,6 +214,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
         b["_pdate"] = parse_iso_date(b["purchase_date"])
         b["_tot"] = int(b["total_sessions"] or 3)
         b["_used"] = int(b["used_sessions"] or 0)
+        b["_beneficiaries"] = beneficiaries_by_bono.get(b["id"], [])
         b["_known_dates"] = set(linked_dates_by_bono.get(b["id"], set()))
         if oid in xl_dates_by_order:
             b["_known_dates"].update(xl_dates_by_order[oid])
@@ -229,7 +249,7 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
         # Buscar el bono más antiguo compatible que aún tenga sesiones libres (o cuya fecha ya figure en Excel)
         matched_bono = None
         for b in bonos:
-            # Coincidencia de deportista
+            # Coincidencia de deportista (titular o beneficiario compartido)
             person_ok = False
             if a_cid and b["client_id"] and a_cid == b["client_id"]:
                 person_ok = True
@@ -237,6 +257,17 @@ def reconcile_appointments_to_bonos(db_path=None, sync_to_excel=False):
                 person_ok = True
             elif names_match(a_name, b["client_name"]):
                 person_ok = True
+            else:
+                for ben in b.get("_beneficiaries", []):
+                    if a_cid and ben["client_id"] and a_cid == ben["client_id"]:
+                        person_ok = True
+                        break
+                    if a_email and ben["email"] and a_email == ben["email"]:
+                        person_ok = True
+                        break
+                    if ben["raw_name"] and names_match(a_name, ben["raw_name"]):
+                        person_ok = True
+                        break
 
             if not person_ok:
                 continue
