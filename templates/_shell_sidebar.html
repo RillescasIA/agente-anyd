@@ -1,0 +1,89 @@
+<aside class="anyd-sidebar-nav" id="anyd-sidebar-nav" aria-label="Navegación principal ANyD">
+    <div class="anyd-sidebar-brand">
+        <a href="/" class="anyd-sidebar-logo" title="ANyD Nutricionistas">
+            <span class="anyd-sidebar-mark">A</span>
+            <span class="anyd-brand-text">ANyD Studio</span>
+        </a>
+        <button type="button" class="anyd-collapse-btn" onclick="toggleAnydSidebar()" aria-label="Colapsar barra lateral" title="Colapsar menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+    </div>
+
+    <nav class="anyd-snav-list">
+        <a href="/bonos" class="anyd-snav-item {% if active_nav == 'bonos' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+            <span class="anyd-snav-label">Bonos</span>
+            {% if stats and stats.active_bonos is defined %}
+            <span class="anyd-snav-pill tabular">{{ stats.active_bonos }}</span>
+            {% endif %}
+        </a>
+        <a href="/admin" class="anyd-snav-item {% if active_nav == 'reservas' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span class="anyd-snav-label">Reservas</span>
+            {% if stats and stats.today_count is defined %}
+            <span class="anyd-snav-pill tabular">{{ stats.today_count }}</span>
+            {% endif %}
+        </a>
+        <a href="/consulta" class="anyd-snav-item {% if active_nav == 'pacientes' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            <span class="anyd-snav-label">Pacientes 360°</span>
+        </a>
+        <a href="/patrones-nutricionales" class="anyd-snav-item {% if active_nav == 'patrones' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span class="anyd-snav-label">Patrones</span>
+        </a>
+        <a href="/agente" class="anyd-snav-item {% if active_nav == 'agente' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+            <span class="anyd-snav-label">Copiloto IA</span>
+        </a>
+        <button type="button" class="anyd-snav-item" onclick="{% if active_nav == 'bonos' %}setStateFilter('citas_sin_bono'){% else %}togglePendingBonosDrawer(){% endif %}" title="Ver citas pendientes de vincular a un bono">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span class="anyd-snav-label">Pendientes</span>
+            <span id="topbar-pending-badge" class="anyd-snav-pill tabular" style="background:#D97706; color:#FFFFFF;">{{ stats.pending_bono_appts if stats else 0 }}</span>
+        </button>
+    </nav>
+
+    <div class="anyd-sidebar-foot">
+        <button type="button" class="anyd-snav-item" onclick="toggleAnydTheme()" id="anyd-theme-toggle" title="Cambiar tema claro/oscuro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            <span class="anyd-snav-label" id="anyd-theme-label">Modo oscuro</span>
+        </button>
+        <div class="anyd-sidebar-user">
+            <div class="anyd-sidebar-avatar">RI</div>
+            <div class="anyd-sidebar-foot-text" style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:600; color:#F8FAFC;">Román Illescas</div>
+                <div style="font-size:11px; color:var(--sidebar-muted);">Col. MAD00274</div>
+            </div>
+            <a href="/logout" class="anyd-collapse-btn" style="margin-left:auto;" title="Cerrar sesión">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
+        </div>
+    </div>
+</aside>
+<script>
+(function() {
+    try {
+        const savedTheme = localStorage.getItem('anyd_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        const lbl = document.getElementById('anyd-theme-label');
+        if (lbl) lbl.textContent = savedTheme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+        if (localStorage.getItem('anyd_sidebar_collapsed') === '1') {
+            document.getElementById('anyd-sidebar-nav')?.classList.add('collapsed');
+        }
+    } catch (e) {}
+})();
+function toggleAnydSidebar() {
+    const el = document.getElementById('anyd-sidebar-nav');
+    if (!el) return;
+    el.classList.toggle('collapsed');
+    try { localStorage.setItem('anyd_sidebar_collapsed', el.classList.contains('collapsed') ? '1' : '0'); } catch (e) {}
+}
+function toggleAnydTheme() {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('anyd_theme', next); } catch (e) {}
+    const lbl = document.getElementById('anyd-theme-label');
+    if (lbl) lbl.textContent = next === 'dark' ? 'Modo claro' : 'Modo oscuro';
+}
+</script>

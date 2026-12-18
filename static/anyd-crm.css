@@ -1,42 +1,76 @@
 /* ==========================================================================
-   ANyD CRM · Design System (Claro Minimalista Clínico · Linear / Stripe)
+   ANyD CRM · Design System (Tono Agencia / Editorial · Light & Dark Mode)
    Román Illescas Quiroga · Col. MAD00274
    ========================================================================== */
 
-:root {
-  /* Superficies y neutros */
-  --bg-canvas: #F9FAFB;
+:root,
+[data-theme="light"] {
+  /* Superficies y neutros (Agencia / Editorial) */
+  --background: #F6F7FB;
+  --surface: #FFFFFF;
+  --surface-subtle: #EEF1F6;
+  --surface-hover: #F8FAFC;
+  --sidebar: #0F172A;
+  --sidebar-fg: #E2E8F0;
+  --sidebar-muted: #94A3B8;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(14, 165, 233, 0.18);
+
+  --bg-canvas: #F6F7FB;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F3F4F6;
-  --bg-sidebar: #FAFAFA;
+  --bg-subtle: #EEF1F6;
+  --bg-sidebar: #0F172A;
   --bg-hover: #F8FAFC;
 
   /* Bordes */
-  --border-subtle: #E5E7EB;
-  --border-strong: #D1D5DB;
+  --border: #E2E8F0;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --ring: #0086CD;
 
   /* Tipografía */
+  --foreground: #0F172A;
+  --foreground-secondary: #334155;
+  --muted-foreground: #64748B;
   --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --text-secondary: #334155;
   --text-muted: #64748B;
   --text-faint: #94A3B8;
 
-  /* Acento corporativo ANyD */
+  /* Acento corporativo ANyD y paleta agencia */
+  --primary: #0086CD;
+  --primary-hover: #0273B0;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #E0F2FE;
   --brand-primary: #0086CD;
   --brand-primary-hover: #0273B0;
-  --brand-soft: #EFF8FF;
+  --brand-soft: #E0F2FE;
   --brand-border: #BAE6FD;
+  --accent-indigo: #4F46E5;
+  --accent-indigo-soft: #EEF2FF;
+  --accent-teal: #0D9488;
+  --accent-teal-soft: #CCFBF1;
 
   /* Estados semánticos sobrios */
-  --ok-bg: #ECFDF5;
-  --ok-fg: #047857;
-  --ok-border: #A7F3D0;
-  --warn-bg: #FFFBEB;
-  --warn-fg: #B45309;
-  --warn-border: #FDE68A;
-  --danger-bg: #FEF2F2;
-  --danger-fg: #B91C1C;
-  --danger-border: #FECACA;
+  --ok-bg: #DCFCE7;
+  --ok-fg: #166534;
+  --ok-border: #86EFAC;
+  --warn-bg: #FEF3C7;
+  --warn-fg: #92400E;
+  --warn-border: #FCD34D;
+  --danger-bg: #FFE4E6;
+  --danger-fg: #9F1239;
+  --danger-border: #FDA4AF;
+
+  /* Estados semánticos del Agente IA */
+  --agent-idle-bg: #EEF1F6;
+  --agent-idle-fg: #475569;
+  --agent-thinking-bg: #EEF2FF;
+  --agent-thinking-fg: #4338CA;
+  --agent-executing-bg: #DCFCE7;
+  --agent-executing-fg: #166534;
+  --agent-error-bg: #FFE4E6;
+  --agent-error-fg: #9F1239;
 
   /* Paleta diferenciada para los 6 tipos de bono */
   --bono-individual-bg: #F0F9FF;
@@ -1752,4 +1786,287 @@ tr.bono-row {
   .anyd-nav-links {
     overflow-x: auto;
   }
+}
+
+/* ==========================================================================
+   DARK MODE & APP SHELL UNIFICADO (TONO AGENCIA · DESIGN_SYSTEM.md)
+   ========================================================================== */
+[data-theme="dark"] {
+  --background: #0B1120;
+  --surface: #111827;
+  --surface-subtle: #1E293B;
+  --surface-hover: #1E293B;
+  --sidebar: #090E1A;
+  --bg-canvas: #0B1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1E293B;
+  --bg-hover: #1E293B;
+  --border: #1E293B;
+  --border-subtle: #1E293B;
+  --border-strong: #334155;
+  --ring: #38BDF8;
+  --foreground: #F8FAFC;
+  --foreground-secondary: #CBD5E1;
+  --muted-foreground: #94A3B8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --primary: #0EA5E9;
+  --primary-hover: #0284C7;
+  --primary-foreground: #0B1120;
+  --primary-soft: rgba(14, 165, 233, 0.16);
+  --brand-primary: #0EA5E9;
+  --brand-soft: rgba(14, 165, 233, 0.16);
+  --accent-indigo: #818CF8;
+  --accent-indigo-soft: rgba(99, 102, 241, 0.18);
+  --accent-teal: #2DD4BF;
+  --accent-teal-soft: rgba(20, 184, 166, 0.18);
+  --ok-bg: rgba(16, 185, 129, 0.16);
+  --ok-fg: #34D399;
+  --ok-border: rgba(16, 185, 129, 0.35);
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-fg: #FBBF24;
+  --warn-border: rgba(245, 158, 11, 0.35);
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --danger-fg: #F87171;
+  --danger-border: rgba(239, 68, 68, 0.35);
+  --agent-idle-bg: #1E293B;
+  --agent-idle-fg: #94A3B8;
+  --agent-thinking-bg: rgba(99, 102, 241, 0.18);
+  --agent-thinking-fg: #A5B4FC;
+  --agent-executing-bg: rgba(16, 185, 129, 0.18);
+  --agent-executing-fg: #34D399;
+  --agent-error-bg: rgba(239, 68, 68, 0.18);
+  --agent-error-fg: #F87171;
+}
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.anyd-app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.anyd-sidebar-nav {
+  width: 236px;
+  background: var(--sidebar);
+  color: var(--sidebar-fg);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  flex-shrink: 0;
+  transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+.anyd-sidebar-nav.collapsed { width: 68px; }
+
+.anyd-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+.anyd-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.anyd-sidebar-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #0086CD;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.anyd-collapse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--sidebar-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.anyd-collapse-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+.anyd-collapse-btn svg { width: 15px; height: 15px; }
+
+.anyd-sidebar-nav.collapsed .anyd-brand-text,
+.anyd-sidebar-nav.collapsed .anyd-snav-label,
+.anyd-sidebar-nav.collapsed .anyd-snav-pill,
+.anyd-sidebar-nav.collapsed .anyd-sidebar-foot-text { display: none; }
+
+.anyd-snav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.anyd-snav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--sidebar-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background 150ms, color 150ms;
+}
+.anyd-snav-item:hover { background: var(--sidebar-hover); color: #FFFFFF; }
+.anyd-snav-item.active {
+  background: var(--sidebar-active);
+  color: #38BDF8;
+  font-weight: 600;
+}
+.anyd-snav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.anyd-snav-pill {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #E2E8F0;
+}
+.anyd-snav-item.active .anyd-snav-pill { background: #0086CD; color: #FFFFFF; }
+
+.anyd-sidebar-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.anyd-sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+.anyd-sidebar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #1E293B;
+  color: #38BDF8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.anyd-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.agent-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.agent-status-chip.idle { background: var(--agent-idle-bg); color: var(--agent-idle-fg); }
+.agent-status-chip.thinking { background: var(--agent-thinking-bg); color: var(--agent-thinking-fg); }
+.agent-status-chip.executing { background: var(--agent-executing-bg); color: var(--agent-executing-fg); }
+.agent-status-chip.error { background: var(--agent-error-bg); color: var(--agent-error-fg); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-subtle) 25%, var(--border) 50%, var(--surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: anyd-skeleton 1.4s ease-in-out infinite;
+  border-radius: 6px;
+}
+@keyframes anyd-skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+[data-theme="dark"] .surface-card,
+[data-theme="dark"] .metric-cell,
+[data-theme="dark"] .anyd-topbar,
+[data-theme="dark"] .drawer-panel,
+[data-theme="dark"] .modal-box,
+[data-theme="dark"] .exec-header {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+[data-theme="dark"] .toolbar,
+[data-theme="dark"] .drawer-header,
+[data-theme="dark"] .drawer-footer {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+[data-theme="dark"] .crm-table thead th {
+  background: var(--surface-subtle) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
+}
+[data-theme="dark"] .crm-table tbody td {
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+[data-theme="dark"] .crm-table tbody tr.bono-row:hover {
+  background: var(--surface-hover) !important;
+}
+[data-theme="dark"] .client-primary,
+[data-theme="dark"] .metric-value,
+[data-theme="dark"] .drawer-title,
+[data-theme="dark"] .exec-title {
+  color: var(--foreground) !important;
+}
+[data-theme="dark"] .input-control,
+[data-theme="dark"] .select-control,
+[data-theme="dark"] .modal-input,
+[data-theme="dark"] .modal-select {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border-strong) !important;
+}
+
+@media (max-width: 900px) {
+  .anyd-sidebar-nav { width: 68px; }
+  .anyd-sidebar-nav .anyd-brand-text,
+  .anyd-sidebar-nav .anyd-snav-label,
+  .anyd-sidebar-nav .anyd-snav-pill,
+  .anyd-sidebar-nav .anyd-sidebar-foot-text { display: none; }
 }

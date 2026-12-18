@@ -7,8 +7,8 @@
     <!-- Fuentes oficiales y FullCalendar 6 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261210-2">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261217-2">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js">    </script>
     <script>
         // ================= GESTIÓN IMAP, CITAS EN BONOS & ANALÍTICA =================
@@ -1417,53 +1417,22 @@
     <div id="anyd-new-order-banner-container" style="position:fixed; top:12px; left:50%; transform:translateX(-50%); width:92%; max-width:980px; z-index:999999; display:none; flex-direction:column; gap:8px; pointer-events:none;"></div>
 
 
-    <!-- BARRA SUPERIOR UNIFICADA (ESTILO CONTROL DE BONOS) -->
-    <header class="anyd-topbar">
-        <div class="anyd-topbar-left">
-            <a href="/" title="Menú Principal">
-                <img src="/static/logo.png" alt="ANyD Nutricionistas" class="anyd-logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
-            </a>
-            <ul class="anyd-nav-links">
-                <li class="anyd-nav-item {% if current_tab == 'past' %}active{% endif %}">
-                    <a href="/bonos">🎟️ Bonos</a>
-                </li>
-                <li class="anyd-nav-item {% if current_tab != 'past' %}active{% endif %}">
-                    <a href="/admin">📅 Reservas</a>
-                </li>
-                <li class="anyd-nav-item">
-                    <a href="/consulta">👥 Pacientes 360°</a>
-                </li>
-                <li class="anyd-nav-item">
-                    <a href="/patrones-nutricionales">🥗 Patrones</a>
-                </li>
-                <li class="anyd-nav-item">
-                    <a href="javascript:void(0)" onclick="togglePendingBonosDrawer()" title="Ver reservas pendientes de compra de bono">
-                        <span>Pendientes</span>
-                        <span id="topbar-pending-badge" style="background:#D97706; color:white; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">{{ stats.pending_bono_appts or 0 }}</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-
-        <div class="anyd-topbar-right">
-            <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">
-                Portal ↗
-            </a>
-            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto en Ventana Exclusiva">
-                Copiloto IA
-            </a>
-            <div class="anyd-profile-chip">
-                <div class="anyd-avatar-circle">R</div>
-                <div>
-                    <strong>Román Illescas</strong><br>
-                    <span style="color:#64748B; font-size:11px;">Col. MAD00274</span>
-                </div>
+<div class="anyd-app-shell">
+    {% set active_nav = 'reservas' %}
+    {% include '_shell_sidebar.html' %}
+    <div class="anyd-main-col">
+        <div style="height:52px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted-foreground);">
+                <span style="font-weight:600; color:var(--foreground);">ANyD Studio</span>
+                <span>/</span>
+                <span>Reservas y Agenda</span>
             </div>
-            <a href="/logout" class="anyd-top-btn logout" title="Cerrar sesión segura">
-                Salir
-            </a>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span class="agent-status-chip executing">● Sincronizado</span>
+                <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">Portal ↗</a>
+                <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto">Copiloto IA</a>
+            </div>
         </div>
-    </header>
 
     <!-- CUERPO DE LA APP -->
     <div class="app-body">
@@ -2738,6 +2707,8 @@
         </div>
         {% endif %}
     </div>
+    </div>
+</div>
 
     <!-- MODAL DETALLE DE CITA (ESTÉTICA CLÍNICA EDITORIAL) -->
     <div id="event-detail-modal" class="modal-overlay hidden">

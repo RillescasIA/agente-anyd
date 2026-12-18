@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muestra Design System · ANyD CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --background: #F6F7FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #EEF1F6;
+      --surface-hover: #F8FAFC;
+      --sidebar: #0F172A;
+      --sidebar-fg: #E2E8F0;
+      --sidebar-muted: #94A3B8;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: rgba(14, 165, 233, 0.18);
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ring: #0086CD;
+      --foreground: #0F172A;
+      --foreground-secondary: #334155;
+      --muted-foreground: #64748B;
+      --primary: #0086CD;
+      --primary-hover: #0273B0;
+      --primary-foreground: #FFFFFF;
+      --primary-soft: #E0F2FE;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --teal: #0D9488;
+      --teal-soft: #CCFBF1;
+      --crm-active-bg: #DCFCE7;
+      --crm-active-fg: #166534;
+      --crm-active-border: #86EFAC;
+      --crm-warning-bg: #FEF3C7;
+      --crm-warning-fg: #92400E;
+      --crm-warning-border: #FCD34D;
+      --agent-thinking-bg: #EEF2FF;
+      --agent-thinking-fg: #4338CA;
+      --agent-executing-bg: #DCFCE7;
+      --agent-executing-fg: #166534;
+    }
+
+    [data-theme="dark"] {
+      --background: #0B1120;
+      --surface: #111827;
+      --surface-subtle: #1E293B;
+      --surface-hover: #1E293B;
+      --sidebar: #090E1A;
+      --sidebar-fg: #E2E8F0;
+      --sidebar-muted: #94A3B8;
+      --sidebar-hover: rgba(255, 255, 255, 0.07);
+      --sidebar-active: rgba(14, 165, 233, 0.22);
+      --border: #1E293B;
+      --border-strong: #334155;
+      --ring: #38BDF8;
+      --foreground: #F8FAFC;
+      --foreground-secondary: #CBD5E1;
+      --muted-foreground: #94A3B8;
+      --primary: #0EA5E9;
+      --primary-hover: #0284C7;
+      --primary-foreground: #0B1120;
+      --primary-soft: rgba(14, 165, 233, 0.16);
+      --indigo: #818CF8;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+      --teal: #2DD4BF;
+      --teal-soft: rgba(20, 184, 166, 0.18);
+      --crm-active-bg: rgba(16, 185, 129, 0.16);
+      --crm-active-fg: #34D399;
+      --crm-active-border: rgba(16, 185, 129, 0.35);
+      --crm-warning-bg: rgba(245, 158, 11, 0.16);
+      --crm-warning-fg: #FBBF24;
+      --crm-warning-border: rgba(245, 158, 11, 0.35);
+      --agent-thinking-bg: rgba(99, 102, 241, 0.18);
+      --agent-thinking-fg: #A5B4FC;
+      --agent-executing-bg: rgba(16, 185, 129, 0.18);
+      --agent-executing-fg: #34D399;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-font { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar editorial oscuro */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      color: var(--sidebar-fg);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      transition: width 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      flex-shrink: 0;
+    }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 14px;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .collapse-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--sidebar-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.12); color: #FFFFFF; }
+    .collapse-btn svg { width: 15px; height: 15px; }
+
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-pill,
+    .sidebar.collapsed .sidebar-foot-text { display: none; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: var(--sidebar-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background 150ms, color 150ms;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #FFFFFF; }
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: #38BDF8;
+      font-weight: 600;
+    }
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-pill {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: #E2E8F0;
+    }
+    .nav-item.active .nav-pill { background: #0086CD; color: #FFFFFF; }
+
+    .sidebar-foot {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 4px;
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #1E293B; color: #38BDF8;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; flex-shrink: 0;
+    }
+
+    /* Main content */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 58px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .page-title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .breadcrumb { font-size: 12px; color: var(--muted-foreground); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .agent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--agent-executing-bg);
+      color: var(--agent-executing-fg);
+      cursor: pointer;
+      border: none;
+    }
+    .agent-pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 13px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--foreground);
+      transition: background 150ms, border-color 150ms;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-icon { width: 34px; padding: 0; justify-content: center; }
+
+    .workspace {
+      padding: 22px 26px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* KPIs con identidad de agencia */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-card.featured {
+      background: #0F172A;
+      border-color: #1E293B;
+      color: #FFFFFF;
+    }
+    .kpi-card.featured .kpi-label,
+    .kpi-card.featured .kpi-sub { color: #94A3B8; }
+    .kpi-card.featured .kpi-val { color: #38BDF8; }
+    .kpi-head { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+    .kpi-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+    }
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-amber { background: var(--crm-warning-bg); color: var(--crm-warning-fg); }
+    .tag-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-dark { background: rgba(56, 189, 248, 0.16); color: #38BDF8; }
+
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 8px; letter-spacing: -0.025em; }
+    .kpi-sub { font-size: 12px; color: var(--muted-foreground); margin-top: 3px; }
+
+    /* Table Surface */
+    .surface-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .tab {
+      border: none; background: transparent; color: var(--muted-foreground);
+      padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .tab.active {
+      background: var(--surface); color: var(--foreground); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .search-input {
+      height: 34px; width: 260px; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0 12px; background: var(--background); color: var(--foreground); font-size: 13px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: var(--surface-subtle);
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 13.5px;
+    }
+    tbody tr:hover { background: var(--surface-hover); cursor: pointer; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .avatar-pill {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-ok { background: var(--crm-active-bg); color: var(--crm-active-fg); border-color: var(--crm-active-border); }
+    .badge-warn { background: var(--crm-warning-bg); color: var(--crm-warning-fg); border-color: var(--crm-warning-border); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-teal { background: var(--teal-soft); color: var(--teal); }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+
+    .progress-track {
+      width: 120px; height: 5px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; margin-top: 5px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .progress-fill.warn { background: #D97706; }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 460px; max-width: 100%; background: var(--surface); border-left: 1px solid var(--border);
+      height: 100%; display: flex; flex-direction: column; padding: 22px; gap: 16px;
+    }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { width: 68px; }
+      .sidebar .brand-text, .sidebar .nav-label, .sidebar .nav-pill, .sidebar .sidebar-foot-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <span class="brand-dot">A</span>
+          <span class="brand-text heading-font">ANyD Studio</span>
+        </div>
+        <button class="collapse-btn" onclick="toggleSidebar()" aria-label="Colapsar barra lateral">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" aria-label="Navegación principal">
+        <button class="nav-item active" onclick="setView('bonos', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+          <span class="nav-label">Bonos</span>
+          <span class="nav-pill tabular">25</span>
+        </button>
+        <button class="nav-item" onclick="setView('reservas', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="nav-label">Reservas</span>
+          <span class="nav-pill tabular">6</span>
+        </button>
+        <button class="nav-item" onclick="setView('pacientes', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          <span class="nav-label">Pacientes 360</span>
+        </button>
+        <button class="nav-item" onclick="setView('agente', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+          <span class="nav-label">Copiloto IA</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-avatar">RI</div>
+        <div class="sidebar-foot-text" style="min-width:0;">
+          <div style="font-size:12.5px; font-weight:600; color:#F8FAFC;">Román Illescas</div>
+          <div style="font-size:11px; color:var(--sidebar-muted);">Col. MAD00274</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title heading-font" id="view-title">Control de Bonos</h1>
+          <div class="breadcrumb">ANyD Nutricionistas · Tono editorial agencia</div>
+        </div>
+        <div class="topbar-right">
+          <button class="agent-chip" id="agent-chip" onclick="cycleAgentState()" title="Clic para alternar estado del Agente">
+            <span class="agent-pulse"></span>
+            <span id="agent-label">Agente: Sincronizado</span>
+          </button>
+          <button class="btn" onclick="toggleTheme()" id="theme-btn">Modo oscuro</button>
+          <button class="btn btn-primary" onclick="openDrawer()">+ Nuevo bono</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Bonos activos</span>
+              <span class="kpi-tag tag-blue">En curso</span>
+            </div>
+            <div class="kpi-val tabular heading-font">25</div>
+            <div class="kpi-sub">45 sesiones disponibles</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Última sesión</span>
+              <span class="kpi-tag tag-amber">Renovar</span>
+            </div>
+            <div class="kpi-val tabular heading-font">11</div>
+            <div class="kpi-sub">1 consulta restante</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span class="kpi-label">Sin estrenar</span>
+              <span class="kpi-tag tag-indigo">Nuevos</span>
+            </div>
+            <div class="kpi-val tabular heading-font">5</div>
+            <div class="kpi-sub">0 consultas usadas</div>
+          </div>
+          <div class="kpi-card featured">
+            <div class="kpi-head">
+              <span class="kpi-label">Facturación 2026</span>
+              <span class="kpi-tag tag-dark">Anual</span>
+            </div>
+            <div class="kpi-val tabular heading-font">16.505 €</div>
+            <div class="kpi-sub">85 bonos contabilizados</div>
+          </div>
+        </section>
+
+        <section class="surface-card">
+          <div class="toolbar">
+            <div class="tabs">
+              <button class="tab active">Activos (25)</button>
+              <button class="tab">Última sesión (11)</button>
+              <button class="tab">Por validar &gt;6m (0)</button>
+              <button class="tab">Agotados (33)</button>
+            </div>
+            <input type="search" class="search-input" placeholder="Buscar paciente, #pedido..." />
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Paciente</th>
+                <th>Tipo de bono</th>
+                <th>Fecha</th>
+                <th>Importe</th>
+                <th>Sesiones</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="openDrawer()">
+                <td class="mono tabular" style="color:var(--primary); font-weight:600;">#25779</td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="avatar-pill" style="background:var(--indigo-soft); color:var(--indigo);">EM</span>
+                    <div>
+                      <div style="font-weight:600;">Elisa Morcillo Diez</div>
+                      <div style="font-size:12px; color:var(--muted-foreground);">Compartido: David, Hijo</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-indigo">Deportiva 5</span></td>
+                <td class="tabular">05/10/2026</td>
+                <td class="tabular" style="font-weight:600;">249 €</td>
+                <td>
+                  <div class="tabular" style="font-size:12.5px; font-weight:600;">4 / 5</div>
+                  <div class="progress-track"><div class="progress-fill warn" style="width:80%;"></div></div>
+                </td>
+                <td><span class="badge badge-warn">Queda 1</span></td>
+              </tr>
+              <tr onclick="openDrawer()">
+                <td class="mono tabular" style="color:var(--primary); font-weight:600;">#26221</td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="avatar-pill" style="background:var(--teal-soft); color:var(--teal);">YR</span>
+                    <div>
+                      <div style="font-weight:600;">Yansi Rivera</div>
+                      <div style="font-size:12px; color:var(--muted-foreground);">yprivate@tutamail.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-teal">Deportiva 3</span></td>
+                <td class="tabular">17/11/2026</td>
+                <td class="tabular" style="font-weight:600;">159 €</td>
+                <td>
+                  <div class="tabular" style="font-size:12.5px; font-weight:600;">2 / 3</div>
+                  <div class="progress-track"><div class="progress-fill warn" style="width:66%;"></div></div>
+                </td>
+                <td><span class="badge badge-warn">Queda 1</span></td>
+              </tr>
+              <tr onclick="openDrawer()">
+                <td class="mono tabular" style="color:var(--primary); font-weight:600;">#25783</td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="avatar-pill" style="background:var(--primary-soft); color:var(--primary);">AP</span>
+                    <div>
+                      <div style="font-weight:600;">Alejandro Perez</div>
+                      <div style="font-size:12px; color:var(--muted-foreground);">al3xp3r3z23@icloud.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-blue">Deportiva 5</span></td>
+                <td class="tabular">05/10/2026</td>
+                <td class="tabular" style="font-weight:600;">244 €</td>
+                <td>
+                  <div class="tabular" style="font-size:12.5px; font-weight:600;">1 / 5</div>
+                  <div class="progress-track"><div class="progress-fill" style="width:20%;"></div></div>
+                </td>
+                <td><span class="badge badge-ok">Quedan 4</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer" role="dialog" aria-modal="true" aria-label="Detalle del bono">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="heading-font" style="font-weight:700; font-size:15.5px;">Bono <span class="mono" style="color:var(--primary);">#25779</span> · Elisa Morcillo</div>
+          <div style="font-size:12px; color:var(--muted-foreground);">Edición de sesiones y compartición familiar</div>
+        </div>
+        <button class="btn btn-icon" onclick="closeDrawer()" aria-label="Cerrar">×</button>
+      </div>
+      <div style="font-size:13px; color:var(--foreground-secondary);">
+        Desde este panel se editan sesiones realizadas (fecha, hora, servicio, modalidad), pacientes compartidos y estado del bono sin perder los filtros de la tabla.
+      </div>
+      <div style="margin-top:auto; display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeDrawer()">Cerrar</button>
+        <button class="btn btn-primary" onclick="closeDrawer()">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+    function toggleTheme() {
+      const root = document.documentElement;
+      const dark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+      document.getElementById('theme-btn').textContent = dark ? 'Modo oscuro' : 'Modo claro';
+    }
+    function setView(name, btn) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const titles = { bonos: 'Control de Bonos', reservas: 'Reservas y Agenda', pacientes: 'Pacientes 360', agente: 'Consola Agente IA' };
+      document.getElementById('view-title').textContent = titles[name] || 'ANyD CRM';
+    }
+    function openDrawer() { document.getElementById('drawer').classList.add('open'); }
+    function closeDrawer() { document.getElementById('drawer').classList.remove('open'); }
+    let stateIdx = 0;
+    const states = [
+      ['Agente: Sincronizado', 'var(--agent-executing-bg)', 'var(--agent-executing-fg)'],
+      ['Agente: Analizando IMAP...', 'var(--agent-thinking-bg)', 'var(--agent-thinking-fg)'],
+      ['Agente: En espera', 'var(--surface-subtle)', 'var(--muted-foreground)']
+    ];
+    function cycleAgentState() {
+      stateIdx = (stateIdx + 1) % states.length;
+      const [txt, bg, fg] = states[stateIdx];
+      const el = document.getElementById('agent-chip');
+      el.style.background = bg; el.style.color = fg;
+      document.getElementById('agent-label').textContent = txt;
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+  </script>
+</body>
+</html>
