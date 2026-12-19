@@ -823,8 +823,8 @@
                                         {% set ns = namespace(next_found=false) %}
                                         {% for s in b.consultation_slots %}
                                             {% if s.is_done %}
-                                                <span class="slot-chip used" onclick="openDetailDrawer({{ b.id }})" title="Consulta {{ s.slot_number }} · {{ s.date or 'Registrada' }} · {{ s.source or 'Registrada' }}{% if s.patient_name %} · {{ s.patient_name }}{% endif %}">
-                                                    {{ s.short_date }}{% if s.source in ['Reservio', 'Agenda'] %}<span class="slot-src">· {{ s.source }}</span>{% endif %}{% if b.beneficiary_names and s.patient_name %}<span class="slot-src">· {{ s.patient_name.split()[0] }}</span>{% endif %}
+                                                <span class="slot-chip used mod-{{ s.slot_kind or 'presencial' }}" onclick="openDetailDrawer({{ b.id }})" title="Consulta {{ s.slot_number }} · {{ s.date or 'Registrada' }} · {{ s.modality or 'Presencial' }} · {{ s.source or 'Registrada' }}{% if s.patient_name %} · {{ s.patient_name }}{% endif %}">
+                                                    {{ s.short_date }}{% if s.slot_kind == 'patron' %}<span class="slot-src">· Patrón</span>{% elif s.slot_kind == 'online' %}<span class="slot-src">· Online</span>{% elif s.source in ['Reservio', 'Agenda'] %}<span class="slot-src">· {{ s.source }}</span>{% endif %}{% if b.beneficiary_names and s.patient_name %}<span class="slot-src">· {{ s.patient_name.split()[0] }}</span>{% endif %}
                                                 </span>
                                             {% elif not ns.next_found %}
                                                 {% set ns.next_found = true %}
@@ -2137,18 +2137,23 @@
                     const tm = s.time || '10:00';
                     const mod = s.modality || 'Presencial';
                     const srv = s.service || 'Anyd Nutrición Deportiva';
+                    const kind = s.slot_kind || (mod.toLowerCase().includes('patr') ? 'patron' : (mod.toLowerCase().includes('online') ? 'online' : 'presencial'));
+                    const kindClass = 'mod-' + kind;
+                    const kindTitleColor = kind === 'patron' ? '#B45309' : (kind === 'online' ? '#1D4ED8' : 'var(--ok-fg)');
+                    const kindLabel = kind === 'patron' ? 'Entrega patrón' : (kind === 'online' ? 'Online' : 'Presencial');
+                    const badgeClass = kind === 'patron' ? 'mod-patron' : (kind === 'online' ? 'mod-online' : 'ok');
                     return `
-                        <div class="slot-detail-item done" style="flex-direction:column; align-items:stretch; gap:8px;">
+                        <div class="slot-detail-item done ${kindClass}" style="flex-direction:column; align-items:stretch; gap:8px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                 <div>
-                                    <div style="font-weight:600; font-size:12.5px; color:var(--ok-fg);">Consulta ${s.slot_number} · Utilizada</div>
+                                    <div style="font-weight:600; font-size:12.5px; color:${kindTitleColor};">Consulta ${s.slot_number} · ${kindLabel}</div>
                                     <div style="font-size:11.5px; color:var(--text-secondary);" class="tabular">
                                         ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''} · ${esc(s.source || 'Registrada')} · ${esc(mod)}${s.patient_name ? ' · <strong>' + esc(s.patient_name) + '</strong>' : ''}
                                     </div>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:6px;">
                                     <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSlotEditor(${s.slot_number})">Editar</button>
-                                    <span class="status-badge ok">OK</span>
+                                    <span class="status-badge ${badgeClass}">${esc(kindLabel)}</span>
                                 </div>
                             </div>
                             <div id="slot-edit-${s.slot_number}" style="display:none; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px; gap:8px; flex-direction:column;">
@@ -2158,7 +2163,7 @@
                                 </div>
                                 <div class="form-grid-2">
                                     <div class="field"><label>Servicio</label>
-                                        <select id="se-srv-${s.slot_number}" class="select-control">
+                                        <select id="se-srv-${s.slot_number}" class="select-control" onchange="syncSlotModalityFromService(${s.slot_number})">
                                             <option value="Anyd Nutrición Deportiva" ${srv==='Anyd Nutrición Deportiva'?'selected':''}>Anyd Nutrición Deportiva</option>
                                             <option value="Anyd Consulta OnLine" ${srv==='Anyd Consulta OnLine'?'selected':''}>Anyd Consulta OnLine</option>
                                             <option value="Anyd Nutrición Clínica" ${srv==='Anyd Nutrición Clínica'?'selected':''}>Anyd Nutrición Clínica</option>
@@ -2168,9 +2173,10 @@
                                         </select>
                                     </div>
                                     <div class="field"><label>Modalidad</label>
-                                        <select id="se-mod-${s.slot_number}" class="select-control">
+                                        <select id="se-mod-${s.slot_number}" class="select-control" onchange="syncSlotServiceFromModality(${s.slot_number})">
                                             <option value="Presencial" ${mod==='Presencial'?'selected':''}>Presencial</option>
                                             <option value="Online" ${mod==='Online'?'selected':''}>Online</option>
+                                            <option value="Entrega de patrón" ${mod==='Entrega de patrón'?'selected':''}>Entrega de patrón</option>
                                         </select>
                                     </div>
                                 </div>
@@ -2201,6 +2207,24 @@
         const box = document.getElementById('slot-edit-' + slotNum);
         if (!box) return;
         box.style.display = (box.style.display === 'none' || !box.style.display) ? 'flex' : 'none';
+    }
+
+    function syncSlotModalityFromService(slotNum) {
+        const srv = document.getElementById('se-srv-' + slotNum)?.value || '';
+        const modSel = document.getElementById('se-mod-' + slotNum);
+        if (!modSel) return;
+        if (srv === 'Entrega de patrón') modSel.value = 'Entrega de patrón';
+        else if (srv === 'Anyd Consulta OnLine') modSel.value = 'Online';
+        else if (modSel.value === 'Entrega de patrón') modSel.value = 'Presencial';
+    }
+
+    function syncSlotServiceFromModality(slotNum) {
+        const mod = document.getElementById('se-mod-' + slotNum)?.value || '';
+        const srvSel = document.getElementById('se-srv-' + slotNum);
+        if (!srvSel) return;
+        if (mod === 'Entrega de patrón') srvSel.value = 'Entrega de patrón';
+        else if (mod === 'Online' && srvSel.value === 'Entrega de patrón') srvSel.value = 'Anyd Consulta OnLine';
+        else if (mod === 'Presencial' && (srvSel.value === 'Entrega de patrón' || srvSel.value === 'Anyd Consulta OnLine')) srvSel.value = 'Anyd Nutrición Deportiva';
     }
 
     async function saveBonoSlotEdit(bonoId, slotNum, apptId) {

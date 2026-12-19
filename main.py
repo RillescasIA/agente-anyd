@@ -1051,7 +1051,10 @@ def page_admin(
                 m_dt = re.search(r'(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})', ex_item)
                 if m_dt:
                     d_str = m_dt.group(1)
-                if "online" in ex_item.lower():
+                ex_low = ex_item.lower()
+                if "patrón" in ex_low or "patron" in ex_low:
+                    mod_str = "Entrega de patrón"
+                elif "online" in ex_low:
                     mod_str = "Online"
                     
             if appt_item:
@@ -1059,6 +1062,11 @@ def page_admin(
                     d_str = appt_item.get("appointment_date") or ""
                 t_str = appt_item.get("appointment_time") or ""
                 mod_str = appt_item.get("modality") or mod_str
+                srv_low = (appt_item.get("service") or "").lower()
+                if "patrón" in srv_low or "patron" in srv_low or "patrón" in mod_str.lower() or "patron" in mod_str.lower():
+                    mod_str = "Entrega de patrón"
+                elif "online" in srv_low and mod_str.lower() == "presencial":
+                    mod_str = "Online"
                 if not notes_str:
                     notes_str = appt_item.get("notes") or ""
 
@@ -1096,6 +1104,17 @@ def page_admin(
                     else:
                         short_d_str = d_str
                     
+            mod_low = (mod_str or "").lower()
+            if "patrón" in mod_low or "patron" in mod_low:
+                slot_kind = "patron"
+                mod_str = "Entrega de patrón"
+            elif "online" in mod_low:
+                slot_kind = "online"
+                mod_str = "Online"
+            else:
+                slot_kind = "presencial"
+                mod_str = "Presencial"
+
             slots.append({
                 "slot_number": i,
                 "slot_label": f"Consulta {i}",
@@ -1108,7 +1127,8 @@ def page_admin(
                 "time": t_str,
                 "nutri": nutri_str,
                 "modality": mod_str,
-                "service": (appt_item.get("service") or "Anyd Nutrición Deportiva") if appt_item else "Anyd Nutrición Deportiva",
+                "slot_kind": slot_kind,
+                "service": (appt_item.get("service") or ("Entrega de patrón" if slot_kind == "patron" else "Anyd Nutrición Deportiva")) if appt_item else ("Entrega de patrón" if slot_kind == "patron" else "Anyd Nutrición Deportiva"),
                 "appointment_id": appt_item.get("id") if appt_item else None,
                 "notes": notes_str,
                 "patient_name": (appt_item.get("client_name") or "") if appt_item else ""
@@ -3005,6 +3025,11 @@ def api_update_bono_slot(bono_id: int, req: UpdateBonoSlotRequest):
     new_time = (req.time or "10:00").strip()[:5] or "10:00"
     new_mod = (req.modality or "Presencial").strip()
     new_srv = (req.service or "Anyd Nutrición Deportiva").strip()
+    if "patrón" in new_srv.lower() or "patron" in new_srv.lower() or "patrón" in new_mod.lower() or "patron" in new_mod.lower():
+        new_mod = "Entrega de patrón"
+        new_srv = "Entrega de patrón"
+    elif "online" in new_srv.lower() and new_mod.lower() == "presencial":
+        new_mod = "Online"
 
     if req.appointment_id:
         cursor.execute(

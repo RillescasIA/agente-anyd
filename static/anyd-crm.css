@@ -1208,10 +1208,23 @@ tr.bono-row {
   font-family: inherit;
 }
 
-.slot-chip.used {
+.slot-chip.used,
+.slot-chip.used.mod-presencial {
   background: var(--ok-bg);
   color: var(--ok-fg);
   border-color: var(--ok-border);
+}
+
+.slot-chip.used.mod-online {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.slot-chip.used.mod-patron {
+  background: #FFFBEB;
+  color: #B45309;
+  border-color: #FDE68A;
 }
 
 .slot-chip.used .slot-src {
@@ -1375,9 +1388,32 @@ tr.bono-row {
   background: var(--bg-canvas);
 }
 
-.slot-detail-item.done {
+.slot-detail-item.done,
+.slot-detail-item.done.mod-presencial {
   background: var(--ok-bg);
   border-color: var(--ok-border);
+}
+
+.slot-detail-item.done.mod-online {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+}
+
+.slot-detail-item.done.mod-patron {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+.status-badge.mod-online {
+  background: #DBEAFE;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.status-badge.mod-patron {
+  background: #FEF3C7;
+  color: #B45309;
+  border-color: #FDE68A;
 }
 
 /* ==========================================================================
