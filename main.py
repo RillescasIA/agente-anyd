@@ -458,7 +458,7 @@ class BookingRequest(BaseModel):
     modality: str = "Presencial"
 
 def _fetch_clients_ordered_by_bono(cursor):
-    """Lista clientes ordenados por fecha de alta en BD (más recientes primero)."""
+    """Lista clientes ordenados por fecha de compra de bono más reciente (y fecha de alta si no tienen bono)."""
     cursor.execute("""
         SELECT c.id, c.fullname, c.email, c.phone,
                COALESCE(c.photo_url, '') as photo_url,
@@ -471,7 +471,11 @@ def _fetch_clients_ordered_by_bono(cursor):
         )
         WHERE c.fullname IS NOT NULL AND c.fullname != ''
         GROUP BY c.id
-        ORDER BY COALESCE(NULLIF(c.created_at, ''), '1970-01-01') DESC, c.id DESC
+        ORDER BY COALESCE(
+            NULLIF(MAX(b.purchase_date), ''),
+            NULLIF(substr(c.created_at, 1, 10), ''),
+            '1970-01-01'
+        ) DESC, COALESCE(MAX(b.id), 0) DESC, c.id DESC
     """)
     return cursor.fetchall()
 
