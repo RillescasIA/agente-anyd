@@ -1216,15 +1216,15 @@ tr.bono-row {
 }
 
 .slot-chip.used.mod-online {
-  background: #EFF6FF;
-  color: #1D4ED8;
-  border-color: #BFDBFE;
+  background: #DBEAFE;
+  color: #1E40AF;
+  border-color: #93C5FD;
 }
 
 .slot-chip.used.mod-patron {
-  background: #FFFBEB;
-  color: #B45309;
-  border-color: #FDE68A;
+  background: #FEF3C7;
+  color: #92400E;
+  border-color: #FCD34D;
 }
 
 .slot-chip.used .slot-src {
@@ -1395,13 +1395,13 @@ tr.bono-row {
 }
 
 .slot-detail-item.done.mod-online {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
+  background: #DBEAFE;
+  border-color: #93C5FD;
 }
 
 .slot-detail-item.done.mod-patron {
-  background: #FFFBEB;
-  border-color: #FDE68A;
+  background: #FEF3C7;
+  border-color: #FCD34D;
 }
 
 .status-badge.mod-online {
