@@ -47,7 +47,7 @@ import sqlite3
 import os
 from datetime import datetime, timedelta
 from fastapi import FastAPI, Request, HTTPException, Body, UploadFile, File, Form
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, Response, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -79,6 +79,8 @@ import dietowin_scanner
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "anyd_booking.db"))
+if os.path.dirname(DB_PATH):
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
 app = FastAPI(title="ANyD Booking & Bono Manager")
@@ -3542,6 +3544,67 @@ def api_update_email_imap_config(payload: dict = Body(...)):
         "enable_live_imap": enable_live,
         "message": f"Acceso IMAP verificado y guardado para {imap_user}."
     }
+
+
+@app.get("/api/admin/db-backup")
+def api_admin_db_backup():
+    """Genera y descarga una copia consistente de la base de datos SQLite actual."""
+    import tempfile
+    if not os.path.exists(DB_PATH):
+        raise HTTPException(status_code=404, detail="Base de datos no encontrada.")
+    fd, tmp_path = tempfile.mkstemp(prefix="anyd_backup_", suffix=".db")
+    os.close(fd)
+    src = sqlite3.connect(DB_PATH)
+    dst = sqlite3.connect(tmp_path)
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    fname = f"anyd_booking_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+    return FileResponse(tmp_path, media_type="application/octet-stream", filename=fname)
+
+
+@app.post("/api/admin/db-restore")
+async def api_admin_db_restore(file: UploadFile = File(...)):
+    """Restaura un archivo SQLite (.db) validado en DB_PATH (pensado para poblar disco persistente en Render)."""
+    import shutil
+    import tempfile
+    raw = await file.read()
+    if not raw or not raw.startswith(b"SQLite format 3\x00"):
+        raise HTTPException(status_code=400, detail="El archivo no es una base de datos SQLite válida.")
+
+    fd, tmp_path = tempfile.mkstemp(prefix="anyd_restore_", suffix=".db")
+    os.close(fd)
+    try:
+        with open(tmp_path, "wb") as f:
+            f.write(raw)
+        chk = sqlite3.connect(tmp_path)
+        try:
+            tables = {r[0] for r in chk.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            if "bonos" not in tables or "clients" not in tables:
+                raise HTTPException(status_code=400, detail="La base de datos no contiene las tablas 'bonos' y 'clients'.")
+            bonos_cnt = chk.execute("SELECT COUNT(*) FROM bonos").fetchone()[0]
+            clients_cnt = chk.execute("SELECT COUNT(*) FROM clients").fetchone()[0]
+        finally:
+            chk.close()
+
+        if os.path.dirname(DB_PATH):
+            os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        if os.path.exists(DB_PATH):
+            shutil.copy2(DB_PATH, DB_PATH + ".bak")
+        shutil.copy2(tmp_path, DB_PATH)
+        init_db()
+        return {
+            "success": True,
+            "bonos": bonos_cnt,
+            "clients": clients_cnt,
+            "db_path": DB_PATH,
+            "message": f"Base de datos restaurada ({bonos_cnt} bonos, {clients_cnt} pacientes).",
+        }
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
 # --- ENDPOINTS DE NOTIFICACIONES DE NUEVOS PEDIDOS (UI BANNER) ---
 

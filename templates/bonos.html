@@ -468,6 +468,9 @@
             </div>
 
             <div class="bonos-header-actions">
+                <button type="button" class="btn-exec btn-exec-secondary" onclick="openDbBackupModal()" title="Descargar o subir copia de seguridad de la base de datos">
+                    Base de datos
+                </button>
                 <button type="button" class="btn-exec btn-exec-secondary" onclick="openCreateDrawer()">
                     + Nuevo bono
                 </button>
@@ -3034,6 +3037,61 @@
             }
         } catch (e) {}
     });
+</script>
+
+<div id="db-backup-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); z-index:960; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--surface,#fff); color:var(--foreground,#0F172A); border:1px solid var(--border,#E2E8F0); border-radius:14px; max-width:460px; width:100%; padding:20px; box-shadow:0 20px 45px rgba(15,23,42,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:15px;">Copia y restauración de base de datos</strong>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="closeDbBackupModal()">Cerrar</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted-foreground,#64748B); margin-bottom:14px;">
+            Descarga tu <code>anyd_booking.db</code> actual o súbela al servidor en la nube para sincronizar bonos, pacientes y citas.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="/api/admin/db-backup" class="btn btn-secondary" style="justify-content:center;">Descargar copia actual (.db)</a>
+            <div style="border-top:1px solid var(--border,#E2E8F0); padding-top:12px;">
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">Subir archivo anyd_booking.db</label>
+                <input type="file" id="db-restore-file" accept=".db,.sqlite,.sqlite3" class="input-control" style="padding:6px;">
+                <button type="button" class="btn btn-primary" id="db-restore-btn" onclick="submitDbRestore()" style="width:100%; margin-top:8px;">Subir y restaurar base de datos</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function openDbBackupModal() {
+        const m = document.getElementById('db-backup-modal');
+        if (m) m.style.display = 'flex';
+    }
+    function closeDbBackupModal() {
+        const m = document.getElementById('db-backup-modal');
+        if (m) m.style.display = 'none';
+    }
+    async function submitDbRestore() {
+        const inp = document.getElementById('db-restore-file');
+        const file = inp?.files?.[0];
+        if (!file) { showToast('Selecciona primero el archivo anyd_booking.db.', 'warn'); return; }
+        if (!confirm('¿Reemplazar la base de datos de este servidor con el archivo seleccionado?')) return;
+        const btn = document.getElementById('db-restore-btn');
+        if (btn) btn.disabled = true;
+        try {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/admin/db-restore', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showToast(data.message || 'Base de datos restaurada.');
+                closeDbBackupModal();
+                setTimeout(() => window.location.reload(), 600);
+            } else {
+                showToast(data.detail || data.message || 'No se pudo restaurar la base de datos.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al subir la base de datos.', 'warn');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
 </script>
 </body>
 </html>
