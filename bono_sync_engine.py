@@ -157,7 +157,13 @@ def is_billable_appointment(service: str, status: str, notes: str) -> bool:
     if st in ("cancelada", "cancelled", "no asistió", "no asistio"):
         return False
     srv = (service or "").strip().lower()
-    if "informativa" in srv or "bloqueo" in srv or "congreso" in srv:
+    if (
+        "informativa" in srv
+        or "bloqueo" in srv
+        or "congreso" in srv
+        or "entrega de patrón" in srv
+        or "entrega de patron" in srv
+    ):
         return False
     nts = (notes or "").strip().lower()
     if "no consume bono" in nts or "sesión informativa" in nts or "sesion informativa" in nts:
