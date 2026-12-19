@@ -110,6 +110,16 @@ def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = N
         if row:
             return row, "nombre exacto"
 
+        c_name_norm = re.sub(r"\s+", " ", strip_accents(c_name_clean).lower()).strip()
+        cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != ''")
+        all_clients = cursor.fetchall()
+        for r in all_clients:
+            r_norm = re.sub(r"\s+", " ", strip_accents(r["fullname"] or "").lower()).strip()
+            if r_norm and r_norm == c_name_norm:
+                return r, "nombre exacto"
+    else:
+        all_clients = None
+
     if phone_norm and len(phone_norm) == 9:
         cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE phone IS NOT NULL AND phone != ''")
         for r in cursor.fetchall():
@@ -117,17 +127,14 @@ def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = N
                 return r, "teléfono"
 
     if c_name_clean:
-        parts = c_name_clean.split()
+        parts = [p for p in strip_accents(c_name_clean).lower().split() if p]
         if len(parts) >= 2:
-            cursor.execute("""
-                SELECT id, firstname, lastname, fullname, email, phone
-                FROM clients
-                WHERE (fullname LIKE ? AND fullname LIKE ?)
-                   OR (firstname LIKE ? AND lastname LIKE ?)
-            """, (f"%{parts[0]}%", f"%{parts[1]}%", f"%{parts[0]}%", f"%{parts[1]}%"))
-            for cand in cursor.fetchall():
-                cand_lower = (cand["fullname"] or "").lower()
-                if parts[0].lower() in cand_lower and parts[1].lower() in cand_lower:
+            if all_clients is None:
+                cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != ''")
+                all_clients = cursor.fetchall()
+            for cand in all_clients:
+                cand_norm = strip_accents(cand["fullname"] or "").lower()
+                if parts[0] in cand_norm and parts[1] in cand_norm:
                     return cand, "nombre aproximado"
 
     return None, ""

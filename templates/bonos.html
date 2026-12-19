@@ -2349,9 +2349,22 @@
             showToast('Introduce o selecciona el paciente.', 'warn');
             return;
         }
+        const normStr = s => (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const normPhone = p => { const d = (p || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : d; };
+        const inputEmail = (document.getElementById('nb-email').value || '').trim().toLowerCase();
+        const inputPhone = normPhone(document.getElementById('nb-phone').value);
+        const inputNameNorm = normStr(name);
         const rawClientId = document.getElementById('nb-client-id')?.value;
         const existingOpt = Array.from(document.getElementById('nb-existing-client')?.options || [])
-            .find(o => (o.getAttribute('data-name') || '').trim().toLowerCase() === name.toLowerCase());
+            .find(o => {
+                if (!o.value) return false;
+                const oEmail = (o.getAttribute('data-email') || '').trim().toLowerCase();
+                const oPhone = normPhone(o.getAttribute('data-phone'));
+                const oName = normStr(o.getAttribute('data-name'));
+                return (inputEmail && oEmail && inputEmail === oEmail)
+                    || (inputPhone && inputPhone.length === 9 && oPhone === inputPhone)
+                    || (inputNameNorm && oName === inputNameNorm);
+            });
         const resolvedClientId = rawClientId || (existingOpt ? existingOpt.value : '');
         if (!skipNewClientPrompt && !resolvedClientId) {
             openNewClientConfirmModal(
