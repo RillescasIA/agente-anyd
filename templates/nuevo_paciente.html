@@ -806,11 +806,11 @@
                             <div class="bono-price">159 €</div>
                             <div class="bono-desc">3 Consultas · Seguimiento</div>
                         </div>
-                        <div class="bono-card" onclick="selectBonoCard('COMPETICIÓN', 284, 5, this)">
-                            <div class="bono-badge" style="background:#8B5CF6;">5 Celdas</div>
+                        <div class="bono-card" onclick="selectBonoCard('COMPETICIÓN', 284, 4, this)">
+                            <div class="bono-badge" style="background:#8B5CF6;">4 Celdas</div>
                             <div class="bono-name">COMPETICIÓN</div>
                             <div class="bono-price">284 €</div>
-                            <div class="bono-desc">5 Consultas · Alta Intensidad</div>
+                            <div class="bono-desc">4 Consultas · Alta Intensidad</div>
                         </div>
                         <div class="bono-card" onclick="selectBonoCard('Deportiva 5', 249, 5, this)">
                             <div class="bono-badge">5 Celdas</div>
@@ -955,7 +955,7 @@
                     <label class="form-label">Bono Oficial Seleccionado (Sincronizado con Excel)</label>
                     <select id="p-bono-type" class="form-control" onchange="onBonoSelectChange(this.value)">
                         <option value="Deportiva 3" selected>Deportiva 3 (3 Consultas · 159 € · 3 Celdas en Excel)</option>
-                        <option value="COMPETICIÓN">COMPETICIÓN (5 Consultas · 284 € · 5 Celdas en Excel)</option>
+                        <option value="COMPETICIÓN">COMPETICIÓN (4 Consultas · 284 € · 4 Celdas en Excel)</option>
                         <option value="Deportiva 5">Deportiva 5 (5 Consultas · 249 € · 5 Celdas en Excel)</option>
                         <option value="Bono Clínica 5">Bono Clínica 5 (5 Consultas · 244 € · 5 Celdas en Excel)</option>
                         <option value="Consulta Suelta">Consulta Suelta (1 Consulta · 65 € · 1 Celda en Excel)</option>
@@ -1716,7 +1716,7 @@
             selectedBonoType = val;
             let price = 159;
             let sessions = 3;
-            if (val === 'COMPETICIÓN') { price = 284; sessions = 5; }
+            if (val === 'COMPETICIÓN') { price = 284; sessions = 4; }
             else if (val === 'Deportiva 5') { price = 249; sessions = 5; }
             else if (val === 'Bono Clínica 5') { price = 244; sessions = 5; }
             else if (val === 'Consulta Suelta') { price = 65; sessions = 1; }
