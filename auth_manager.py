@@ -22,7 +22,7 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 SECRET_KEY = os.environ.get("SESSION_SECRET_KEY", "anyd_clinical_vault_locked_mad00274_v4")
 
 DEFAULT_USERNAME = "admin"
-DEFAULT_PASSWORD = "AnydNutri2026!"
+DEFAULT_PASSWORD = "admin"
 
 
 def get_stored_credentials() -> Tuple[str, str]:
