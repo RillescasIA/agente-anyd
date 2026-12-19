@@ -3329,6 +3329,17 @@ def api_delete_finance_movement(movement_id: int):
     return finance_engine.delete_finance_movement(DB_PATH, movement_id)
 
 
+@app.post("/api/bonos/room-rental-settings")
+def api_set_room_rental_settings(payload: Dict[str, Any] = Body(...)):
+    """Guarda los parámetros de alquiler de sala (coste por consulta presencial y redondeo horario)."""
+    return finance_engine.set_room_rental_setting(
+        DB_PATH,
+        centro=str(payload.get("centro") or "Tracius"),
+        per_consultation_eur=float(payload.get("per_consultation_eur") or 5.0),
+        round_multiple_eur=float(payload.get("round_multiple_eur") or 10.0),
+    )
+
+
 @app.get("/api/bonos/activos-recientes")
 def api_bonos_activos_recientes():
     """Devuelve los bonos activos recientes para selección en 1-clic."""

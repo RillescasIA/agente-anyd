@@ -1567,6 +1567,16 @@
                 `;
             }).join('');
 
+            const rr = data.room_rental || {
+                centro: 'Tracius',
+                consultations_count: 0,
+                per_consultation_eur: 5,
+                round_multiple_eur: 10,
+                raw_total: 0,
+                final_total: 0,
+                already_recorded: false,
+                recorded_amount: 0,
+            };
             const netColor = (acc.net_profit || 0) >= 0 ? '#059669' : '#DC2626';
             body.innerHTML = `
                 <div class="metric-strip" style="margin-bottom:16px;">
@@ -1618,6 +1628,30 @@
                         <thead><tr><th>Nutricionista</th><th style="text-align:right;">Consultas realizadas</th><th style="text-align:right;">Precio / consulta (€)</th><th style="text-align:right;">Total a pagar</th></tr></thead>
                         <tbody>${nutriRows || '<tr><td colspan="4" style="text-align:center;color:#94A3B8;">Sin nutricionistas</td></tr>'}</tbody>
                     </table>
+                </div>
+
+                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:13.5px;font-weight:700;">Alquiler de sala · Tracius (Consultas presenciales)</div>
+                            <div style="font-size:12px;color:#475569;margin-top:2px;" class="tabular">
+                                Llevas <strong>${rr.consultations_count}</strong> consulta(s) presencial(es) · Base: <strong>${fmtEuro(rr.raw_total)}</strong> · Total a pagar (redondeo ${rr.round_multiple_eur > 0 ? rr.round_multiple_eur + '€' : 'sin redondeo'}): <strong style="color:#B91C1C;">${fmtEuro(rr.final_total)}</strong>
+                                ${rr.already_recorded ? `<span class="status-badge ok" style="margin-left:6px;">Anotado este periodo (${fmtEuro(rr.recorded_amount)})</span>` : ''}
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <label style="font-size:11.5px;color:#64748B;">€/consulta
+                                <input type="number" step="0.5" min="0" id="rr-per-consult" value="${rr.per_consultation_eur}" class="input-control tabular" style="width:72px;height:30px;margin-left:4px;">
+                            </label>
+                            <label style="font-size:11.5px;color:#64748B;">Redondeo (€/h)
+                                <input type="number" step="1" min="0" id="rr-round-mult" value="${rr.round_multiple_eur}" class="input-control tabular" style="width:72px;height:30px;margin-left:4px;" title="0 = sin redondeo; 10 = redondea a la decena superior">
+                            </label>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="saveRoomRentalSettings()">Guardar tarifa</button>
+                            <button type="button" class="btn btn-primary btn-sm" style="background:#DC2626;border-color:#DC2626;" onclick="recordTraciusRoomExpense(${rr.consultations_count}, ${rr.final_total})" ${rr.final_total <= 0 ? 'disabled' : ''}>
+                                ${rr.already_recorded ? 'Anotar otro gasto sala' : 'Anotar gasto sala (' + fmtEuro(rr.final_total) + ')'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-bottom:16px;">
@@ -1734,6 +1768,67 @@
             }
         } catch (e) {
             showToast('Error de red al eliminar movimiento.', 'warn');
+        }
+    }
+
+    async function saveRoomRentalSettings() {
+        const perConsult = parseFloat(document.getElementById('rr-per-consult')?.value || '5');
+        const roundMult = parseFloat(document.getElementById('rr-round-mult')?.value || '10');
+        try {
+            const res = await fetch('/api/bonos/room-rental-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ centro: 'Tracius', per_consultation_eur: perConsult, round_multiple_eur: roundMult }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || 'Tarifa de sala actualizada.');
+                loadFinanceSummary();
+            } else {
+                showToast(data.message || 'Error al guardar tarifa.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al guardar tarifa de sala.', 'warn');
+        }
+    }
+
+    async function recordTraciusRoomExpense(cnt, amount) {
+        if (!amount || amount <= 0) { showToast('No hay importe de sala a anotar en este periodo.', 'warn'); return; }
+        const period = document.getElementById('fin-period')?.value || 'month';
+        const year = parseInt(document.getElementById('fin-year')?.value || String(new Date().getFullYear()), 10);
+        const month = parseInt(document.getElementById('fin-month')?.value || String(new Date().getMonth() + 1), 10);
+        const mm = String(month).padStart(2, '0');
+        const labelPeriod = period === 'year' ? `${year}` : (period === 'all' ? 'Histórico' : `${mm}/${year}`);
+        const now = new Date();
+        let movDate = now.toISOString().slice(0, 10);
+        if (period === 'month' && (year !== now.getFullYear() || month !== (now.getMonth() + 1))) {
+            const lastDay = new Date(year, month, 0).getDate();
+            movDate = `${year}-${mm}-${String(lastDay).padStart(2, '0')}`;
+        }
+        try {
+            const res = await fetch('/api/bonos/finance-movements', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    movement_type: 'gasto',
+                    movement_date: movDate,
+                    concept: `Alquiler sala Tracius · ${labelPeriod} (${cnt} consultas presenciales)`,
+                    category: 'Alquiler / Local',
+                    amount: amount,
+                    payment_method: 'Transferencia',
+                    centro: 'Tracius',
+                    notes: 'Cálculo automático sala Tracius (10€/h)',
+                }),
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(`Gasto sala Tracius anotado (${fmtEuro(amount)}).`);
+                loadFinanceSummary();
+            } else {
+                showToast(data.message || 'No se pudo anotar el gasto.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al anotar gasto de sala.', 'warn');
         }
     }
 

@@ -1,5 +1,6 @@
 """Motor de control económico de bonos y liquidación de consultas a nutricionistas."""
 from datetime import date, datetime
+import math
 import sqlite3
 from typing import Any, Dict, List, Optional
 
@@ -32,6 +33,18 @@ def ensure_finance_schema(conn: sqlite3.Connection) -> None:
             created_at TEXT
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS room_rental_settings (
+            centro TEXT PRIMARY KEY,
+            per_consultation_eur REAL NOT NULL DEFAULT 5.0,
+            round_multiple_eur REAL NOT NULL DEFAULT 10.0,
+            updated_at TEXT
+        )
+    """)
+    conn.execute("""
+        INSERT OR IGNORE INTO room_rental_settings (centro, per_consultation_eur, round_multiple_eur, updated_at)
+        VALUES ('Tracius', 5.0, 10.0, ?)
+    """, (datetime.now().isoformat(timespec="seconds"),))
     conn.execute("""
         INSERT OR IGNORE INTO nutri_rates (nutri, rate_per_consultation, updated_at)
         VALUES ('Román', ?, ?)
@@ -122,6 +135,69 @@ def delete_finance_movement(db_path: str, movement_id: int) -> Dict[str, Any]:
     if not deleted:
         return {"success": False, "message": "Movimiento no encontrado."}
     return {"success": True, "message": "Movimiento eliminado."}
+
+
+def get_room_rental_settings(conn: sqlite3.Connection, centro: str = "Tracius") -> Dict[str, Any]:
+    """Devuelve la configuración parametrizada de alquiler de sala por centro."""
+    ensure_finance_schema(conn)
+    c_clean = (centro or "Tracius").strip() or "Tracius"
+    row = conn.execute(
+        "SELECT centro, per_consultation_eur, round_multiple_eur FROM room_rental_settings WHERE LOWER(centro) = LOWER(?)",
+        (c_clean,),
+    ).fetchone()
+    if row:
+        return {
+            "centro": row[0],
+            "per_consultation_eur": float(row[1] or 0.0),
+            "round_multiple_eur": float(row[2] or 0.0),
+        }
+    return {"centro": c_clean, "per_consultation_eur": 5.0, "round_multiple_eur": 10.0}
+
+
+def set_room_rental_setting(
+    db_path: str,
+    centro: str = "Tracius",
+    per_consultation_eur: float = 5.0,
+    round_multiple_eur: float = 10.0,
+) -> Dict[str, Any]:
+    """Guarda los parámetros de coste por consulta y redondeo horario de sala."""
+    c_clean = (centro or "Tracius").strip() or "Tracius"
+    per_c = max(0.0, round(float(per_consultation_eur or 0.0), 2))
+    mult = max(0.0, round(float(round_multiple_eur or 0.0), 2))
+    conn = sqlite3.connect(db_path)
+    ensure_finance_schema(conn)
+    conn.execute(
+        """
+        INSERT INTO room_rental_settings (centro, per_consultation_eur, round_multiple_eur, updated_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(centro) DO UPDATE SET
+            per_consultation_eur = excluded.per_consultation_eur,
+            round_multiple_eur = excluded.round_multiple_eur,
+            updated_at = excluded.updated_at
+        """,
+        (c_clean, per_c, mult, datetime.now().isoformat(timespec="seconds")),
+    )
+    conn.commit()
+    conn.close()
+    return {
+        "success": True,
+        "centro": c_clean,
+        "per_consultation_eur": per_c,
+        "round_multiple_eur": mult,
+        "message": f"Tarifa de sala {c_clean} guardada ({per_c:.2f} €/consulta, redondeo {mult:.0f} €).",
+    }
+
+
+def compute_room_rental(consultations_count: int, per_consultation_eur: float, round_multiple_eur: float) -> Dict[str, float]:
+    """Calcula el coste bruto y el coste redondeado al múltiplo superior (ej. 10 € la hora)."""
+    cnt = max(0, int(consultations_count or 0))
+    raw_total = round(cnt * float(per_consultation_eur or 0.0), 2)
+    mult = float(round_multiple_eur or 0.0)
+    if mult > 0 and raw_total > 0:
+        final_total = round(math.ceil((raw_total - 1e-9) / mult) * mult, 2)
+    else:
+        final_total = raw_total
+    return {"raw_total": raw_total, "final_total": final_total}
 
 
 def _matches_period(iso_date: str, period: str, year: int, month: int) -> bool:
@@ -237,6 +313,7 @@ def build_finance_summary(
     }
 
     now_dt = datetime.now()
+    tracius_presencial_count = 0
     for a in appts_rows:
         if not bono_sync_engine.is_billable_appointment(a.get("service"), a.get("status"), a.get("notes")):
             continue
@@ -247,6 +324,17 @@ def build_finance_summary(
             continue
         n_name = a["nutri"] or "Román"
         c_name = a["centro"] or "ANYD"
+        srv_low = (a.get("service") or "").lower()
+        nts_low = (a.get("notes") or "").lower()
+        if "tracius" in srv_low or "tracius" in nts_low:
+            c_name = "Tracius"
+        elif "catedral" in srv_low:
+            c_name = "Catedral"
+
+        mod_val = (a.get("modality") or "Presencial").strip()
+        if "tracius" in c_name.lower() and mod_val.lower() == "presencial":
+            tracius_presencial_count += 1
+
         if centro_f and centro_f not in c_name.lower():
             continue
         if nutri_f and n_name.lower() != nutri_f:
@@ -281,6 +369,12 @@ def build_finance_summary(
     total_consultations = sum(x["consultations_count"] for x in nutri_payouts)
 
     # 3. Otros ingresos y gastos manuales (contabilidad completa)
+    tracius_cfg = get_room_rental_settings(conn, "Tracius")
+    tracius_calc = compute_room_rental(
+        tracius_presencial_count,
+        tracius_cfg["per_consultation_eur"],
+        tracius_cfg["round_multiple_eur"],
+    )
     mov_rows = [dict(r) for r in conn.execute("""
         SELECT id, movement_type, movement_date, concept, category,
                COALESCE(amount, 0) as amount,
@@ -328,6 +422,14 @@ def build_finance_summary(
     total_expenses = round(manual_expenses_total + total_payout_eur, 2)
     net_profit = round(total_income - total_expenses, 2)
 
+    tracius_recorded_amount = 0.0
+    for m in filtered_movements:
+        if m.get("movement_type") == "gasto" and (
+            "tracius" in (m.get("centro") or "").lower()
+            or "tracius" in (m.get("concept") or "").lower()
+        ) and ("sala" in (m.get("concept") or "").lower() or "alquiler" in (m.get("category") or "").lower()):
+            tracius_recorded_amount = round(tracius_recorded_amount + float(m.get("amount") or 0.0), 2)
+
     return {
         "success": True,
         "filters": {
@@ -337,6 +439,16 @@ def build_finance_summary(
             "centro": centro,
             "nutri": nutri,
             "available_years": sorted(years_set, reverse=True),
+        },
+        "room_rental": {
+            "centro": "Tracius",
+            "consultations_count": tracius_presencial_count,
+            "per_consultation_eur": tracius_cfg["per_consultation_eur"],
+            "round_multiple_eur": tracius_cfg["round_multiple_eur"],
+            "raw_total": tracius_calc["raw_total"],
+            "final_total": tracius_calc["final_total"],
+            "already_recorded": tracius_recorded_amount > 0,
+            "recorded_amount": tracius_recorded_amount,
         },
         "accounting": {
             "bonos_revenue": total_revenue,
