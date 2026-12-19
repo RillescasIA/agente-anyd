@@ -2982,8 +2982,14 @@
             <h2 class="modal-title">+ Agendar Nueva Consulta</h2>
             
             <div class="modal-field">
-                <label for="m-client-name">Deportista:</label>
-                <input type="text" id="m-client-name" list="clients-datalist" class="modal-input" placeholder="Escribe para buscar entre tus 380 deportistas..." required oninput="onBookingClientInput()" onchange="onBookingClientChange()">
+                <label for="m-client-select">Deportista (ordenados por compra de bono reciente):</label>
+                <select id="m-client-select" class="modal-input" style="margin-bottom:6px;" onchange="onBookingClientSelectChange(this.value)">
+                    <option value="">-- Seleccionar de la lista (últimos bonos primero) --</option>
+                    {% for c in clients_list %}
+                    <option value="{{ c.fullname }}">{{ c.fullname }}{% if c.last_bono_date %} · Bono {{ c.last_bono_date }}{% endif %}{% if c.phone %} ({{ c.phone }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" id="m-client-name" list="clients-datalist" class="modal-input" placeholder="O escribe para buscar / añadir nuevo deportista..." required oninput="onBookingClientInput()" onchange="onBookingClientChange()">
                 <datalist id="clients-datalist">
                     {% for c in clients_list %}
                     <option value="{{ c.fullname }}">{{ c.email }}{% if c.phone %} ({{ c.phone }}){% endif %}{% if c.last_bono_date %} · Bono {{ c.last_bono_date }}{% endif %}</option>
@@ -5467,6 +5473,12 @@
         }
 
         let bookingClientTimer = null;
+        function onBookingClientSelectChange(val) {
+            const inp = document.getElementById('m-client-name');
+            if (inp) inp.value = val || '';
+            onBookingClientChange();
+        }
+
         function onBookingClientInput() {
             clearTimeout(bookingClientTimer);
             bookingClientTimer = setTimeout(onBookingClientChange, 280);
