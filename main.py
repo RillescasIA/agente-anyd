@@ -3307,6 +3307,28 @@ def api_set_nutri_rate(payload: Dict[str, Any] = Body(...)):
     return finance_engine.set_nutri_rate(DB_PATH, nutri=nutri, rate=rate)
 
 
+@app.post("/api/bonos/finance-movements")
+def api_add_finance_movement(payload: Dict[str, Any] = Body(...)):
+    """Registra un gasto o un ingreso no procedente de bonos para contabilidad completa."""
+    return finance_engine.add_finance_movement(
+        DB_PATH,
+        movement_type=str(payload.get("movement_type") or "gasto"),
+        movement_date=str(payload.get("movement_date") or ""),
+        concept=str(payload.get("concept") or ""),
+        amount=float(payload.get("amount") or 0.0),
+        category=str(payload.get("category") or "General"),
+        payment_method=str(payload.get("payment_method") or "Transferencia"),
+        centro=str(payload.get("centro") or "ANYD"),
+        notes=str(payload.get("notes") or ""),
+    )
+
+
+@app.delete("/api/bonos/finance-movements/{movement_id}")
+def api_delete_finance_movement(movement_id: int):
+    """Elimina un movimiento contable manual."""
+    return finance_engine.delete_finance_movement(DB_PATH, movement_id)
+
+
 @app.get("/api/bonos/activos-recientes")
 def api_bonos_activos_recientes():
     """Devuelve los bonos activos recientes para selección en 1-clic."""

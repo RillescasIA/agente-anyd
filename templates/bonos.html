@@ -655,7 +655,52 @@
                             <option value="Román">Román</option>
                         </select>
                     </div>
-                    <button type="button" class="btn-exec btn-exec-secondary" style="height:34px;" onclick="loadFinanceSummary()">Recalcular</button>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="btn-exec btn-exec-primary" style="height:34px;background:#059669;border-color:#059669;" onclick="openFinanceMovementForm('ingreso')">+ Otro ingreso</button>
+                        <button type="button" class="btn-exec btn-exec-primary" style="height:34px;background:#DC2626;border-color:#DC2626;" onclick="openFinanceMovementForm('gasto')">+ Añadir gasto</button>
+                        <button type="button" class="btn-exec btn-exec-secondary" style="height:34px;" onclick="loadFinanceSummary()">Recalcular</button>
+                    </div>
+                </div>
+
+                <div id="finance-movement-box" style="display:none;background:#fff;border:1px solid #CBD5E1;border-radius:10px;padding:14px;margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <strong id="fm-title" style="font-size:13.5px;">Nuevo movimiento contable</strong>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="closeFinanceMovementForm()">Cerrar</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;">
+                        <div class="field"><label>Tipo</label>
+                            <select id="fm-type" class="select-control" onchange="syncFinanceCategoryOptions()">
+                                <option value="gasto">Gasto (-)</option>
+                                <option value="ingreso">Otro ingreso (+)</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Fecha</label><input type="date" id="fm-date" class="input-control tabular"></div>
+                        <div class="field"><label>Concepto</label><input type="text" id="fm-concept" class="input-control" placeholder="Ej. Alquiler, Consulta suelta..."></div>
+                        <div class="field"><label>Categoría</label><select id="fm-category" class="select-control"></select></div>
+                        <div class="field"><label>Importe (€)</label><input type="number" step="0.01" min="0.01" id="fm-amount" class="input-control tabular" placeholder="0.00"></div>
+                        <div class="field"><label>Forma de pago</label>
+                            <select id="fm-payment" class="select-control">
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Bizum">Bizum</option>
+                                <option value="Domiciliación">Domiciliación</option>
+                                <option value="Online">Online</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Centro</label>
+                            <select id="fm-centro" class="select-control">
+                                <option value="ANYD">ANYD</option>
+                                <option value="Catedral">CF La Catedral</option>
+                                <option value="Tracius">Tracius</option>
+                            </select>
+                        </div>
+                        <div class="field"><label>Notas</label><input type="text" id="fm-notes" class="input-control" placeholder="Opcional"></div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="closeFinanceMovementForm()">Cancelar</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="fm-save-btn" onclick="saveFinanceMovement()">Guardar movimiento</button>
+                    </div>
                 </div>
 
                 <div id="finance-body">
@@ -1431,6 +1476,20 @@
             }
             const bs = data.bonos_summary;
             const np = data.nutri_payouts;
+            const acc = data.accounting || {
+                bonos_revenue: bs.total_revenue,
+                other_income_total: 0,
+                other_income_count: 0,
+                total_income: bs.total_revenue,
+                manual_expenses_total: 0,
+                manual_expenses_count: 0,
+                nutri_payout: np.total_payout,
+                total_expenses: np.total_payout,
+                net_profit: (bs.total_revenue || 0) - (np.total_payout || 0),
+                other_income_by_category: [],
+                expenses_by_category: [],
+                movements: [],
+            };
 
             const ySel = document.getElementById('fin-year');
             if (ySel && data.filters?.available_years?.length) {
@@ -1493,27 +1552,43 @@
                 `;
             }).join('');
 
+            const movRows = (acc.movements || []).map(m => {
+                const isInc = m.movement_type === 'ingreso';
+                return `
+                    <tr>
+                        <td class="tabular">${esc(fmtDateES(m.movement_date))}</td>
+                        <td><span class="status-badge ${isInc ? 'ok' : ''}" style="${isInc ? '' : 'background:#FEE2E2;color:#B91C1C;border-color:#FECACA;'}">${isInc ? 'Ingreso' : 'Gasto'}</span></td>
+                        <td><strong>${esc(m.concept)}</strong>${m.notes ? '<div style="font-size:11px;color:#64748B;">' + esc(m.notes) + '</div>' : ''}</td>
+                        <td>${esc(m.category)}</td>
+                        <td>${esc(m.centro)} · ${esc(m.payment_method)}</td>
+                        <td class="tabular" style="text-align:right;font-weight:700;color:${isInc ? '#059669' : '#DC2626'};">${isInc ? '+' : '-'}${fmtEuro(m.amount)}</td>
+                        <td style="text-align:right;"><button type="button" class="btn btn-danger-ghost btn-sm" onclick="deleteFinanceMovement(${m.id})">Eliminar</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            const netColor = (acc.net_profit || 0) >= 0 ? '#059669' : '#DC2626';
             body.innerHTML = `
                 <div class="metric-strip" style="margin-bottom:16px;">
                     <div class="metric-cell">
-                        <div class="metric-label"><span>Facturación bonos</span><span class="metric-dot" style="background:#0086CD;"></span></div>
-                        <div class="metric-value">${fmtEuro(bs.total_revenue)}</div>
-                        <div class="metric-sub">${bs.bonos_count} bono(s) en el periodo</div>
+                        <div class="metric-label"><span>Ingresos totales</span><span class="metric-dot" style="background:#059669;"></span></div>
+                        <div class="metric-value" style="color:#059669;">${fmtEuro(acc.total_income)}</div>
+                        <div class="metric-sub">Bonos: ${fmtEuro(acc.bonos_revenue)} · Otros: ${fmtEuro(acc.other_income_total)}</div>
                     </div>
                     <div class="metric-cell">
-                        <div class="metric-label"><span>Ticket medio</span><span class="metric-dot" style="background:#10B981;"></span></div>
-                        <div class="metric-value">${fmtEuro(bs.avg_ticket)}</div>
-                        <div class="metric-sub">${bs.total_sessions_sold} sesiones contratadas</div>
+                        <div class="metric-label"><span>Gastos totales</span><span class="metric-dot" style="background:#DC2626;"></span></div>
+                        <div class="metric-value" style="color:#DC2626;">${fmtEuro(acc.total_expenses)}</div>
+                        <div class="metric-sub">Gastos: ${fmtEuro(acc.manual_expenses_total)} · Nutris: ${fmtEuro(acc.nutri_payout)}</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-label"><span>Beneficio neto</span><span class="metric-dot" style="background:#0086CD;"></span></div>
+                        <div class="metric-value" style="color:${netColor};">${fmtEuro(acc.net_profit)}</div>
+                        <div class="metric-sub">${bs.bonos_count} bono(s) · ${acc.other_income_count} otro(s) ing. · ${acc.manual_expenses_count} gasto(s)</div>
                     </div>
                     <div class="metric-cell">
                         <div class="metric-label"><span>Consultas realizadas</span><span class="metric-dot" style="background:#F59E0B;"></span></div>
                         <div class="metric-value">${np.total_consultations}</div>
-                        <div class="metric-sub">Imputables a liquidación</div>
-                    </div>
-                    <div class="metric-cell">
-                        <div class="metric-label"><span>Total a pagar nutricionistas</span><span class="metric-dot" style="background:#8B5CF6;"></span></div>
-                        <div class="metric-value" style="color:#0369A1;">${fmtEuro(np.total_payout)}</div>
-                        <div class="metric-sub">Según tarifa €/consulta</div>
+                        <div class="metric-sub">Ticket medio bono: ${fmtEuro(bs.avg_ticket)}</div>
                     </div>
                 </div>
 
@@ -1545,6 +1620,22 @@
                     </table>
                 </div>
 
+                <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                        <div style="font-size:13.5px;font-weight:700;">Movimientos contables · Otros ingresos y Gastos (${(acc.movements || []).length})</div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openFinanceMovementForm('ingreso')">+ Añadir ingreso</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="openFinanceMovementForm('gasto')">+ Añadir gasto</button>
+                        </div>
+                    </div>
+                    <div style="max-height:320px;overflow-y:auto;">
+                        <table class="sync-mini-table">
+                            <thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Categoría</th><th>Centro · Pago</th><th style="text-align:right;">Importe</th><th></th></tr></thead>
+                            <tbody>${movRows || '<tr><td colspan="7" style="text-align:center;color:#94A3B8;">Sin otros ingresos ni gastos registrados en este periodo</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
                     <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">Detalle de consultas contabilizadas (${np.consultations.length})</div>
                     <div style="max-height:360px;overflow-y:auto;">
@@ -1557,6 +1648,92 @@
             `;
         } catch (e) {
             body.innerHTML = '<div class="empty-state">Error de red al calcular el control económico.</div>';
+        }
+    }
+
+    const FIN_CATEGORIES = {
+        gasto: ['Alquiler / Local', 'Autónomos / Impuestos', 'Software / Web / Reservio', 'Material / Tanita', 'Marketing / Ads', 'Suministros', 'Otros gastos'],
+        ingreso: ['Consulta suelta', 'Colaboración / Club', 'Formación / Charla', 'Venta producto / Suplementación', 'Otros ingresos'],
+    };
+
+    function syncFinanceCategoryOptions() {
+        const t = document.getElementById('fm-type')?.value || 'gasto';
+        const sel = document.getElementById('fm-category');
+        if (!sel) return;
+        const opts = FIN_CATEGORIES[t] || FIN_CATEGORIES.gasto;
+        sel.innerHTML = opts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        const title = document.getElementById('fm-title');
+        if (title) title.textContent = t === 'ingreso' ? 'Registrar otro ingreso (ajeno a bonos)' : 'Registrar gasto contable';
+    }
+
+    function openFinanceMovementForm(type) {
+        const box = document.getElementById('finance-movement-box');
+        if (!box) return;
+        document.getElementById('fm-type').value = type === 'ingreso' ? 'ingreso' : 'gasto';
+        const dEl = document.getElementById('fm-date');
+        if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+        document.getElementById('fm-concept').value = '';
+        document.getElementById('fm-amount').value = '';
+        document.getElementById('fm-notes').value = '';
+        syncFinanceCategoryOptions();
+        box.style.display = 'block';
+        document.getElementById('fm-concept')?.focus();
+    }
+
+    function closeFinanceMovementForm() {
+        const box = document.getElementById('finance-movement-box');
+        if (box) box.style.display = 'none';
+    }
+
+    async function saveFinanceMovement() {
+        const btn = document.getElementById('fm-save-btn');
+        const payload = {
+            movement_type: document.getElementById('fm-type')?.value || 'gasto',
+            movement_date: document.getElementById('fm-date')?.value || new Date().toISOString().slice(0, 10),
+            concept: document.getElementById('fm-concept')?.value.trim() || '',
+            category: document.getElementById('fm-category')?.value || 'General',
+            amount: parseFloat(document.getElementById('fm-amount')?.value || '0'),
+            payment_method: document.getElementById('fm-payment')?.value || 'Transferencia',
+            centro: document.getElementById('fm-centro')?.value || 'ANYD',
+            notes: document.getElementById('fm-notes')?.value.trim() || '',
+        };
+        if (!payload.concept) { showToast('Introduce un concepto.', 'warn'); return; }
+        if (!payload.amount || payload.amount <= 0) { showToast('Introduce un importe válido mayor que 0.', 'warn'); return; }
+        if (btn) btn.disabled = true;
+        try {
+            const res = await fetch('/api/bonos/finance-movements', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message || 'Movimiento guardado.');
+                closeFinanceMovementForm();
+                loadFinanceSummary();
+            } else {
+                showToast(data.message || 'Error al guardar el movimiento.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al guardar el movimiento.', 'warn');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    async function deleteFinanceMovement(movementId) {
+        if (!confirm('¿Eliminar este movimiento contable?')) return;
+        try {
+            const res = await fetch(`/api/bonos/finance-movements/${movementId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Movimiento eliminado.');
+                loadFinanceSummary();
+            } else {
+                showToast(data.message || 'No se pudo eliminar.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al eliminar movimiento.', 'warn');
         }
     }
 
