@@ -189,7 +189,7 @@ async def auth_middleware(request: Request, call_next):
                 content={"detail": "No autenticado. Por favor, inicia sesión en /login"}
             )
         # Si es una página web, redirigir a /login
-        next_param = path if path not in ["/", "/login", "/logout", "/bloquear"] else "/admin"
+        next_param = path if path not in ["/login", "/logout", "/bloquear"] else "/"
         return RedirectResponse(url=f"/login?next={next_param}", status_code=303)
 
     request.state.user = user
@@ -522,11 +522,11 @@ def api_dashboard_stats():
 # ==========================================
 
 @app.get("/login", response_class=HTMLResponse)
-def page_login(request: Request, next: Optional[str] = "/admin", error: Optional[str] = None, locked: Optional[int] = 0):
+def page_login(request: Request, next: Optional[str] = "/", error: Optional[str] = None, locked: Optional[int] = 0):
     # Si ya tiene sesión activa válida y no se solicitó bloqueo explícito, redirigir directamente
     session_token = request.cookies.get("anyd_session")
     if not locked and auth_manager.verify_session_token(session_token):
-        return RedirectResponse(url=next or "/admin", status_code=303)
+        return RedirectResponse(url=next or "/", status_code=303)
 
     logo_b64 = dossier_pdf_generator.get_logo_base64()
     stored_user, _ = auth_manager.get_stored_credentials()
@@ -536,7 +536,7 @@ def page_login(request: Request, next: Optional[str] = "/admin", error: Optional
         request=request,
         name="login.html",
         context={
-            "next_url": next or "/admin",
+            "next_url": next or "/",
             "error": error,
             "info_message": info_msg,
             "logo_base64": logo_b64,
@@ -583,7 +583,7 @@ async def handle_login(request: Request):
     form_data = await request.form()
     username = str(form_data.get("username", "")).strip()
     password = str(form_data.get("password", "")).strip()
-    next_url = str(form_data.get("next", "/agente") or "/agente")
+    next_url = str(form_data.get("next", "/") or "/")
 
     stored_user, stored_hash = auth_manager.get_stored_credentials()
 
