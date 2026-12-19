@@ -9,6 +9,7 @@ Cuando el usuario trabaje en **gestión de bonos**, limitar lecturas y búsqueda
 - **Excel (`Bonos activos_claude.xlsx`):** Modo **solo lectura** (`EXCEL_READ_ONLY=1` por defecto en `excel_manager.py`). Solo se lee para recuperar pedidos/fechas existentes.
 - **Regla de imputación de sesiones (OBLIGATORIA):** No se anota ni descuenta una sesión de bono como usada hasta que pasa **el día y la hora** de la consulta (`bono_sync_engine.is_appointment_elapsed`), salvo marcado manual como `Completada`.
 - **Servidor local:** FastAPI/Uvicorn en `http://localhost:8080` (`/admin`, `/bonos`).
+- **Despliegue a producción (OBLIGATORIO):** Toda actualización validada debe fijarse inmediatamente en producción: verificar con `smoke_test.py`, hacer commit en `staging`, merge `--ff-only` a `main` y `git push origin main` (Render: `https://agente-anyd.onrender.com`, disco persistente en `/var/data/anyd_booking.db`). Nunca subir `.db` ni `config.json` a Git.
 - **Python:** `C:\Users\Roman\AppData\Local\Programs\Python\Python315-arm64\python.exe`
 
 ## Mapa exacto de archivos (leer solo rangos necesarios)
