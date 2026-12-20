@@ -3,7 +3,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
-from email.utils import formatdate, make_msgid
+from email.utils import formataddr, formatdate, make_msgid
+from email.header import Header
 from datetime import datetime, timedelta
 import os
 import json
@@ -24,15 +25,36 @@ DEFAULT_CONFIG = {
 }
 
 def load_config():
+    cfg = dict(DEFAULT_CONFIG)
     if not os.path.exists(CONFIG_FILE):
-        with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(DEFAULT_CONFIG, f, indent=4, ensure_ascii=False)
-        return DEFAULT_CONFIG
-    try:
-        with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except:
-        return DEFAULT_CONFIG
+        try:
+            with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+                json.dump(DEFAULT_CONFIG, f, indent=4, ensure_ascii=False)
+        except Exception:
+            pass
+    else:
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                cfg.update(json.load(f))
+        except Exception:
+            pass
+
+    if os.environ.get("SMTP_SERVER"):
+        cfg["smtp_server"] = os.environ["SMTP_SERVER"].strip()
+    if os.environ.get("SMTP_PORT"):
+        try:
+            cfg["smtp_port"] = int(os.environ["SMTP_PORT"])
+        except Exception:
+            pass
+    if os.environ.get("SMTP_USER"):
+        cfg["smtp_user"] = os.environ["SMTP_USER"].strip()
+    if os.environ.get("SMTP_PASSWORD"):
+        cfg["smtp_password"] = os.environ["SMTP_PASSWORD"]
+    if os.environ.get("SENDER_EMAIL"):
+        cfg["sender_email"] = os.environ["SENDER_EMAIL"].strip()
+    if os.environ.get("ENABLE_LIVE_EMAIL"):
+        cfg["enable_live_email"] = os.environ["ENABLE_LIVE_EMAIL"].strip().lower() in ("1", "true", "yes", "on")
+    return cfg
 
 def send_email(to_email, subject, html_body, force_live=False, ics_content=None):
     cfg = load_config()
@@ -43,13 +65,15 @@ def send_email(to_email, subject, html_body, force_live=False, ics_content=None)
         return True
 
     try:
+        sender_addr = (cfg.get("sender_email") or cfg.get("smtp_user") or "info@anyd.es").strip()
+        sender_name = (cfg.get("sender_name") or "ANyD Nutricionistas").strip()
         msg = MIMEMultipart("mixed")
-        msg["Subject"] = subject
-        msg["From"] = f"{cfg.get('sender_name', 'ANyD Nutricionistas')} <{cfg.get('sender_email', cfg.get('smtp_user'))}>"
+        msg["Subject"] = str(Header(subject, "utf-8"))
+        msg["From"] = formataddr((str(Header(sender_name, "utf-8")), sender_addr))
         msg["To"] = to_email
         msg["Date"] = formatdate(localtime=True)
         msg["Message-ID"] = make_msgid(domain="anyd.es")
-        msg["Reply-To"] = cfg.get("sender_email") or cfg.get("smtp_user")
+        msg["Reply-To"] = sender_addr
 
         import re as _re
         plain_text = _re.sub(r"<[^>]+>", " ", html_body)
