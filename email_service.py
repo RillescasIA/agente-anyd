@@ -111,25 +111,27 @@ def send_email(to_email, subject, html_body, force_live=False, ics_content=None)
 
 
 def _email_social_footer() -> str:
-    """Pie común para emails ANyD con iconos y enlaces oficiales de Instagram, Facebook y WhatsApp."""
-    return """
-    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #E2E8F0; text-align: center;">
-        <div style="font-size: 11.5px; color: #64748B; margin-bottom: 10px;">Síguenos o contáctanos directamente</div>
+    """Pie común para emails ANyD con iconos discretos y enlaces oficiales de Instagram, Facebook y WhatsApp."""
+    img_css = "width:12px;height:12px;max-width:12px;max-height:12px;display:inline-block;vertical-align:middle;margin-right:4px;border:0;"
+    btn_css = "display:inline-block;color:#FFFFFF;text-decoration:none;font-size:11px;line-height:1.2;font-weight:600;padding:4px 9px;border-radius:999px;"
+    return f"""
+    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #E2E8F0; text-align: center;">
+        <div style="font-size: 11px; color: #64748B; margin-bottom: 8px;">Síguenos o contáctanos directamente</div>
         <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto;">
             <tr>
-                <td style="padding: 0 5px;">
-                    <a href="https://www.instagram.com/anyd.nutricionistas/" target="_blank" style="display: inline-block; background-color: #E1306C; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
-                        <img src="https://cdn-icons-png.flaticon.com/24/174/174855.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">Instagram
+                <td style="padding: 0 4px;">
+                    <a href="https://www.instagram.com/anyd.nutricionistas/" target="_blank" style="{btn_css}background-color:#E1306C;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/174/174855.png" width="12" height="12" alt="" style="{img_css}">Instagram
                     </a>
                 </td>
-                <td style="padding: 0 5px;">
-                    <a href="https://www.facebook.com/anydpage/" target="_blank" style="display: inline-block; background-color: #1877F2; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
-                        <img src="https://cdn-icons-png.flaticon.com/24/733/733547.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">Facebook
+                <td style="padding: 0 4px;">
+                    <a href="https://www.facebook.com/anydpage/" target="_blank" style="{btn_css}background-color:#1877F2;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/733/733547.png" width="12" height="12" alt="" style="{img_css}">Facebook
                     </a>
                 </td>
-                <td style="padding: 0 5px;">
-                    <a href="https://wa.me/34625541513" target="_blank" style="display: inline-block; background-color: #25D366; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
-                        <img src="https://cdn-icons-png.flaticon.com/24/733/733585.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">WhatsApp
+                <td style="padding: 0 4px;">
+                    <a href="https://wa.me/34625541513" target="_blank" style="{btn_css}background-color:#25D366;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/733/733585.png" width="12" height="12" alt="" style="{img_css}">WhatsApp
                     </a>
                 </td>
             </tr>
