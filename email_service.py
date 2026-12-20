@@ -110,6 +110,34 @@ def send_email(to_email, subject, html_body, force_live=False, ics_content=None)
         return False
 
 
+def _email_social_footer() -> str:
+    """Pie común para emails ANyD con iconos y enlaces oficiales de Instagram, Facebook y WhatsApp."""
+    return """
+    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #E2E8F0; text-align: center;">
+        <div style="font-size: 11.5px; color: #64748B; margin-bottom: 10px;">Síguenos o contáctanos directamente</div>
+        <table role="presentation" align="center" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto;">
+            <tr>
+                <td style="padding: 0 5px;">
+                    <a href="https://www.instagram.com/anyd.nutricionistas/" target="_blank" style="display: inline-block; background-color: #E1306C; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/174/174855.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">Instagram
+                    </a>
+                </td>
+                <td style="padding: 0 5px;">
+                    <a href="https://www.facebook.com/anydpage/" target="_blank" style="display: inline-block; background-color: #1877F2; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/733/733547.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">Facebook
+                    </a>
+                </td>
+                <td style="padding: 0 5px;">
+                    <a href="https://wa.me/34625541513" target="_blank" style="display: inline-block; background-color: #25D366; color: #FFFFFF; text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px;">
+                        <img src="https://cdn-icons-png.flaticon.com/24/733/733585.png" width="14" height="14" alt="" style="vertical-align: middle; margin-right: 5px; border: 0;">WhatsApp
+                    </a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    """
+
+
 def _format_spanish_appt_date(appointment_date: str, appointment_time: str, duration_minutes: int) -> str:
     dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -192,8 +220,9 @@ def send_appointment_reservio_style_email(
                 <div><a href="tel:+34625541513" style="color: #0369A1;">+34625541513</a></div>
             </div>
         </div>
-        <div style="padding: 14px 24px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #64748B;">
+        <div style="padding: 14px 24px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #64748B; text-align: center;">
             ANyD Nutricionistas · Román Illescas Quiroga (Col. MAD00274)
+            {_email_social_footer()}
         </div>
     </div>
     """
@@ -224,6 +253,7 @@ def send_purchase_confirmation(to_email, client_name, order_id, tipo_bono, sessi
         <p style="font-size: 14px; color: #7F8C8D;">Si tienes cualquier duda con tu planificación deportiva o clínica, puedes responder a este correo.</p>
         <hr style="border: none; border-top: 1px solid #EAEAEA; margin: 25px 0;">
         <p style="font-size: 12px; color: #BDC3C7; text-align: center;">Román Illescas Quiroga - Col. MAD00274 | ANyD Nutricionistas</p>
+        {_email_social_footer()}
     </div>
     """
     return send_email(to_email, subject, body)
@@ -245,6 +275,7 @@ def send_booking_confirmation(to_email, client_name, appointment_date, appointme
         <p>Te enviaremos un recordatorio <strong>2 días antes</strong> de la cita con las instrucciones previas (recuerda evitar entrenamientos extenuantes o comidas copiosas justo antes de la bioimpedancia si es presencial).</p>
         <hr style="border: none; border-top: 1px solid #EAEAEA; margin: 25px 0;">
         <p style="font-size: 12px; color: #BDC3C7; text-align: center;">Román Illescas Quiroga | ANyD Nutricionistas</p>
+        {_email_social_footer()}
     </div>
     """
     return send_email(to_email, subject, body)
@@ -273,6 +304,7 @@ def send_reminder_48h(to_email, client_name, appointment_date, appointment_time,
         </div>
         <hr style="border: none; border-top: 1px solid #EAEAEA; margin: 25px 0;">
         <p style="font-size: 12px; color: #BDC3C7; text-align: center;">Román Illescas Quiroga - Col. MAD00274 | ANyD Nutricionistas</p>
+        {_email_social_footer()}
     </div>
     """
     return send_email(to_email, subject, body)
