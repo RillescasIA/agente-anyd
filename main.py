@@ -1143,8 +1143,46 @@ def page_admin(
         item["consultation_slots"] = slots
         bonos.append(item)
 
-    # Obtener lista de clientes ordenados por la fecha de su bono más reciente
+    # Obtener lista completa de clientes (para alta de nuevos bonos)
     clients_list = _fetch_clients_ordered_by_bono(cursor)
+
+    # Lista filtrada para el modal de Nueva Reserva:
+    # Solo pacientes con bono en vigor (no caducado/completado y <=10 meses o con prórroga vigente)
+    # o que hayan adquirido un bono en los últimos 6 meses.
+    cutoff_6m = (today_dt - timedelta(days=183)).strftime("%Y-%m-%d")
+    cutoff_10m = (today_dt - timedelta(days=305)).strftime("%Y-%m-%d")
+    eligible_client_ids = set()
+    eligible_client_names = set()
+    for b_item in bonos:
+        pd_iso = (b_item.get("purchase_date") or "").strip()[:10]
+        grace_iso = (b_item.get("expiry_grace_until") or "").strip()[:10]
+        st = (b_item.get("computed_state") or "").lower()
+        is_recent_6m = bool(pd_iso and len(pd_iso) == 10 and pd_iso >= cutoff_6m)
+        is_active_valid = (
+            st not in ("caducado", "completado")
+            and (
+                (pd_iso and len(pd_iso) == 10 and pd_iso >= cutoff_10m)
+                or (grace_iso and len(grace_iso) == 10 and grace_iso >= today_str)
+            )
+        )
+        if is_active_valid or is_recent_6m:
+            if b_item.get("client_id"):
+                eligible_client_ids.add(b_item["client_id"])
+            if b_item.get("client_name"):
+                eligible_client_names.add(b_item["client_name"].strip().lower())
+            for ben in (b_item.get("beneficiaries") or []):
+                if isinstance(ben, dict):
+                    if ben.get("client_id"):
+                        eligible_client_ids.add(ben["client_id"])
+                    if ben.get("client_name"):
+                        eligible_client_names.add(ben["client_name"].strip().lower())
+                elif isinstance(ben, str) and ben.strip():
+                    eligible_client_names.add(ben.strip().lower())
+
+    booking_clients_list = [
+        c for c in clients_list
+        if (c["id"] in eligible_client_ids) or ((c["fullname"] or "").strip().lower() in eligible_client_names)
+    ]
 
     conn.close()
 
@@ -1174,6 +1212,7 @@ def page_admin(
         "bonos": bonos,
         "bonos_slots_json": bonos_slots_json,
         "clients_list": clients_list,
+        "booking_clients_list": booking_clients_list,
         "current_tab": tab,
         "search_query": q or "",
         "is_staging": os.environ.get("ENV") == "staging",
@@ -1250,6 +1289,11 @@ def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
             bg_color = "#E0E7FF"  # Azul pizarra
             border_color = "#A5B4FC"
             text_color = "#3730A3"
+        elif "patrón" in s_lower or "patron" in s_lower:
+            service_title = "Entrega de patrón"
+            bg_color = "#FEF3C7"  # Ámbar entrega de patrón
+            border_color = "#F59E0B"
+            text_color = "#92400E"
         elif "informativa" in s_lower:
             service_title = "Sesión informativa"
             bg_color = "#F1F5F9"  # Gris neutro

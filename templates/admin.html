@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-1">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js">    </script>
     <script>
         // ================= GESTIÓN IMAP, CITAS EN BONOS & ANALÍTICA =================
@@ -1046,8 +1046,51 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-        .mobile-filters-toggle {
+        .mobile-filters-toggle,
+        .mob-agenda-shell {
             display: none;
+        }
+        /* Chips rápidos de hora + horario personalizado en el modal de reserva */
+        .quick-time-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .quick-time-chip {
+            padding: 5px 9px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .quick-time-chip.active {
+            background: #2563EB;
+            border-color: #2563EB;
+            color: #FFFFFF;
+        }
+        .custom-time-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .custom-time-toggle {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px dashed #94A3B8;
+            border-radius: 8px;
+            background: #F8FAFC;
+            color: #1E3A8A;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
         }
         @media (max-width: 1024px) {
             .agenda-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1059,65 +1102,371 @@
                 width: 100%;
                 max-width: 100vw;
                 overflow-x: hidden;
+                background: #FFFFFF !important;
             }
             .agenda-topbar-mini {
-                padding: 0 12px !important;
-                height: 46px !important;
-            }
-            .agenda-topbar-mini .agent-status-chip,
-            .agenda-topbar-mini .anyd-top-btn.copiloto {
                 display: none !important;
             }
             .agenda-workspace {
-                padding: 10px 10px 20px;
-                gap: 10px;
+                padding: 0 0 18px !important;
+                gap: 0 !important;
                 width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
+                background: #FFFFFF;
             }
-            .agenda-title-group h1 { font-size: 18px; }
-            .agenda-subtitle { font-size: 11.5px; }
-            .agenda-header-actions {
+            .agenda-page-header,
+            .agenda-kpi-strip,
+            .mobile-filters-toggle {
+                display: none !important;
+            }
+            .mob-agenda-shell {
+                display: block;
                 width: 100%;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
+                background: #FFFFFF;
             }
-            .agenda-header-actions > :first-child {
-                grid-column: 1 / -1;
+            .mob-agenda-sticky {
+                position: sticky;
+                top: 0;
+                z-index: 40;
+                background: #FFFFFF;
+                border-bottom: 1px solid #E5E7EB;
             }
-            .agenda-header-actions .btn-exec {
-                width: 100%;
-                justify-content: center;
-                padding: 0 10px;
-                font-size: 12.5px;
-                height: 36px;
-            }
-            .agenda-kpi-strip {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            .mob-agenda-topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 14px 8px;
                 gap: 8px;
             }
-            .agenda-kpi-card {
-                padding: 10px 12px;
+            .mob-month-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                border: none;
+                background: transparent;
+                padding: 4px 2px;
+                font-family: inherit;
+                font-size: 20px;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: #111827;
+                cursor: pointer;
             }
-            .agenda-kpi-val { font-size: 19px; }
-            .mobile-filters-toggle {
+            .mob-month-btn svg {
+                width: 16px;
+                height: 16px;
+                color: #4B5563;
+            }
+            .mob-topbar-actions {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                position: relative;
+            }
+            .mob-icon-btn {
+                width: 38px;
+                height: 38px;
+                border: none;
+                border-radius: 10px;
+                background: transparent;
+                color: #374151;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                position: relative;
+            }
+            .mob-icon-btn:active {
+                background: #F3F4F6;
+            }
+            .mob-icon-btn svg {
+                width: 21px;
+                height: 21px;
+            }
+            .mob-filter-dot {
+                display: none;
+                position: absolute;
+                top: 7px;
+                right: 7px;
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #2563EB;
+            }
+            .mob-filter-dot.active {
+                display: block;
+            }
+            .mob-popover-menu {
+                display: none;
+                position: absolute;
+                top: 42px;
+                right: 0;
+                width: 220px;
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+                padding: 6px;
+                z-index: 90;
+            }
+            .mob-popover-menu.open {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .mob-popover-item {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 width: 100%;
-                padding: 9px 12px;
+                padding: 10px 10px;
+                border: none;
+                border-radius: 8px;
+                background: transparent;
+                color: #0F172A;
+                font-family: inherit;
+                font-size: 13.5px;
+                font-weight: 500;
+                text-align: left;
+                text-decoration: none;
+                cursor: pointer;
+            }
+            .mob-popover-item.active {
+                background: #EFF6FF;
+                color: #1D4ED8;
+                font-weight: 600;
+            }
+            .mob-popover-sep {
+                height: 1px;
+                background: #F1F5F9;
+                margin: 4px 6px;
+            }
+            .mob-week-nav-wrap {
+                display: flex;
+                align-items: center;
+                padding: 2px 6px 10px;
+                gap: 2px;
+            }
+            .mob-week-arrow {
+                width: 26px;
+                height: 44px;
+                border: none;
+                background: transparent;
+                color: #9CA3AF;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                flex-shrink: 0;
+                padding: 0;
+            }
+            .mob-week-arrow:active {
+                color: #111827;
+            }
+            .mob-week-strip {
+                flex: 1;
+                display: grid;
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+                text-align: center;
+                gap: 2px;
+            }
+            .mob-day-cell {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+                border: none;
+                background: transparent;
+                padding: 2px 0 4px;
+                cursor: pointer;
+                font-family: inherit;
+            }
+            .mob-day-dow {
+                font-size: 12px;
+                font-weight: 500;
+                color: #374151;
+            }
+            .mob-day-num {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                font-weight: 500;
+                font-variant-numeric: tabular-nums;
+                color: #9CA3AF;
+                transition: background 0.12s ease, color 0.12s ease;
+            }
+            .mob-day-cell.has-events .mob-day-num {
+                color: #1F2937;
+                font-weight: 600;
+            }
+            .mob-day-cell.is-today .mob-day-num {
+                background: #F3F4F6;
+                color: #111827;
+                font-weight: 700;
+            }
+            .mob-day-cell.is-selected .mob-day-num {
+                background: #3B82F6;
+                color: #FFFFFF;
+                font-weight: 700;
+            }
+            .mob-day-dot {
+                width: 4px;
+                height: 4px;
+                border-radius: 50%;
+                background: transparent;
+            }
+            .mob-day-cell.has-events .mob-day-dot {
+                background: #3B82F6;
+            }
+            .mob-day-cell.is-selected .mob-day-dot {
+                background: #2563EB;
+            }
+            .mob-agenda-list {
+                display: flex;
+                flex-direction: column;
                 background: #FFFFFF;
-                border: 1px solid #CBD5E1;
-                border-radius: 10px;
+            }
+            .mob-day-section {
+                border-bottom: 1px solid #E5E7EB;
+                padding: 14px 16px 8px;
+            }
+            .mob-day-heading-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 10px;
+            }
+            .mob-day-heading {
+                font-size: 17px;
+                font-weight: 700;
+                letter-spacing: -0.015em;
+                color: #111827;
+            }
+            .mob-day-add-btn {
+                border: none;
+                background: transparent;
+                color: #2563EB;
                 font-size: 12.5px;
                 font-weight: 600;
-                color: #0F172A;
+                padding: 4px 6px;
                 cursor: pointer;
+            }
+            .mob-empty-day {
+                font-size: 15px;
+                color: #6B7280;
+                padding: 4px 0 12px;
+            }
+            .mob-event-row {
+                display: flex;
+                align-items: stretch;
+                gap: 12px;
+                width: 100%;
+                padding: 11px 0;
+                border: none;
+                border-top: 1px solid #F3F4F6;
+                background: transparent;
+                text-align: left;
+                font-family: inherit;
+                cursor: pointer;
+            }
+            .mob-event-row:first-of-type {
+                border-top: none;
+                padding-top: 4px;
+            }
+            .mob-event-row:active {
+                background: #F8FAFC;
+            }
+            .mob-event-times {
+                width: 46px;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+                font-size: 13.5px;
+                line-height: 1.25;
+                font-variant-numeric: tabular-nums;
+                color: #374151;
+            }
+            .mob-event-times .end-time {
+                color: #6B7280;
+            }
+            .mob-event-bar {
+                width: 3px;
+                border-radius: 3px;
+                flex-shrink: 0;
+                background: #2563EB;
+            }
+            .mob-event-body {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+            }
+            .mob-event-client {
+                font-size: 15.5px;
+                font-weight: 500;
+                color: #111827;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .mob-event-service {
+                font-size: 13.5px;
+                color: #4B5563;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .mob-event-bono-tag {
+                font-size: 11px;
+                font-weight: 600;
+                color: #1D4ED8;
+                background: #EFF6FF;
+                padding: 1px 6px;
+                border-radius: 5px;
+                flex-shrink: 0;
+            }
+            .mob-holiday-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 12px;
+                margin-bottom: 6px;
+                border-radius: 10px;
+                background: #FEF2F2;
+                border: 1px solid #FECACA;
+                color: #991B1B;
+                font-size: 13px;
+                font-weight: 600;
+                width: 100%;
+                text-align: left;
+                cursor: pointer;
+            }
+            /* En móvil, si estamos en modo agenda (defecto), ocultamos FullCalendar y mostramos la vista nativa */
+            .agenda-workspace.mob-mode-agenda .calendar-container {
+                display: none !important;
+            }
+            .agenda-workspace.mob-mode-calendar #mob-agenda-list {
+                display: none !important;
             }
             .agenda-sidebar {
                 display: none;
+                margin: 8px 12px;
                 padding: 12px;
+                border-radius: 12px;
+                border: 1px solid #E2E8F0;
+                background: #F8FAFC;
             }
             .agenda-sidebar.mobile-open {
                 display: flex;
@@ -1128,6 +1477,9 @@
                 width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
             }
             .fc .fc-toolbar.fc-header-toolbar {
                 flex-direction: column;
@@ -1163,13 +1515,13 @@
             }
             #pending-bonos-drawer,
             .copilot-drawer {
-                bottom: 66px !important;
+                bottom: 68px !important;
                 right: 8px !important;
                 left: 8px !important;
                 width: auto !important;
                 max-width: none !important;
-                height: calc(100vh - 130px) !important;
-                max-height: calc(100vh - 130px) !important;
+                height: calc(100vh - 134px) !important;
+                max-height: calc(100vh - 134px) !important;
             }
             .modal-overlay {
                 padding: 10px;
@@ -2703,7 +3055,69 @@
             </div>
         </div>
         {% else %}
-        <div class="agenda-workspace">
+        <div class="agenda-workspace mob-mode-agenda" id="agenda-workspace-root">
+            <!-- VISTA MÓVIL NATIVA ESTILO RESERVIO (solo <= 768px) -->
+            <section class="mob-agenda-shell" id="mobile-reservio-agenda" aria-label="Agenda móvil">
+                <div class="mob-agenda-sticky">
+                    <div class="mob-agenda-topbar">
+                        <div style="position:relative; display:flex; align-items:center; gap:6px;">
+                            <button type="button" class="mob-month-btn" onclick="openMobileDatePicker()" id="mob-month-btn">
+                                <span id="mob-month-label">Diciembre</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <input type="date" id="mob-date-jump" style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;" onchange="jumpMobileToDate(this.value)">
+                        </div>
+                        <div class="mob-topbar-actions">
+                            <button type="button" class="mob-icon-btn" onclick="jumpMobileToToday()" title="Ir a hoy" aria-label="Ir a hoy" style="font-size:12px; font-weight:700; width:auto; padding:0 9px; color:#2563EB;">
+                                Hoy
+                            </button>
+                            <button type="button" class="mob-icon-btn" onclick="toggleMobileAgendaFilters()" title="Filtrar por centro o servicio" aria-label="Filtros">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                                <span class="mob-filter-dot" id="mob-filter-active-dot"></span>
+                            </button>
+                            <button type="button" class="mob-icon-btn" onclick="toggleMobileMorePopover(event)" title="Más opciones" aria-label="Más opciones">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                            </button>
+                            <div class="mob-popover-menu" id="mob-more-popover">
+                                <button type="button" class="mob-popover-item active" id="mob-opt-agenda" onclick="setMobileAgendaMode('agenda')">
+                                    <span>Vista Agenda</span><span>Lista</span>
+                                </button>
+                                <button type="button" class="mob-popover-item" id="mob-opt-day" onclick="setMobileAgendaMode('timeGridDay')">
+                                    <span>Vista Día</span><span>Horas</span>
+                                </button>
+                                <button type="button" class="mob-popover-item" id="mob-opt-week" onclick="setMobileAgendaMode('timeGridWeek')">
+                                    <span>Vista Semana</span><span>7 días</span>
+                                </button>
+                                <div class="mob-popover-sep"></div>
+                                <button type="button" class="mob-popover-item" onclick="closeMobileMorePopover(); openBlockDayModal();">
+                                    <span>Bloquear día / festivo</span>
+                                </button>
+                                <button type="button" class="mob-popover-item" onclick="closeMobileMorePopover(); openGcalModal();">
+                                    <span>Google Calendar</span>
+                                </button>
+                                <a href="/nuevo-paciente" class="mob-popover-item" onclick="closeMobileMorePopover()">
+                                    <span>Alta paciente 360°</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mob-week-nav-wrap" id="mob-week-touch-area">
+                        <button type="button" class="mob-week-arrow" onclick="shiftMobileWeek(-7)" aria-label="Semana anterior">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <div class="mob-week-strip" id="mob-week-strip"></div>
+                        <button type="button" class="mob-week-arrow" onclick="shiftMobileWeek(7)" aria-label="Semana siguiente">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mob-agenda-list" id="mob-agenda-list">
+                    <div style="padding:28px 16px; text-align:center; color:#64748B; font-size:14px;">Cargando citas...</div>
+                </div>
+            </section>
+
             <!-- CABECERA EJECUTIVA -->
             <div class="agenda-page-header">
                 <div class="agenda-title-group">
@@ -3195,7 +3609,7 @@
                 </div>
                 <div class="modal-field">
                     <label for="m-time">Hora:</label>
-                    <select id="m-time" class="modal-select">
+                    <select id="m-time" class="modal-select" onchange="syncQuickTimeChipsFromSelect()">
                         <option value="10:00">10:00</option>
                         <option value="10:30">10:30</option>
                         <option value="11:00">11:00</option>
@@ -3214,6 +3628,25 @@
                         <option value="19:30">19:30</option>
                         <option value="20:00">20:00</option>
                     </select>
+                </div>
+            </div>
+            <div class="modal-field" style="margin-top:-6px;">
+                <div class="quick-time-grid" id="m-quick-times">
+                    <button type="button" class="quick-time-chip" data-t="10:00" onclick="pickQuickTime('10:00')">10:00</button>
+                    <button type="button" class="quick-time-chip" data-t="11:00" onclick="pickQuickTime('11:00')">11:00</button>
+                    <button type="button" class="quick-time-chip" data-t="12:00" onclick="pickQuickTime('12:00')">12:00</button>
+                    <button type="button" class="quick-time-chip" data-t="16:30" onclick="pickQuickTime('16:30')">16:30</button>
+                    <button type="button" class="quick-time-chip" data-t="17:00" onclick="pickQuickTime('17:00')">17:00</button>
+                    <button type="button" class="quick-time-chip" data-t="17:30" onclick="pickQuickTime('17:30')">17:30</button>
+                    <button type="button" class="quick-time-chip" data-t="18:00" onclick="pickQuickTime('18:00')">18:00</button>
+                    <button type="button" class="quick-time-chip" data-t="18:30" onclick="pickQuickTime('18:30')">18:30</button>
+                    <button type="button" class="quick-time-chip" data-t="19:00" onclick="pickQuickTime('19:00')">19:00</button>
+                    <button type="button" class="quick-time-chip" data-t="19:30" onclick="pickQuickTime('19:30')">19:30</button>
+                    <button type="button" class="quick-time-chip" data-t="20:00" onclick="pickQuickTime('20:00')">20:00</button>
+                </div>
+                <div class="custom-time-row">
+                    <button type="button" class="custom-time-toggle" onclick="toggleCustomTimeInput()">Seleccionar horario personalizado</button>
+                    <input type="time" id="m-custom-time" class="modal-input" style="display:none; width:126px;" onchange="applyCustomTimeValue(this.value)">
                 </div>
             </div>
 
@@ -3662,11 +4095,399 @@
                 },
                 eventResize: async function(info) {
                     await handleReschedule(info);
+                },
+                eventsSet: function() {
+                    if (window.innerWidth <= 768 && typeof loadMobileAgendaEvents === 'function') {
+                        loadMobileAgendaEvents();
+                    }
                 }
             });
 
             calendar.render();
+            initMobileReservioAgenda();
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('new') === '1') {
+                    openNewBookingModal();
+                }
+            } catch (e) {}
         });
+
+        /* =====================================================================
+           AGENDA MÓVIL NATIVA ESTILO RESERVIO (TIRA SEMANAL + LISTA POR DÍA)
+           ===================================================================== */
+        const MOB_MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+        const MOB_DAYS_SHORT_ES = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+        const MOB_DAYS_FULL_ES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+        let mobSelectedDate = new Date();
+        mobSelectedDate.setHours(0, 0, 0, 0);
+        let mobAgendaCache = [];
+        let mobAgendaMode = 'agenda';
+
+        function mobToIsoDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function mobParseIso(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function mobAddDays(d, n) {
+            const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+            return c;
+        }
+
+        function mobGetMonday(d) {
+            const dow = d.getDay();
+            const diff = dow === 0 ? -6 : 1 - dow;
+            return mobAddDays(d, diff);
+        }
+
+        function mobEscapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        }
+
+        function mobPassesFilters(ev) {
+            const ep = ev.extendedProps || {};
+            if (ep.is_holiday) return true;
+            const srv = String(ep.service || '').toLowerCase();
+            const mod = String(ep.modality || '').toLowerCase();
+            if (window._agendaPersonalFilter) {
+                if (window._agendaPersonalFilter === 'catedral' && !srv.includes('catedral')) return false;
+                if (window._agendaPersonalFilter === 'tracius' && !srv.includes('tracius')) return false;
+                if (window._agendaPersonalFilter === 'anyd' && (srv.includes('catedral') || srv.includes('tracius'))) return false;
+            }
+            if (window._agendaServiceFilter) {
+                if (window._agendaServiceFilter === 'online' && !srv.includes('online') && !mod.includes('online')) return false;
+                else if (window._agendaServiceFilter !== 'online' && !srv.includes(window._agendaServiceFilter)) return false;
+            }
+            return true;
+        }
+
+        function mobColorForEvent(ev) {
+            const ep = ev.extendedProps || {};
+            const srv = String(ep.service || '').toLowerCase();
+            const mod = String(ep.modality || '').toLowerCase();
+            if (srv.includes('patrón') || srv.includes('patron')) return '#D97706';
+            if (srv.includes('online') || mod.includes('online')) return '#2563EB';
+            if (srv.includes('clínica') || srv.includes('clinica')) return '#0D9488';
+            if (srv.includes('catedral')) return '#7C3AED';
+            if (srv.includes('tracius')) return '#E11D48';
+            return '#0284C7';
+        }
+
+        function initMobileReservioAgenda() {
+            const strip = document.getElementById('mob-week-strip');
+            if (!strip) return;
+            renderMobileWeekStrip();
+            loadMobileAgendaEvents();
+
+            // Swipe horizontal en la tira semanal
+            const touchArea = document.getElementById('mob-week-touch-area');
+            let startX = null;
+            if (touchArea) {
+                touchArea.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+                touchArea.addEventListener('touchend', e => {
+                    if (startX === null) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    startX = null;
+                    if (Math.abs(dx) > 45) shiftMobileWeek(dx < 0 ? 7 : -7);
+                }, { passive: true });
+            }
+            document.addEventListener('click', (e) => {
+                const pop = document.getElementById('mob-more-popover');
+                if (pop && pop.classList.contains('open') && !e.target.closest('.mob-topbar-actions')) {
+                    pop.classList.remove('open');
+                }
+            });
+        }
+
+        function renderMobileWeekStrip() {
+            const strip = document.getElementById('mob-week-strip');
+            const monthLabel = document.getElementById('mob-month-label');
+            const dateJump = document.getElementById('mob-date-jump');
+            if (!strip) return;
+
+            if (monthLabel) monthLabel.textContent = MOB_MONTHS_ES[mobSelectedDate.getMonth()];
+            if (dateJump) dateJump.value = mobToIsoDate(mobSelectedDate);
+
+            const monday = mobGetMonday(mobSelectedDate);
+            const todayIso = mobToIsoDate(new Date());
+            const selIso = mobToIsoDate(mobSelectedDate);
+
+            const daysWithEvents = new Set();
+            mobAgendaCache.forEach(ev => {
+                if (!mobPassesFilters(ev)) return;
+                const ep = ev.extendedProps || {};
+                if (ep.is_holiday) return;
+                const dIso = (ep.date || String(ev.start || '').substring(0, 10));
+                if (dIso) daysWithEvents.add(dIso);
+            });
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const dayObj = mobAddDays(monday, i);
+                const iso = mobToIsoDate(dayObj);
+                const cls = ['mob-day-cell'];
+                if (iso === selIso) cls.push('is-selected');
+                if (iso === todayIso) cls.push('is-today');
+                if (daysWithEvents.has(iso)) cls.push('has-events');
+                html += `<button type="button" class="${cls.join(' ')}" onclick="selectMobileDay('${iso}')">
+                    <span class="mob-day-dow">${MOB_DAYS_SHORT_ES[i]}</span>
+                    <span class="mob-day-num">${dayObj.getDate()}</span>
+                    <span class="mob-day-dot"></span>
+                </button>`;
+            }
+            strip.innerHTML = html;
+        }
+
+        async function loadMobileAgendaEvents() {
+            const listEl = document.getElementById('mob-agenda-list');
+            if (!listEl) return;
+            const monday = mobGetMonday(mobSelectedDate);
+            const startIso = mobToIsoDate(monday);
+            const endIso = mobToIsoDate(mobAddDays(monday, 20));
+            try {
+                const res = await fetch(`/api/calendar/events?start=${startIso}&end=${endIso}`);
+                if (!res.ok) return;
+                mobAgendaCache = await res.json();
+                renderMobileWeekStrip();
+                renderMobileAgendaList();
+            } catch (e) {}
+        }
+
+        function mobDaySectionTitle(dayObj, todayIso, tomorrowIso) {
+            const iso = mobToIsoDate(dayObj);
+            if (iso === todayIso) return 'Hoy';
+            if (iso === tomorrowIso) return 'Mañana';
+            const dow = MOB_DAYS_FULL_ES[dayObj.getDay()];
+            const mon = MOB_MONTHS_ES[dayObj.getMonth()].toLowerCase();
+            return `${dow}, ${dayObj.getDate()} ${mon} ${dayObj.getFullYear()}`;
+        }
+
+        function renderMobileAgendaList() {
+            const listEl = document.getElementById('mob-agenda-list');
+            if (!listEl) return;
+
+            const filterDot = document.getElementById('mob-filter-active-dot');
+            if (filterDot) {
+                filterDot.classList.toggle('active', Boolean(window._agendaPersonalFilter || window._agendaServiceFilter));
+            }
+
+            const now = new Date();
+            const todayIso = mobToIsoDate(now);
+            const tomorrowIso = mobToIsoDate(mobAddDays(now, 1));
+
+            // Agrupar eventos visibles por fecha ISO
+            const byDate = {};
+            const holidaysByDate = {};
+            mobAgendaCache.forEach((ev, idx) => {
+                if (!mobPassesFilters(ev)) return;
+                const ep = ev.extendedProps || {};
+                const dIso = (ep.date || String(ev.start || '').substring(0, 10));
+                if (!dIso) return;
+                if (ep.is_holiday) {
+                    if (!holidaysByDate[dIso]) holidaysByDate[dIso] = [];
+                    holidaysByDate[dIso].push({ ev, idx });
+                } else {
+                    if (!byDate[dIso]) byDate[dIso] = [];
+                    byDate[dIso].push({ ev, idx });
+                }
+            });
+
+            // Mostrar día seleccionado + próximos 7 días con contenido (mínimo 3 días consecutivos para contexto inmediato como Reservio)
+            let html = '';
+            for (let offset = 0; offset < 10; offset++) {
+                const dayObj = mobAddDays(mobSelectedDate, offset);
+                const iso = mobToIsoDate(dayObj);
+                const dayEvents = (byDate[iso] || []).sort((a, b) => String(a.ev.start || '').localeCompare(String(b.ev.start || '')));
+                const dayHolidays = holidaysByDate[iso] || [];
+                if (offset >= 3 && dayEvents.length === 0 && dayHolidays.length === 0) continue;
+
+                const heading = mobDaySectionTitle(dayObj, todayIso, tomorrowIso);
+                html += `<div class="mob-day-section">
+                    <div class="mob-day-heading-row">
+                        <div class="mob-day-heading">${mobEscapeHtml(heading)}</div>
+                        <button type="button" class="mob-day-add-btn" onclick="openNewBookingModalWithSlot('${iso}')">+ Cita</button>
+                    </div>`;
+
+                dayHolidays.forEach(({ ev, idx }) => {
+                    const ep = ev.extendedProps || {};
+                    html += `<button type="button" class="mob-holiday-row" onclick="openMobileAgendaItem(${idx})">
+                        <span>🔒 ${mobEscapeHtml(ep.holiday_name || ev.title || 'Día bloqueado')}</span>
+                        <span style="font-size:11px; opacity:0.8;">Editar</span>
+                    </button>`;
+                });
+
+                if (dayEvents.length === 0 && dayHolidays.length === 0) {
+                    html += `<div class="mob-empty-day">No hay eventos</div>`;
+                } else {
+                    dayEvents.forEach(({ ev, idx }) => {
+                        const ep = ev.extendedProps || {};
+                        const startT = String(ev.start || '').length >= 16 ? String(ev.start).substring(11, 16) : (ep.time || '10:00');
+                        const endT = String(ev.end || '').length >= 16 ? String(ev.end).substring(11, 16) : '';
+                        const barColor = mobColorForEvent(ev);
+                        const clientName = ep.client_name || ev.title || 'Paciente';
+                        const serviceName = ep.service || 'Anyd Nutrición Deportiva';
+                        const bonoBadge = ep.bono_order_id ? `<span class="mob-event-bono-tag">#${mobEscapeHtml(ep.bono_order_id)}</span>` : '';
+                        html += `<button type="button" class="mob-event-row" onclick="openMobileAgendaItem(${idx})">
+                            <div class="mob-event-times">
+                                <span>${mobEscapeHtml(startT)}</span>
+                                ${endT ? `<span class="end-time">${mobEscapeHtml(endT)}</span>` : ''}
+                            </div>
+                            <div class="mob-event-bar" style="background:${barColor};"></div>
+                            <div class="mob-event-body">
+                                <div class="mob-event-client">${mobEscapeHtml(clientName)}</div>
+                                <div class="mob-event-service">
+                                    <span>${mobEscapeHtml(serviceName)}</span>
+                                    ${bonoBadge}
+                                </div>
+                            </div>
+                        </button>`;
+                    });
+                }
+                html += `</div>`;
+            }
+            listEl.innerHTML = html;
+        }
+
+        function openMobileAgendaItem(idx) {
+            const ev = mobAgendaCache[idx];
+            if (!ev) return;
+            const ep = ev.extendedProps || {};
+            if (ep.is_holiday) {
+                const dateStr = String(ev.start || '').substring(0, 10);
+                const rawId = String(ev.id || '').replace('holiday_', '');
+                const numId = ep.holiday_id || ((!isNaN(rawId) && rawId !== '') ? parseInt(rawId) : null);
+                openBlockDayModal(dateStr, {
+                    id: numId,
+                    date: dateStr,
+                    name: ep.holiday_name || ev.title,
+                    scope: ep.scope || 'Bloqueo Clínica',
+                    color: ep.color || ''
+                });
+                return;
+            }
+            openEventModal({
+                id: ev.id,
+                title: ev.title,
+                startStr: ev.start,
+                extendedProps: ep
+            });
+        }
+
+        function selectMobileDay(iso) {
+            mobSelectedDate = mobParseIso(iso);
+            renderMobileWeekStrip();
+            renderMobileAgendaList();
+            if (calendar && mobAgendaMode !== 'agenda') {
+                calendar.gotoDate(iso);
+            }
+        }
+
+        function shiftMobileWeek(deltaDays) {
+            mobSelectedDate = mobAddDays(mobSelectedDate, deltaDays);
+            renderMobileWeekStrip();
+            loadMobileAgendaEvents();
+            if (calendar && mobAgendaMode !== 'agenda') {
+                calendar.gotoDate(mobToIsoDate(mobSelectedDate));
+            }
+        }
+
+        function jumpMobileToToday() {
+            mobSelectedDate = new Date();
+            mobSelectedDate.setHours(0, 0, 0, 0);
+            renderMobileWeekStrip();
+            loadMobileAgendaEvents();
+            if (calendar) calendar.today();
+        }
+
+        function openMobileDatePicker() {
+            const inp = document.getElementById('mob-date-jump');
+            if (!inp) return;
+            if (typeof inp.showPicker === 'function') {
+                inp.showPicker();
+            } else {
+                inp.click();
+            }
+        }
+
+        function jumpMobileToDate(iso) {
+            if (!iso) return;
+            mobSelectedDate = mobParseIso(iso);
+            renderMobileWeekStrip();
+            loadMobileAgendaEvents();
+            if (calendar) calendar.gotoDate(iso);
+        }
+
+        function toggleMobileMorePopover(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('mob-more-popover')?.classList.toggle('open');
+        }
+
+        function closeMobileMorePopover() {
+            document.getElementById('mob-more-popover')?.classList.remove('open');
+        }
+
+        function setMobileAgendaMode(mode) {
+            mobAgendaMode = mode;
+            const root = document.getElementById('agenda-workspace-root');
+            document.getElementById('mob-opt-agenda')?.classList.toggle('active', mode === 'agenda');
+            document.getElementById('mob-opt-day')?.classList.toggle('active', mode === 'timeGridDay');
+            document.getElementById('mob-opt-week')?.classList.toggle('active', mode === 'timeGridWeek');
+            if (root) {
+                root.classList.toggle('mob-mode-agenda', mode === 'agenda');
+                root.classList.toggle('mob-mode-calendar', mode !== 'agenda');
+            }
+            if (mode !== 'agenda' && calendar) {
+                calendar.changeView(mode, mobToIsoDate(mobSelectedDate));
+                setTimeout(() => calendar.updateSize(), 40);
+            } else {
+                loadMobileAgendaEvents();
+            }
+            closeMobileMorePopover();
+        }
+
+        window.openNewBookingForSelectedMobileDay = function() {
+            openNewBookingModalWithSlot(mobToIsoDate(mobSelectedDate));
+        };
+
+        function pickQuickTime(hhmm) {
+            const sel = document.getElementById('m-time');
+            if (sel) {
+                let exists = Array.from(sel.options).some(o => o.value === hhmm);
+                if (!exists) sel.add(new Option(hhmm, hhmm, true, true));
+                sel.value = hhmm;
+            }
+            syncQuickTimeChipsFromSelect();
+        }
+
+        function syncQuickTimeChipsFromSelect() {
+            const val = document.getElementById('m-time')?.value || '';
+            document.querySelectorAll('#m-quick-times .quick-time-chip').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.t === val);
+            });
+        }
+
+        function toggleCustomTimeInput() {
+            const inp = document.getElementById('m-custom-time');
+            if (!inp) return;
+            const show = inp.style.display === 'none';
+            inp.style.display = show ? 'block' : 'none';
+            if (show) {
+                inp.value = document.getElementById('m-time')?.value || '17:00';
+                inp.focus();
+            }
+        }
+
+        function applyCustomTimeValue(val) {
+            if (!val) return;
+            pickQuickTime(val.substring(0, 5));
+        }
 
         window._agendaPersonalFilter = '';
         window._agendaServiceFilter = '';
@@ -3683,12 +4504,16 @@
             document.querySelectorAll('#agenda-personal-filters .filter-item').forEach(i => i.classList.remove('active-filter'));
             if (el) el.classList.add('active-filter');
             if (calendar) calendar.rerenderEvents();
+            renderMobileWeekStrip();
+            renderMobileAgendaList();
         }
         function setAgendaServiceFilter(val, el) {
             window._agendaServiceFilter = val || '';
             document.querySelectorAll('#agenda-service-filters .filter-item').forEach(i => i.classList.remove('active-filter'));
             if (el) el.classList.add('active-filter');
             if (calendar) calendar.rerenderEvents();
+            renderMobileWeekStrip();
+            renderMobileAgendaList();
         }
 
         // Conversión segura de Date a formato YYYY-MM-DD y HH:MM local (evita desfase UTC)
@@ -5598,6 +6423,7 @@
             document.getElementById('m-selected-bono-id').value = '';
             const infoBox = document.getElementById('m-client-info-box');
             if (infoBox) infoBox.style.display = 'none';
+            if (typeof syncQuickTimeChipsFromSelect === 'function') syncQuickTimeChipsFromSelect();
             modal.classList.remove('hidden');
         }
 
@@ -5616,6 +6442,7 @@
                     }
                     timeSel.value = hhmm;
                 }
+                if (typeof syncQuickTimeChipsFromSelect === 'function') syncQuickTimeChipsFromSelect();
             } else {
                 document.getElementById('m-date').value = dateStr.substring(0, 10);
             }
