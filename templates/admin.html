@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261219-2">
+    <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-1">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js">    </script>
     <script>
         // ================= GESTIÓN IMAP, CITAS EN BONOS & ANALÍTICA =================
@@ -928,12 +928,12 @@
             min-height: 760px;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
 
         /* FULLCALENDAR 6 - ESTILO CLÍNICO NÍTIDO CON COLORES FUNCIONALES */
         .fc {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-            height: 100% !important;
         }
         .fc .fc-toolbar.fc-header-toolbar { margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
         .fc-toolbar-title {
@@ -1046,9 +1046,142 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .mobile-filters-toggle {
+            display: none;
+        }
         @media (max-width: 1024px) {
             .agenda-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .agenda-shell { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .anyd-main-col,
+            .app-body {
+                width: 100%;
+                max-width: 100vw;
+                overflow-x: hidden;
+            }
+            .agenda-topbar-mini {
+                padding: 0 12px !important;
+                height: 46px !important;
+            }
+            .agenda-topbar-mini .agent-status-chip,
+            .agenda-topbar-mini .anyd-top-btn.copiloto {
+                display: none !important;
+            }
+            .agenda-workspace {
+                padding: 10px 10px 20px;
+                gap: 10px;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+            .agenda-title-group h1 { font-size: 18px; }
+            .agenda-subtitle { font-size: 11.5px; }
+            .agenda-header-actions {
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .agenda-header-actions > :first-child {
+                grid-column: 1 / -1;
+            }
+            .agenda-header-actions .btn-exec {
+                width: 100%;
+                justify-content: center;
+                padding: 0 10px;
+                font-size: 12.5px;
+                height: 36px;
+            }
+            .agenda-kpi-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .agenda-kpi-card {
+                padding: 10px 12px;
+            }
+            .agenda-kpi-val { font-size: 19px; }
+            .mobile-filters-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 9px 12px;
+                background: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 10px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: #0F172A;
+                cursor: pointer;
+            }
+            .agenda-sidebar {
+                display: none;
+                padding: 12px;
+            }
+            .agenda-sidebar.mobile-open {
+                display: flex;
+            }
+            .calendar-container {
+                min-height: 0;
+                padding: 10px 8px;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+            .fc .fc-toolbar.fc-header-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+            .fc .fc-toolbar-chunk:first-child {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .fc .fc-toolbar-chunk:last-child {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 6px;
+                flex-wrap: nowrap;
+            }
+            .fc-toolbar-title {
+                font-size: 15px !important;
+            }
+            .fc-button-primary {
+                padding: 5px 8px !important;
+                font-size: 11.5px !important;
+            }
+            .fc-timegrid-slot { height: 30px !important; }
+            .fc .fc-timegrid-axis { width: 42px !important; }
+            .fc .fc-timegrid-slot-label-cushion { font-size: 11px !important; padding: 0 4px !important; }
+            .copilot-fab,
+            #btn-pending-bonos-fab {
+                display: none !important;
+            }
+            #pending-bonos-drawer,
+            .copilot-drawer {
+                bottom: 66px !important;
+                right: 8px !important;
+                left: 8px !important;
+                width: auto !important;
+                max-width: none !important;
+                height: calc(100vh - 130px) !important;
+                max-height: calc(100vh - 130px) !important;
+            }
+            .modal-overlay {
+                padding: 10px;
+            }
+            .modal-box {
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: calc(100vh - 82px) !important;
+                overflow-y: auto !important;
+                padding: 16px !important;
+                border-radius: 14px !important;
+            }
         }
 
         /* TOAST NOTIFICATIONS FLOTANTES */
@@ -1421,7 +1554,7 @@
     {% set active_nav = 'reservas' %}
     {% include '_shell_sidebar.html' %}
     <div class="anyd-main-col">
-        <div style="height:52px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div class="agenda-topbar-mini" style="height:52px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <div style="display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted-foreground);">
                 <span style="font-weight:600; color:var(--foreground);">ANyD Studio</span>
                 <span>/</span>
@@ -2633,8 +2766,12 @@
             </div>
 
             <!-- CUERPO 2 COLUMNAS: FILTROS + CALENDARIO -->
+            <button type="button" class="mobile-filters-toggle" onclick="toggleMobileAgendaFilters()">
+                <span>Filtros de centro, servicio y bloqueos</span>
+                <span id="mobile-filters-arrow">Mostrar ▾</span>
+            </button>
             <div class="agenda-shell">
-                <aside class="agenda-sidebar">
+                <aside class="agenda-sidebar" id="agenda-sidebar-panel">
                     <div>
                         <div class="sidebar-section-title">Personal</div>
                         <ul class="filter-list" id="agenda-personal-filters">
@@ -2982,14 +3119,19 @@
             <h2 class="modal-title">+ Agendar Nueva Consulta</h2>
             
             <div class="modal-field">
-                <label for="m-client-select">Deportista (ordenados por compra de bono reciente):</label>
+                <label for="m-client-select">Deportista con bono en vigor o últimos 6 meses ({{ booking_clients_list|length }}):</label>
                 <select id="m-client-select" class="modal-input" style="margin-bottom:6px;" onchange="onBookingClientSelectChange(this.value)">
-                    <option value="">-- Seleccionar de la lista (últimos bonos primero) --</option>
-                    {% for c in clients_list %}
+                    <option value="">-- Seleccionar de la lista (bono activo o últimos 6 meses) --</option>
+                    {% for c in booking_clients_list %}
                     <option value="{{ c.fullname }}">{{ c.fullname }}{% if c.last_bono_date %} · Bono {{ c.last_bono_date }}{% endif %}{% if c.phone %} ({{ c.phone }}){% endif %}</option>
                     {% endfor %}
                 </select>
-                <input type="text" id="m-client-name" list="clients-datalist" class="modal-input" placeholder="O escribe para buscar / añadir nuevo deportista..." required oninput="onBookingClientInput()" onchange="onBookingClientChange()">
+                <input type="text" id="m-client-name" list="booking-clients-datalist" class="modal-input" placeholder="O escribe para buscar / añadir nuevo deportista..." required oninput="onBookingClientInput()" onchange="onBookingClientChange()">
+                <datalist id="booking-clients-datalist">
+                    {% for c in booking_clients_list %}
+                    <option value="{{ c.fullname }}">{{ c.email }}{% if c.phone %} ({{ c.phone }}){% endif %}{% if c.last_bono_date %} · Bono {{ c.last_bono_date }}{% endif %}</option>
+                    {% endfor %}
+                </datalist>
                 <datalist id="clients-datalist">
                     {% for c in clients_list %}
                     <option value="{{ c.fullname }}">{{ c.email }}{% if c.phone %} ({{ c.phone }}){% endif %}{% if c.last_bono_date %} · Bono {{ c.last_bono_date }}{% endif %}</option>
@@ -3363,9 +3505,12 @@
             const calendarEl = document.getElementById('calendar');
             if (!calendarEl) return;
 
+            const isMobileViewport = window.innerWidth <= 768;
             calendar = new FullCalendar.Calendar(calendarEl, {
                 locale: 'es',
-                initialView: 'timeGridWeek',
+                initialView: isMobileViewport ? 'timeGridDay' : 'timeGridWeek',
+                height: 'auto',
+                contentHeight: 'auto',
                 firstDay: 1, // Lunes como en Reservio
                 allDaySlot: false,
                 displayEventTime: false,
@@ -3525,6 +3670,14 @@
 
         window._agendaPersonalFilter = '';
         window._agendaServiceFilter = '';
+        function toggleMobileAgendaFilters() {
+            const panel = document.getElementById('agenda-sidebar-panel');
+            const arrow = document.getElementById('mobile-filters-arrow');
+            if (!panel) return;
+            const open = panel.classList.toggle('mobile-open');
+            if (arrow) arrow.textContent = open ? 'Ocultar ▴' : 'Mostrar ▾';
+        }
+
         function setAgendaPersonalFilter(val, el) {
             window._agendaPersonalFilter = val || '';
             document.querySelectorAll('#agenda-personal-filters .filter-item').forEach(i => i.classList.remove('active-filter'));

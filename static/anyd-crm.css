@@ -2111,6 +2111,16 @@ tr.bono-row {
   .anyd-app-shell {
     flex-direction: column;
     padding-bottom: 64px;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .anyd-main-col,
+  .anyd-main-canvas {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    overflow-x: hidden;
   }
   .anyd-sidebar-nav {
     position: fixed;
