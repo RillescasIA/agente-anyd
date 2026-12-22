@@ -142,7 +142,9 @@ def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = N
 
 def find_existing_client_preview(conn: sqlite3.Connection, client_name: str, email: Optional[str] = None, phone: Optional[str] = None) -> Dict[str, Any]:
     """Comprueba sin modificar la BD si el comprador/paciente ya existe en clients."""
-    row, reason = _find_existing_client_row(conn.cursor(), client_name, email, phone)
+    cursor = conn.cursor()
+    cursor.row_factory = sqlite3.Row
+    row, reason = _find_existing_client_row(cursor, client_name, email, phone)
     if row:
         return {
             "client_exists": True,

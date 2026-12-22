@@ -759,6 +759,7 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
 
     try:
         conn_known = sqlite3.connect(get_db_path())
+        conn_known.row_factory = sqlite3.Row
         known_ids = get_known_order_ids(conn_known)
 
         mail = imaplib.IMAP4_SSL(cfg["imap_server"], cfg["imap_port"])
@@ -781,11 +782,27 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
         msg_ids = messages[0].split() if (status == "OK" and messages[0]) else []
         recent_ids = msg_ids[-max_messages:] if len(msg_ids) > max_messages else msg_ids
 
-        seen_in_this_run = set()
+        def _parsed_quality(p):
+            score = 0
+            cname = (p.get("client_name") or "").strip()
+            if cname and not cname.lower().startswith("cliente pedido #"):
+                score += 10
+            if (p.get("product_raw") or "").strip():
+                score += 6
+            if (p.get("email") or "").strip():
+                score += 2
+            if (p.get("phone") or "").strip():
+                score += 2
+            if p.get("discount"):
+                score += 1
+            return score
 
-        # Procesar en orden cronológico (más antiguo a más reciente dentro de la ventana)
+        # Primera pasada: parsear candidatos nuevos y elegir el correo más completo por order_id
+        # (WooCommerce a veces genera 2 correos para el mismo pedido: uno resumido y el oficial completo)
+        candidates_by_oid = {}
+        candidate_order = []
+
         for msg_id in recent_ids:
-            # Optimización: leer solo Subject primero para saltar rápido pedidos ya conocidos o cancelados
             res_hdr, hdr_data = mail.fetch(msg_id, "(BODY.PEEK[HEADER.FIELDS (SUBJECT DATE)])")
             if res_hdr != "OK" or not hdr_data or not isinstance(hdr_data[0], tuple):
                 continue
@@ -805,7 +822,7 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
                 if quick_oid in cancelled_ids:
                     skipped_cancelled += 1
                     continue
-                if quick_oid in known_ids or quick_oid in seen_in_this_run:
+                if quick_oid in known_ids:
                     skipped_existing += 1
                     continue
 
@@ -834,12 +851,35 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
                 if oid in cancelled_ids:
                     skipped_cancelled += 1
                     continue
-                if oid in known_ids or oid in seen_in_this_run:
+                if oid in known_ids:
                     skipped_existing += 1
                     continue
 
-                seen_in_this_run.add(oid)
+                q_new = _parsed_quality(parsed)
+                if oid not in candidates_by_oid:
+                    candidates_by_oid[oid] = {
+                        "parsed": parsed,
+                        "quality": q_new,
+                        "msg_ids": [msg_id],
+                        "subject": subject,
+                    }
+                    candidate_order.append(oid)
+                else:
+                    candidates_by_oid[oid]["msg_ids"].append(msg_id)
+                    if q_new > candidates_by_oid[oid]["quality"]:
+                        candidates_by_oid[oid]["parsed"] = parsed
+                        candidates_by_oid[oid]["quality"] = q_new
+                        candidates_by_oid[oid]["subject"] = subject
+            except Exception as e:
+                errors.append({"error": str(e), "subject": subject})
+                print(f"[IMAP] Error parseando correo '{subject}': {e}")
 
+        # Segunda pasada: procesar cada pedido nuevo único con su correo más completo
+        for oid in candidate_order:
+            entry = candidates_by_oid[oid]
+            parsed = entry["parsed"]
+            subject = entry["subject"]
+            try:
                 if dry_run:
                     client_info = crm_manager.find_existing_client_preview(
                         conn_known,
@@ -862,7 +902,8 @@ def scan_imap_orders(mark_as_read=False, max_messages=35, dry_run=False):
                     else:
                         skipped_existing += 1
                     if mark_as_read:
-                        mail.store(msg_id, "+FLAGS", "\\Seen")
+                        for mid in entry["msg_ids"]:
+                            mail.store(mid, "+FLAGS", "\\Seen")
             except Exception as e:
                 errors.append({"error": str(e), "subject": subject})
                 print(f"[IMAP] Error procesando correo '{subject}': {e}")
