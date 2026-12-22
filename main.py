@@ -1220,6 +1220,21 @@ def page_admin(
         "active_excel_path": excel_manager.EXCEL_PATH
     })
 
+@app.get("/api/appointments/breakdown")
+def api_appointments_breakdown(
+    scope: str = "month",
+    year: Optional[int] = None,
+    month: Optional[int] = None,
+):
+    """Devuelve el desglose de consultas por tipo de servicio, modalidad y centro."""
+    return finance_engine.build_appointments_breakdown(
+        db_path=DB_PATH,
+        scope=scope,
+        year=year,
+        month=month,
+    )
+
+
 @app.get("/api/calendar/events")
 def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
     conn = get_db()

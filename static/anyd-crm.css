@@ -2370,7 +2370,8 @@ tr.bono-row {
   .form-grid-2 {
     grid-template-columns: 1fr !important;
   }
-  #finance-body > div[style*="repeat(3"] {
+  #finance-body > div[style*="repeat(3"],
+  .consult-breakdown-grid {
     grid-template-columns: 1fr !important;
   }
 

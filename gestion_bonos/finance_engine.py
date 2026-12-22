@@ -211,6 +211,156 @@ def _matches_period(iso_date: str, period: str, year: int, month: int) -> bool:
     return d.startswith(f"{year:04d}-{month:02d}")
 
 
+def classify_consultation(service: Optional[str], modality: Optional[str], notes: Optional[str] = "") -> Dict[str, str]:
+    """Normaliza tipo de servicio y modalidad (Presencial / Online / Entrega de patrón)."""
+    srv_raw = (service or "").strip()
+    mod_raw = (modality or "").strip()
+    srv_low = srv_raw.lower()
+    mod_low = mod_raw.lower()
+    nts_low = (notes or "").lower()
+
+    is_patron = (
+        "patrón" in srv_low
+        or "patron" in srv_low
+        or "patrón" in mod_low
+        or "patron" in mod_low
+    )
+    is_info = "informativa" in srv_low
+    is_online = ("online" in srv_low or "online" in mod_low) and not is_patron
+
+    if is_patron:
+        mod_label = "Entrega de patrón"
+        mod_kind = "patron"
+    elif is_online:
+        mod_label = "Online"
+        mod_kind = "online"
+    else:
+        mod_label = "Presencial"
+        mod_kind = "presencial"
+
+    if is_patron:
+        srv_label = "Entrega de patrón"
+    elif is_info:
+        srv_label = "Sesión informativa"
+    elif "tracius" in srv_low or "tracius" in nts_low:
+        srv_label = "Tracius Nutrición Deportiva"
+    elif "catedral" in srv_low:
+        srv_label = "CF Catedral Nutrición"
+    elif "clínica" in srv_low or "clinica" in srv_low:
+        srv_label = "Anyd Nutrición Clínica"
+    elif "online" in srv_low or ("online" in mod_low and "deportiva" not in srv_low):
+        srv_label = "Anyd Consulta OnLine"
+    elif srv_raw:
+        srv_label = "Anyd Nutrición Deportiva" if "deportiva" in srv_low else srv_raw
+    else:
+        srv_label = "Anyd Nutrición Deportiva"
+
+    return {
+        "modality_label": mod_label,
+        "modality_kind": mod_kind,
+        "service_label": srv_label,
+    }
+
+
+def _pack_breakdown_buckets(buckets: Dict[str, Dict[str, Any]], total: int) -> List[Dict[str, Any]]:
+    items = sorted(buckets.values(), key=lambda x: (-x["count"], x["label"]))
+    for it in items:
+        it["pct"] = round((it["count"] / total) * 100.0, 1) if total > 0 else 0.0
+    return items
+
+
+def build_appointments_breakdown(
+    db_path: str,
+    scope: str = "month",
+    year: Optional[int] = None,
+    month: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Desglose de consultas (agenda / reservas) por modalidad, tipo de servicio y centro."""
+    today = date.today()
+    today_iso = today.isoformat()
+    ref_year = int(year or today.year)
+    ref_month = int(month or today.month)
+    sc = (scope or "month").strip().lower()
+    if sc not in ("month", "prev_month", "year", "past", "future", "all"):
+        sc = "month"
+    if sc == "prev_month":
+        if ref_month == 1:
+            ref_year -= 1
+            ref_month = 12
+        else:
+            ref_month -= 1
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    rows = [dict(r) for r in conn.execute("""
+        SELECT a.id, a.appointment_date, a.appointment_time, a.service, a.modality, a.status, a.notes,
+               COALESCE(NULLIF(TRIM(b.centro), ''), 'ANYD') as centro
+        FROM appointments a
+        LEFT JOIN bonos b ON a.bono_id = b.id
+        WHERE COALESCE(a.status, '') != 'Cancelada'
+    """).fetchall()]
+    conn.close()
+
+    now_dt = datetime.now()
+    mod_buckets: Dict[str, Dict[str, Any]] = {}
+    srv_buckets: Dict[str, Dict[str, Any]] = {}
+    centro_buckets: Dict[str, Dict[str, Any]] = {}
+    total_count = 0
+    billable_count = 0
+
+    for a in rows:
+        ad = str(a.get("appointment_date") or "")[:10]
+        if sc in ("month", "prev_month"):
+            if not ad.startswith(f"{ref_year:04d}-{ref_month:02d}"):
+                continue
+        elif sc == "year":
+            if not ad.startswith(f"{ref_year:04d}-"):
+                continue
+        elif sc == "past":
+            if not bono_sync_engine.is_appointment_elapsed(ad, a.get("appointment_time"), a.get("status"), now_dt=now_dt):
+                continue
+        elif sc == "future":
+            if ad < today_iso or bono_sync_engine.is_appointment_elapsed(ad, a.get("appointment_time"), a.get("status"), now_dt=now_dt):
+                continue
+
+        cls = classify_consultation(a.get("service"), a.get("modality"), a.get("notes"))
+        c_name = a.get("centro") or "ANYD"
+        srv_low = (a.get("service") or "").lower()
+        nts_low = (a.get("notes") or "").lower()
+        if "tracius" in srv_low or "tracius" in nts_low:
+            c_name = "Tracius"
+        elif "catedral" in srv_low:
+            c_name = "Catedral"
+
+        total_count += 1
+        if bono_sync_engine.is_billable_appointment(a.get("service"), a.get("status"), a.get("notes")):
+            billable_count += 1
+
+        mk = cls["modality_label"]
+        mb = mod_buckets.setdefault(mk, {"label": mk, "kind": cls["modality_kind"], "count": 0})
+        mb["count"] += 1
+
+        sk = cls["service_label"]
+        sb = srv_buckets.setdefault(sk, {"label": sk, "kind": cls["modality_kind"], "count": 0})
+        sb["count"] += 1
+
+        cb = centro_buckets.setdefault(c_name, {"label": c_name, "count": 0})
+        cb["count"] += 1
+
+    return {
+        "success": True,
+        "scope": sc,
+        "year": ref_year,
+        "month": ref_month,
+        "total": total_count,
+        "billable_total": billable_count,
+        "non_billable_total": max(0, total_count - billable_count),
+        "by_modality": _pack_breakdown_buckets(mod_buckets, total_count),
+        "by_service": _pack_breakdown_buckets(srv_buckets, total_count),
+        "by_centro": _pack_breakdown_buckets(centro_buckets, total_count),
+    }
+
+
 def build_finance_summary(
     db_path: str,
     period: str = "month",
@@ -314,8 +464,15 @@ def build_finance_summary(
 
     now_dt = datetime.now()
     tracius_presencial_count = 0
+    consult_mod_buckets: Dict[str, Dict[str, Any]] = {}
+    consult_srv_buckets: Dict[str, Dict[str, Any]] = {}
+    consult_centro_buckets: Dict[str, Dict[str, Any]] = {}
+    total_all_consultations = 0
+    non_billable_consultations = 0
+
     for a in appts_rows:
-        if not bono_sync_engine.is_billable_appointment(a.get("service"), a.get("status"), a.get("notes")):
+        st_low = (a.get("status") or "").strip().lower()
+        if st_low in ("cancelada", "anulada", "cancelled"):
             continue
         if not bono_sync_engine.is_appointment_elapsed(a.get("appointment_date"), a.get("appointment_time"), a.get("status"), now_dt=now_dt):
             continue
@@ -331,13 +488,30 @@ def build_finance_summary(
         elif "catedral" in srv_low:
             c_name = "Catedral"
 
-        mod_val = (a.get("modality") or "Presencial").strip()
-        if "tracius" in c_name.lower() and mod_val.lower() == "presencial":
+        cls = classify_consultation(a.get("service"), a.get("modality"), a.get("notes"))
+        is_billable = bono_sync_engine.is_billable_appointment(a.get("service"), a.get("status"), a.get("notes"))
+
+        if is_billable and "tracius" in c_name.lower() and cls["modality_kind"] == "presencial":
             tracius_presencial_count += 1
 
         if centro_f and centro_f not in c_name.lower():
             continue
         if nutri_f and n_name.lower() != nutri_f:
+            continue
+
+        # Desglose completo de consultas realizadas (incluyendo entregas de patrón/informativas)
+        total_all_consultations += 1
+        mk = cls["modality_label"]
+        mb = consult_mod_buckets.setdefault(mk, {"label": mk, "kind": cls["modality_kind"], "count": 0})
+        mb["count"] += 1
+        sk = cls["service_label"]
+        sb = consult_srv_buckets.setdefault(sk, {"label": sk, "kind": cls["modality_kind"], "count": 0})
+        sb["count"] += 1
+        cb = consult_centro_buckets.setdefault(c_name, {"label": c_name, "count": 0})
+        cb["count"] += 1
+
+        if not is_billable:
+            non_billable_consultations += 1
             continue
 
         rate = float(rates.get(n_name, DEFAULT_RATE_EUR))
@@ -357,9 +531,11 @@ def build_finance_summary(
             "time": a.get("appointment_time") or "",
             "client_name": a.get("client_name") or "",
             "order_id": a.get("order_id") or "Sin bono",
-            "tipo_bono": a.get("tipo_bono") or (a.get("service") or "Consulta"),
+            "tipo_bono": a.get("tipo_bono") or cls["service_label"],
+            "service_label": cls["service_label"],
             "centro": c_name,
-            "modality": a.get("modality") or "Presencial",
+            "modality": cls["modality_label"],
+            "modality_kind": cls["modality_kind"],
             "nutri": n_name,
             "rate": rate,
         })
@@ -474,6 +650,14 @@ def build_finance_summary(
             "by_tipo": _group_bonos("tipo_bono"),
             "monthly_evolution": list(monthly_revenue.values()),
             "items": filtered_bonos[:80],
+        },
+        "consultations_breakdown": {
+            "total_all": total_all_consultations,
+            "billable_total": total_consultations,
+            "non_billable_total": non_billable_consultations,
+            "by_modality": _pack_breakdown_buckets(consult_mod_buckets, total_all_consultations),
+            "by_service": _pack_breakdown_buckets(consult_srv_buckets, total_all_consultations),
+            "by_centro": _pack_breakdown_buckets(consult_centro_buckets, total_all_consultations),
         },
         "nutri_payouts": {
             "total_consultations": total_consultations,

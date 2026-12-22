@@ -1528,17 +1528,43 @@
                 </tr>
             `).join('');
 
-            const consultRows = (np.consultations || []).map(c => `
+            const cb = data.consultations_breakdown || { total_all: np.total_consultations || 0, billable_total: np.total_consultations || 0, non_billable_total: 0, by_modality: [], by_service: [], by_centro: [] };
+            window._lastFinanceConsultations = np.consultations || [];
+
+            const modKindStyle = (kind) => {
+                if (kind === 'online') return 'background:#DBEAFE;color:#1E40AF;border:1px solid #93C5FD;';
+                if (kind === 'patron') return 'background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;';
+                return 'background:#DCFCE7;color:#166534;border:1px solid #86EFAC;';
+            };
+            const modSummaryShort = (cb.by_modality || []).length
+                ? cb.by_modality.map(m => `${m.label}: ${m.count}`).join(' · ')
+                : `Ticket medio bono: ${fmtEuro(bs.avg_ticket)}`;
+
+            const renderConsultBreakdownRows = (arr, showPill) => arr.length
+                ? arr.map(r => `
+                    <tr>
+                        <td>${showPill ? `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;${modKindStyle(r.kind)}">${esc(r.label)}</span>` : esc(r.label)}</td>
+                        <td class="tabular" style="text-align:right;font-weight:700;">${r.count}</td>
+                        <td class="tabular" style="text-align:right;color:#64748B;">${r.pct.toFixed(1)} %</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="3" style="color:#94A3B8;text-align:center;">Sin consultas en el periodo</td></tr>';
+
+            const uniqueServiceTypes = Array.from(new Set((np.consultations || []).map(c => c.service_label || c.tipo_bono || 'Consulta'))).sort();
+            const serviceFilterOpts = uniqueServiceTypes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+            const buildConsultRowsHtml = (list) => list.map(c => `
                 <tr>
                     <td class="tabular">${esc(fmtDateES(c.date))} ${c.time ? '<span style="color:#64748B;">' + esc(c.time) + '</span>' : ''}</td>
                     <td><strong>${esc(c.client_name)}</strong></td>
                     <td class="tabular">${c.order_id !== 'Sin bono' ? '#' + esc(c.order_id) : '<span style="color:#94A3B8;">Sin bono</span>'}</td>
-                    <td>${esc(c.tipo_bono)}</td>
-                    <td>${esc(c.centro)} · ${esc(c.modality)}</td>
+                    <td>${esc(c.service_label || c.tipo_bono)}</td>
+                    <td>${esc(c.centro)} · <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;${modKindStyle(c.modality_kind)}">${esc(c.modality)}</span></td>
                     <td>${esc(c.nutri)}</td>
                     <td class="tabular" style="text-align:right;font-weight:600;">${fmtEuro(c.rate)}</td>
                 </tr>
             `).join('');
+            const consultRows = buildConsultRowsHtml(np.consultations || []);
 
             const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
             const maxRev = Math.max(1, ...bs.monthly_evolution.map(m => m.revenue || 0));
@@ -1600,8 +1626,31 @@
                     </div>
                     <div class="metric-cell">
                         <div class="metric-label"><span>Consultas realizadas</span><span class="metric-dot" style="background:#F59E0B;"></span></div>
-                        <div class="metric-value">${np.total_consultations}</div>
-                        <div class="metric-sub">Ticket medio bono: ${fmtEuro(bs.avg_ticket)}</div>
+                        <div class="metric-value">${cb.total_all}</div>
+                        <div class="metric-sub">${esc(modSummaryShort)}</div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px;" class="consult-breakdown-grid">
+                    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:12.5px;font-weight:700;">Consultas por modalidad</span>
+                            <span style="font-size:11px;color:#64748B;" class="tabular">${cb.billable_total} facturables${cb.non_billable_total ? ' · ' + cb.non_billable_total + ' no fact.' : ''}</span>
+                        </div>
+                        <table class="sync-mini-table">
+                            <thead><tr><th>Modalidad</th><th style="text-align:right;">Consultas</th><th style="text-align:right;">%</th></tr></thead>
+                            <tbody>${renderConsultBreakdownRows(cb.by_modality, true)}</tbody>
+                        </table>
+                    </div>
+                    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:12.5px;font-weight:700;">Consultas por tipo / servicio</span>
+                            <span style="font-size:11px;color:#64748B;" class="tabular">Total: ${cb.total_all}</span>
+                        </div>
+                        <table class="sync-mini-table">
+                            <thead><tr><th>Tipo de consulta</th><th style="text-align:right;">Consultas</th><th style="text-align:right;">%</th></tr></thead>
+                            <tbody>${renderConsultBreakdownRows(cb.by_service, false)}</tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -1674,11 +1723,25 @@
                 </div>
 
                 <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:14px;">
-                    <div style="font-size:13.5px;font-weight:700;margin-bottom:10px;">Detalle de consultas contabilizadas (${np.consultations.length})</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <div style="font-size:13.5px;font-weight:700;">Detalle de consultas contabilizadas (<span id="fin-consult-count">${np.consultations.length}</span>)</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <select id="fin-consult-mod-filter" class="select-control" style="height:30px;font-size:12px;" onchange="filterFinanceConsultationsTable()">
+                                <option value="">Todas las modalidades</option>
+                                <option value="presencial">Presencial</option>
+                                <option value="online">Online</option>
+                                <option value="patron">Entrega de patrón</option>
+                            </select>
+                            <select id="fin-consult-srv-filter" class="select-control" style="height:30px;font-size:12px;" onchange="filterFinanceConsultationsTable()">
+                                <option value="">Todos los tipos de consulta</option>
+                                ${serviceFilterOpts}
+                            </select>
+                        </div>
+                    </div>
                     <div style="max-height:360px;overflow-y:auto;">
                         <table class="sync-mini-table">
-                            <thead><tr><th>Fecha</th><th>Paciente</th><th>Bono</th><th>Servicio / Bono</th><th>Centro · Modalidad</th><th>Nutricionista</th><th style="text-align:right;">Tarifa</th></tr></thead>
-                            <tbody>${consultRows || '<tr><td colspan="7" style="text-align:center;color:#94A3B8;">Sin consultas realizadas en el periodo seleccionado</td></tr>'}</tbody>
+                            <thead><tr><th>Fecha</th><th>Paciente</th><th>Bono</th><th>Tipo de consulta</th><th>Centro · Modalidad</th><th>Nutricionista</th><th style="text-align:right;">Tarifa</th></tr></thead>
+                            <tbody id="fin-consult-tbody">${consultRows || '<tr><td colspan="7" style="text-align:center;color:#94A3B8;">Sin consultas realizadas en el periodo seleccionado</td></tr>'}</tbody>
                         </table>
                     </div>
                 </div>
@@ -1686,6 +1749,36 @@
         } catch (e) {
             body.innerHTML = '<div class="empty-state">Error de red al calcular el control económico.</div>';
         }
+    }
+
+    function filterFinanceConsultationsTable() {
+        const modVal = (document.getElementById('fin-consult-mod-filter')?.value || '').toLowerCase();
+        const srvVal = (document.getElementById('fin-consult-srv-filter')?.value || '');
+        const list = (window._lastFinanceConsultations || []).filter(c => {
+            if (modVal && (c.modality_kind || '').toLowerCase() !== modVal) return false;
+            if (srvVal && (c.service_label || c.tipo_bono || '') !== srvVal) return false;
+            return true;
+        });
+        const modKindStyle = (kind) => {
+            if (kind === 'online') return 'background:#DBEAFE;color:#1E40AF;border:1px solid #93C5FD;';
+            if (kind === 'patron') return 'background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;';
+            return 'background:#DCFCE7;color:#166534;border:1px solid #86EFAC;';
+        };
+        const tbody = document.getElementById('fin-consult-tbody');
+        const cntEl = document.getElementById('fin-consult-count');
+        if (cntEl) cntEl.textContent = String(list.length);
+        if (!tbody) return;
+        tbody.innerHTML = list.length ? list.map(c => `
+            <tr>
+                <td class="tabular">${esc(fmtDateES(c.date))} ${c.time ? '<span style="color:#64748B;">' + esc(c.time) + '</span>' : ''}</td>
+                <td><strong>${esc(c.client_name)}</strong></td>
+                <td class="tabular">${c.order_id !== 'Sin bono' ? '#' + esc(c.order_id) : '<span style="color:#94A3B8;">Sin bono</span>'}</td>
+                <td>${esc(c.service_label || c.tipo_bono)}</td>
+                <td>${esc(c.centro)} · <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;${modKindStyle(c.modality_kind)}">${esc(c.modality)}</span></td>
+                <td>${esc(c.nutri)}</td>
+                <td class="tabular" style="text-align:right;font-weight:600;">${fmtEuro(c.rate)}</td>
+            </tr>
+        `).join('') : '<tr><td colspan="7" style="text-align:center;color:#94A3B8;">Sin consultas para el filtro seleccionado</td></tr>';
     }
 
     const FIN_CATEGORIES = {

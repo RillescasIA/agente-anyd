@@ -1046,6 +1046,98 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .consult-breakdown-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .consult-breakdown-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .consult-breakdown-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .consult-breakdown-total {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #475569;
+            background: #F1F5F9;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+        }
+        .consult-breakdown-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .consult-scope-btn {
+            padding: 4px 9px;
+            border: 1px solid #E2E8F0;
+            border-radius: 7px;
+            background: #F8FAFC;
+            color: #475569;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .consult-scope-btn.active {
+            background: #0F172A;
+            border-color: #0F172A;
+            color: #FFFFFF;
+        }
+        .consult-breakdown-rows {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .cb-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #1E293B;
+            font-variant-numeric: tabular-nums;
+        }
+        .cb-pill.kind-presencial { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+        .cb-pill.kind-online { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+        .cb-pill.kind-patron { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+        .cb-pill-count {
+            font-weight: 800;
+            font-size: 12.5px;
+        }
+        .cb-pill-pct {
+            font-size: 11px;
+            opacity: 0.78;
+            font-weight: 500;
+        }
+        .cb-divider {
+            width: 1px;
+            height: 20px;
+            background: #E2E8F0;
+            margin: 0 2px;
+        }
         .mobile-filters-toggle,
         .mob-agenda-shell {
             display: none;
@@ -1117,6 +1209,7 @@
             }
             .agenda-page-header,
             .agenda-kpi-strip,
+            .consult-breakdown-card,
             .mobile-filters-toggle {
                 display: none !important;
             }
@@ -3089,6 +3182,9 @@
                                     <span>Vista Semana</span><span>7 días</span>
                                 </button>
                                 <div class="mob-popover-sep"></div>
+                                <button type="button" class="mob-popover-item" onclick="closeMobileMorePopover(); openMobileBreakdownModal();">
+                                    <span>Desglose por tipo</span><span>Stats</span>
+                                </button>
                                 <button type="button" class="mob-popover-item" onclick="closeMobileMorePopover(); openBlockDayModal();">
                                     <span>Bloquear día / festivo</span>
                                 </button>
@@ -3176,6 +3272,27 @@
                         <div class="agenda-kpi-val">{{ stats.all_count }}</div>
                     </div>
                     <span class="agenda-kpi-badge">Base de datos</span>
+                </div>
+            </div>
+
+            <!-- DESGLOSE DE CONSULTAS POR TIPO Y MODALIDAD -->
+            <div class="consult-breakdown-card" id="agenda-consult-breakdown">
+                <div class="consult-breakdown-head">
+                    <div class="consult-breakdown-title">
+                        <span>Desglose de consultas por tipo</span>
+                        <span class="consult-breakdown-total" id="cb-total-badge">-- consultas</span>
+                    </div>
+                    <div class="consult-breakdown-controls" id="cb-scope-controls">
+                        <button type="button" class="consult-scope-btn active" data-scope="month" onclick="loadAgendaBreakdown('month')">Este mes</button>
+                        <button type="button" class="consult-scope-btn" data-scope="prev_month" onclick="loadAgendaBreakdown('prev_month')">Mes anterior</button>
+                        <button type="button" class="consult-scope-btn" data-scope="year" onclick="loadAgendaBreakdown('year')">Este año</button>
+                        <button type="button" class="consult-scope-btn" data-scope="past" onclick="loadAgendaBreakdown('past')">Realizadas</button>
+                        <button type="button" class="consult-scope-btn" data-scope="future" onclick="loadAgendaBreakdown('future')">Próximas</button>
+                        <button type="button" class="consult-scope-btn" data-scope="all" onclick="loadAgendaBreakdown('all')">Histórico</button>
+                    </div>
+                </div>
+                <div class="consult-breakdown-rows" id="cb-breakdown-body">
+                    <span style="font-size:12px; color:#64748B;">Cargando desglose...</span>
                 </div>
             </div>
 
@@ -3894,6 +4011,24 @@
         </div>
     </div>
 
+    <!-- MODAL DESGLOSE DE CONSULTAS POR TIPO (MÓVIL) -->
+    <div id="mob-breakdown-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:460px;">
+            <button class="modal-close" onclick="closeMobileBreakdownModal()">&times;</button>
+            <h2 class="modal-title" style="margin-bottom:10px;">Desglose de consultas por tipo</h2>
+            <div class="consult-breakdown-controls" id="mob-cb-scope-controls" style="margin-bottom:12px;">
+                <button type="button" class="consult-scope-btn active" data-scope="month" onclick="loadAgendaBreakdown('month')">Este mes</button>
+                <button type="button" class="consult-scope-btn" data-scope="prev_month" onclick="loadAgendaBreakdown('prev_month')">Mes ant.</button>
+                <button type="button" class="consult-scope-btn" data-scope="year" onclick="loadAgendaBreakdown('year')">Año</button>
+                <button type="button" class="consult-scope-btn" data-scope="past" onclick="loadAgendaBreakdown('past')">Realizadas</button>
+                <button type="button" class="consult-scope-btn" data-scope="all" onclick="loadAgendaBreakdown('all')">Histórico</button>
+            </div>
+            <div id="mob-cb-body" style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#334155;">
+                Cargando desglose...
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL CALENDARIO DE FESTIVOS Y CIERRES -->
     <div id="holidays-modal" class="modal-overlay hidden">
         <div class="modal-box" style="max-width: 640px; max-height: 85vh; overflow-y: auto;">
@@ -4100,11 +4235,15 @@
                     if (window.innerWidth <= 768 && typeof loadMobileAgendaEvents === 'function') {
                         loadMobileAgendaEvents();
                     }
+                    if (typeof loadAgendaBreakdown === 'function') {
+                        loadAgendaBreakdown(window._agendaBreakdownScope || 'month');
+                    }
                 }
             });
 
             calendar.render();
             initMobileReservioAgenda();
+            loadAgendaBreakdown('month');
             try {
                 const params = new URLSearchParams(window.location.search);
                 if (params.get('new') === '1') {
@@ -4487,6 +4626,69 @@
         function applyCustomTimeValue(val) {
             if (!val) return;
             pickQuickTime(val.substring(0, 5));
+        }
+
+        window._agendaBreakdownScope = 'month';
+        async function loadAgendaBreakdown(scope) {
+            const sc = scope || window._agendaBreakdownScope || 'month';
+            window._agendaBreakdownScope = sc;
+            document.querySelectorAll('#cb-scope-controls .consult-scope-btn, #mob-cb-scope-controls .consult-scope-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.scope === sc);
+            });
+            try {
+                const res = await fetch(`/api/appointments/breakdown?scope=${encodeURIComponent(sc)}`);
+                if (!res.ok) return;
+                const d = await res.json();
+                const badge = document.getElementById('cb-total-badge');
+                if (badge) badge.textContent = `${d.total} consulta${d.total === 1 ? '' : 's'}`;
+
+                const deskBody = document.getElementById('cb-breakdown-body');
+                const mobBody = document.getElementById('mob-cb-body');
+
+                if (!d.total) {
+                    if (deskBody) deskBody.innerHTML = '<span style="font-size:12px; color:#64748B;">Sin consultas en este periodo.</span>';
+                    if (mobBody) mobBody.innerHTML = '<div style="color:#64748B;">Sin consultas en este periodo.</div>';
+                    return;
+                }
+
+                const modPills = (d.by_modality || []).map(m =>
+                    `<span class="cb-pill kind-${mobEscapeHtml(m.kind)}"><span>${mobEscapeHtml(m.label)}</span><span class="cb-pill-count">${m.count}</span><span class="cb-pill-pct">${m.pct.toFixed(0)}%</span></span>`
+                ).join('');
+                const srvPills = (d.by_service || []).map(s =>
+                    `<span class="cb-pill"><span>${mobEscapeHtml(s.label)}</span><span class="cb-pill-count">${s.count}</span><span class="cb-pill-pct">${s.pct.toFixed(0)}%</span></span>`
+                ).join('');
+
+                if (deskBody) {
+                    deskBody.innerHTML = `${modPills}<span class="cb-divider" aria-hidden="true"></span>${srvPills}`;
+                }
+                if (mobBody) {
+                    const renderMobRows = (arr, useKind) => arr.map(r => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #F1F5F9;">
+                            <span>${useKind ? `<span class="cb-pill kind-${mobEscapeHtml(r.kind)}" style="padding:2px 8px; font-size:11.5px;">${mobEscapeHtml(r.label)}</span>` : mobEscapeHtml(r.label)}</span>
+                            <span style="font-variant-numeric:tabular-nums;"><strong>${r.count}</strong> <span style="color:#64748B; font-size:11.5px;">(${r.pct.toFixed(1)}%)</span></span>
+                        </div>
+                    `).join('');
+                    mobBody.innerHTML = `
+                        <div style="font-weight:700; color:#0F172A;">Total: ${d.total} consultas</div>
+                        <div>
+                            <div style="font-size:11.5px; font-weight:700; color:#64748B; text-transform:uppercase; margin-bottom:4px;">Por modalidad</div>
+                            ${renderMobRows(d.by_modality || [], true)}
+                        </div>
+                        <div>
+                            <div style="font-size:11.5px; font-weight:700; color:#64748B; text-transform:uppercase; margin-bottom:4px;">Por tipo de consulta</div>
+                            ${renderMobRows(d.by_service || [], false)}
+                        </div>
+                    `;
+                }
+            } catch (e) {}
+        }
+
+        function openMobileBreakdownModal() {
+            document.getElementById('mob-breakdown-modal')?.classList.remove('hidden');
+            loadAgendaBreakdown(window._agendaBreakdownScope || 'month');
+        }
+        function closeMobileBreakdownModal() {
+            document.getElementById('mob-breakdown-modal')?.classList.add('hidden');
         }
 
         window._agendaPersonalFilter = '';
