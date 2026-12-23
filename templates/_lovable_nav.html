@@ -1,0 +1,145 @@
+<header class="lv-header" aria-label="Navegación principal ANyD">
+    <div class="lv-header-inner">
+        <a href="/" class="lv-brand" title="ANyD Nutricionistas · Inicio">
+            <img src="/static/logo_oficial.png" alt="ANyD Nutricionistas" class="lv-brand-logo">
+        </a>
+
+        <nav class="lv-nav" aria-label="Secciones">
+            <a href="/bonos" class="lv-nav-link {% if active_nav == 'bonos' %}active{% endif %}">
+                <span>Bonos</span>
+                {% if stats and stats.active_bonos is defined %}
+                <span class="lv-nav-count">{{ stats.active_bonos }}</span>
+                {% endif %}
+            </a>
+            <a href="/admin" class="lv-nav-link {% if active_nav == 'reservas' %}active{% endif %}">
+                <span>Reservas</span>
+                {% if stats and stats.today_count is defined and stats.today_count > 0 %}
+                <span class="lv-nav-count">{{ stats.today_count }}</span>
+                {% endif %}
+            </a>
+            <a href="/consulta" class="lv-nav-link {% if active_nav == 'pacientes' %}active{% endif %}">
+                <span>Deportistas</span>
+            </a>
+            <a href="/patrones-nutricionales" class="lv-nav-link {% if active_nav == 'patrones' %}active{% endif %}">
+                <span>Patrones</span>
+            </a>
+            <a href="/agente" class="lv-nav-link {% if active_nav == 'agente' %}active{% endif %}">
+                <span>Copiloto IA</span>
+            </a>
+        </nav>
+
+        <div class="lv-header-right">
+            <button type="button"
+                    class="lv-pill-btn lv-pending-pill lv-desk-util {% if stats and stats.pending_bono_appts %}has-items{% endif %}"
+                    onclick="{% if active_nav == 'bonos' %}setStateFilter('citas_sin_bono'){% else %}if(typeof togglePendingBonosDrawer==='function') togglePendingBonosDrawer(); else location.href='/bonos';{% endif %}"
+                    title="Citas pendientes de vincular a un bono">
+                <span>Sin bono</span>
+                <span id="topbar-pending-badge" class="lv-pending-badge">{{ stats.pending_bono_appts if stats else 0 }}</span>
+            </button>
+
+            <a href="/reservar" target="_blank" rel="noopener" class="lv-pill-btn ghost lv-desk-util" title="Portal web de reservas para deportistas">
+                <span>Portal</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+
+            <button type="button" class="lv-pill-btn ghost icon-only" onclick="toggleAnydTheme()" id="anyd-theme-toggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+
+            <div class="lv-user-chip">
+                <span class="lv-user-avatar">RI</span>
+                <span class="lv-user-name">Román</span>
+                <a href="/logout" class="lv-logout-link" title="Cerrar sesión" aria-label="Cerrar sesión">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Barra inferior móvil flotante -->
+<nav class="lv-mobile-bar" aria-label="Navegación móvil">
+    <a href="/bonos" class="lv-mob-item {% if active_nav == 'bonos' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+        <span>Bonos</span>
+    </a>
+    <a href="/admin" class="lv-mob-item {% if active_nav == 'reservas' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Reservas</span>
+    </a>
+    <button type="button" class="lv-mob-fab" onclick="triggerAnydMobilePrimaryAction()" aria-label="Crear nuevo" title="Crear nuevo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <a href="/consulta" class="lv-mob-item {% if active_nav == 'pacientes' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Deportistas</span>
+    </a>
+    <button type="button" class="lv-mob-item" onclick="toggleAnydMobileMenu()" aria-label="Más opciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menú</span>
+    </button>
+</nav>
+
+<!-- Sheet móvil secundario -->
+<div id="anyd-mobile-menu-backdrop" class="anyd-mob-sheet-backdrop" onclick="closeAnydMobileMenu()"></div>
+<div id="anyd-mobile-menu-sheet" class="anyd-mob-sheet" aria-hidden="true">
+    <div class="anyd-mob-sheet-handle"></div>
+    <div class="anyd-mob-sheet-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <img src="/static/logo_oficial.png" alt="ANyD Nutricionistas" style="height:26px; width:auto;">
+        </div>
+        <button type="button" class="anyd-mob-sheet-close" onclick="closeAnydMobileMenu()" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="anyd-mob-sheet-links">
+        <a href="/" class="anyd-mob-sheet-item"><span>Inicio</span><span class="anyd-mob-sheet-meta">Panel principal</span></a>
+        <a href="/patrones-nutricionales" class="anyd-mob-sheet-item"><span>Patrones nutricionales</span><span class="anyd-mob-sheet-meta">BEDCA</span></a>
+        <a href="/agente" class="anyd-mob-sheet-item"><span>Copiloto IA</span><span class="anyd-mob-sheet-meta">Asistente</span></a>
+        <button type="button" class="anyd-mob-sheet-item" onclick="closeAnydMobileMenu(); {% if active_nav == 'bonos' %}setStateFilter('citas_sin_bono'){% else %}if(typeof togglePendingBonosDrawer==='function') togglePendingBonosDrawer(); else location.href='/bonos';{% endif %}">
+            <span>Citas pendientes de bono</span>
+            <span class="anyd-mob-sheet-pill">{{ stats.pending_bono_appts if stats else 0 }}</span>
+        </button>
+        <a href="/reservar" target="_blank" rel="noopener" class="anyd-mob-sheet-item"><span>Portal de reservas</span><span class="anyd-mob-sheet-meta">Web</span></a>
+        <button type="button" class="anyd-mob-sheet-item" onclick="toggleAnydTheme(); closeAnydMobileMenu();">
+            <span>Cambiar tema (Claro / Oscuro)</span>
+            <span class="anyd-mob-sheet-meta">Aspecto</span>
+        </button>
+        <a href="/logout" class="anyd-mob-sheet-item danger"><span>Cerrar sesión</span></a>
+    </div>
+</div>
+<script>
+(function() {
+    try {
+        const savedTheme = localStorage.getItem('anyd_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    } catch (e) {}
+})();
+function toggleAnydTheme() {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('anyd_theme', next); } catch (e) {}
+}
+function toggleAnydMobileMenu() {
+    document.getElementById('anyd-mobile-menu-backdrop')?.classList.toggle('open');
+    document.getElementById('anyd-mobile-menu-sheet')?.classList.toggle('open');
+}
+function closeAnydMobileMenu() {
+    document.getElementById('anyd-mobile-menu-backdrop')?.classList.remove('open');
+    document.getElementById('anyd-mobile-menu-sheet')?.classList.remove('open');
+}
+function triggerAnydMobilePrimaryAction() {
+    if (typeof window.openCreateDrawer === 'function') {
+        window.openCreateDrawer();
+        return;
+    }
+    if (typeof window.openNewBookingForSelectedMobileDay === 'function') {
+        window.openNewBookingForSelectedMobileDay();
+        return;
+    }
+    if (typeof window.openNewBookingModal === 'function') {
+        window.openNewBookingModal();
+        return;
+    }
+    window.location.href = '/admin?new=1';
+}
+</script>

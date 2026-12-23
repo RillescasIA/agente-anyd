@@ -3,497 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Bonos · ANyD CRM</title>
+    <title>Control de Bonos · ANyD Nutricionistas</title>
+    <link rel="icon" type="image/png" href="/static/logo_oficial.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <style>
-        /* ===== REDISEÑO PROFESIONAL CONTROL DE BONOS (LINEAR / STRIPE CLINICAL STYLE) ===== */
-        body {
-            background: #F8FAFC;
-            color: #0F172A;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-        .anyd-topbar {
-            height: 56px;
-            padding: 0 20px;
-            gap: 14px;
-            border-bottom: 1px solid #E2E8F0;
-            background: rgba(255,255,255,0.96);
-            backdrop-filter: blur(8px);
-        }
-        .anyd-topbar-left {
-            flex: 1 1 auto;
-            min-width: 0;
-            gap: 16px;
-            overflow: hidden;
-        }
-        .anyd-logo-img { height: 28px; width: auto; flex-shrink: 0; }
-        .anyd-nav-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            overflow-x: auto;
-            scrollbar-width: none;
-            padding: 0;
-            margin: 0;
-            list-style: none;
-        }
-        .anyd-nav-links::-webkit-scrollbar { display: none; }
-        .anyd-nav-item a {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #475569;
-            white-space: nowrap;
-            transition: background .15s, color .15s;
-        }
-        .anyd-nav-item a:hover { background: #F1F5F9; color: #0F172A; }
-        .anyd-nav-item.active a {
-            background: #EFF6FF;
-            color: #0369A1;
-            font-weight: 600;
-        }
-        .anyd-topbar-right {
-            flex: 0 0 auto;
-            gap: 8px;
-        }
-        .anyd-top-btn {
-            height: 32px;
-            padding: 0 11px;
-            font-size: 12.5px;
-            border-radius: 7px;
-            white-space: nowrap;
-        }
-        .anyd-profile-chip {
-            padding: 3px 8px;
-            gap: 8px;
-        }
-        .anyd-profile-chip strong { font-size: 12.5px; }
-
-        /* Workspace principal sin sidebar redundante */
-        .bonos-workspace {
-            max-width: 1460px;
-            margin: 0 auto;
-            padding: 20px 24px 40px;
-        }
-        .bonos-page-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 18px;
-            flex-wrap: wrap;
-        }
-        .bonos-title-group h1 {
-            margin: 0;
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #0F172A;
-            line-height: 1.2;
-        }
-        .bonos-subtitle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 4px;
-            font-size: 12.5px;
-            color: #64748B;
-        }
-        .status-pill-inline {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: #F1F5F9;
-            color: #334155;
-            font-size: 11.5px;
-            font-weight: 500;
-        }
-        .bonos-header-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            position: relative;
-        }
-        .btn-exec {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            height: 36px;
-            padding: 0 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all .15s ease;
-            white-space: nowrap;
-        }
-        .btn-exec-primary {
-            background: #0086CD;
-            color: #FFFFFF;
-            box-shadow: 0 1px 2px rgba(0, 134, 205, 0.22);
-        }
-        .btn-exec-primary:hover { background: #0273B1; }
-        .btn-exec-secondary {
-            background: #FFFFFF;
-            color: #0F172A;
-            border-color: #CBD5E1;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .btn-exec-secondary:hover { background: #F8FAFC; border-color: #94A3B8; }
-        .btn-exec-icon {
-            width: 36px;
-            padding: 0;
-            justify-content: center;
-        }
-
-        /* Menú desplegable de acciones secundarias */
-        .more-menu-wrap { position: relative; }
-        .more-menu-dropdown {
-            position: absolute;
-            top: calc(100% + 6px);
-            right: 0;
-            min-width: 245px;
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-            padding: 6px;
-            display: none;
-            z-index: 60;
-        }
-        .more-menu-dropdown.open { display: block; }
-        .more-menu-item {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 8px 10px;
-            border: none;
-            background: transparent;
-            border-radius: 7px;
-            font-size: 12.5px;
-            font-weight: 500;
-            color: #334155;
-            text-align: left;
-            cursor: pointer;
-        }
-        .more-menu-item:hover { background: #F1F5F9; color: #0F172A; }
-        .more-menu-sep { height: 1px; background: #E2E8F0; margin: 5px 4px; }
-
-        /* KPI Strip minimalista (sin bordes gruesos genéricos) */
-        .metric-strip {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .metric-cell {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-top: 1px solid #E2E8F0 !important;
-            border-radius: 10px;
-            padding: 13px 16px;
-            cursor: pointer;
-            transition: border-color .15s, box-shadow .15s, transform .15s;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-        }
-        .metric-cell:hover {
-            border-color: #CBD5E1;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
-        }
-        .metric-cell.active {
-            border-color: #0086CD !important;
-            box-shadow: 0 0 0 3px rgba(0, 134, 205, 0.10);
-            background: #FFFFFF;
-        }
-        .metric-label {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 600;
-            color: #64748B;
-            text-transform: none;
-            letter-spacing: 0;
-            margin-bottom: 6px;
-        }
-        .metric-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .metric-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: #0F172A;
-            line-height: 1.1;
-            font-variant-numeric: tabular-nums;
-        }
-        .metric-sub {
-            margin-top: 4px;
-            font-size: 12px;
-            color: #64748B;
-        }
-
-        /* Superficie principal y toolbar */
-        .surface-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-            overflow: hidden;
-        }
-        .toolbar {
-            padding: 14px 16px;
-            border-bottom: 1px solid #E2E8F0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            background: #FFFFFF;
-        }
-        .toolbar-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .segmented-tabs {
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            background: #F1F5F9;
-            padding: 3px;
-            border-radius: 9px;
-            flex-wrap: wrap;
-        }
-        .seg-tab {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 10px;
-            border-radius: 7px;
-            border: none;
-            background: transparent;
-            color: #475569;
-            font-size: 12.5px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all .15s;
-        }
-        .seg-tab:hover { color: #0F172A; }
-        .seg-tab.active {
-            background: #FFFFFF;
-            color: #0F172A;
-            font-weight: 600;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-        }
-        .seg-count {
-            font-size: 11px;
-            font-weight: 600;
-            padding: 1px 6px;
-            border-radius: 999px;
-            background: rgba(148, 163, 184, 0.18);
-            color: #475569;
-            font-variant-numeric: tabular-nums;
-        }
-        .seg-tab.active .seg-count {
-            background: #E0F2FE;
-            color: #0369A1;
-        }
-
-        /* Tabla 100% contenida sin desbordes ni cortes en Acciones */
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-        .crm-table {
-            width: 100%;
-            table-layout: fixed;
-            border-collapse: collapse;
-        }
-        .crm-table thead th {
-            background: #F8FAFC;
-            border-bottom: 1px solid #E2E8F0;
-            padding: 10px 12px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #64748B;
-            text-align: left;
-            white-space: nowrap;
-        }
-        .crm-table thead th.num { text-align: right; }
-        .crm-table tbody td {
-            padding: 12px;
-            border-bottom: 1px solid #F1F5F9;
-            vertical-align: middle;
-            font-size: 13px;
-        }
-        .crm-table tbody tr.bono-row:hover { background: #F8FAFC; }
-        .client-primary {
-            font-weight: 600;
-            color: #0F172A;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .client-sub {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .row-actions {
-            display: inline-flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 4px;
-        }
-        .bono-pill {
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .patient-cell-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-        .patient-avatar-slot {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            background: #EFF6FF;
-            border: 1px dashed #93C5FD;
-            color: #0369A1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 700;
-            overflow: hidden;
-        }
-        .patient-avatar-slot.has-photo {
-            border-style: solid;
-            border-color: #CBD5E1;
-            background: #F8FAFC;
-        }
-        .patient-avatar-slot img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .photo-upload-box {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border: 1px dashed #CBD5E1;
-            border-radius: 10px;
-            background: #F8FAFC;
-        }
-        .photo-preview-lg {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94A3B8;
-            font-size: 18px;
-            overflow: hidden;
-        }
-        .photo-preview-lg img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        @media (max-width: 1080px) {
-            .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .crm-table { table-layout: auto; }
-        }
-    </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261223-1">
 </head>
-<body>
-<div class="anyd-app-shell">
+<body class="lv-body">
     {% set active_nav = 'bonos' %}
-    {% include '_shell_sidebar.html' %}
-    <div class="anyd-main-col">
-        <div style="height:52px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div style="display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted-foreground);">
-                <span style="font-weight:600; color:var(--foreground);">ANyD Studio</span>
-                <span>/</span>
-                <span>Control de Bonos</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span class="agent-status-chip executing" id="bonos-agent-chip">● Sincronizado</span>
-                <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">Portal ↗</a>
-                <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto">Copiloto IA</a>
-            </div>
-        </div>
+    {% include '_lovable_nav.html' %}
 
-    <!-- ESTACIÓN DE TRABAJO CONTROL DE BONOS (ANCHO COMPLETO, CERO REDUNDANCIA) -->
-    <main class="bonos-workspace">
-        <!-- HEADER EJECUTIVO -->
-        <div class="bonos-page-header">
-            <div class="bonos-title-group">
-                <h1>Control de Bonos</h1>
-                <div class="bonos-subtitle">
-                    <span class="status-pill-inline" title="{{ active_excel_path }}">
+    <main class="lv-workspace">
+        <!-- CABECERA EDITORIAL LIMPIA -->
+        <div class="lv-page-head">
+            <div class="lv-title-block">
+                <h1>Control de bonos</h1>
+                <div class="lv-submeta">
+                    <span class="lv-sync-chip executing" id="bonos-agent-chip">● Sincronizado</span>
+                    <span class="lv-status-pill" title="{{ active_excel_path }}">
                         <span class="crm-status-dot" id="excel-sync-dot"></span>
                         <span id="excel-sync-text">Excel solo lectura ({{ active_excel_name }})</span>
                     </span>
-                    <span>· Correo info@anyd.es + Reservio</span>
+                    <span>info@anyd.es · Reservio</span>
                 </div>
             </div>
 
-            <div class="bonos-header-actions">
-                <button type="button" class="btn-exec btn-exec-secondary" onclick="openDbBackupModal()" title="Descargar o subir copia de seguridad de la base de datos">
-                    Base de datos
+            <div class="lv-head-actions">
+                <button type="button" class="lv-pill-btn" onclick="openCreateDrawer()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>Nuevo bono</span>
                 </button>
-                <button type="button" class="btn-exec btn-exec-secondary" onclick="openCreateDrawer()">
-                    + Nuevo bono
-                </button>
-                <button type="button" class="btn-exec btn-exec-primary" onclick="triggerBonosSyncAll()" id="btn-sync-all-bonos" title="Importa pedidos nuevos de info@anyd.es y descuenta citas realizadas de Reservio y Agenda">
+                <button type="button" class="lv-pill-btn primary" onclick="triggerBonosSyncAll()" id="btn-sync-all-bonos" title="Importa pedidos nuevos de info@anyd.es y descuenta citas realizadas de Reservio y Agenda">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                     <span id="sync-all-label">Sincronizar correo y citas</span>
                 </button>
                 <div class="more-menu-wrap">
-                    <button type="button" class="btn-exec btn-exec-secondary btn-exec-icon" onclick="toggleMoreMenu(event)" title="Más opciones de sincronización y correo">
-                        ⋯
+                    <button type="button" class="lv-pill-btn icon-only" onclick="toggleMoreMenu(event)" title="Más opciones de sincronización y base de datos" aria-label="Más opciones">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
                     </button>
                     <div class="more-menu-dropdown" id="more-actions-menu" onclick="event.stopPropagation()">
                         <button type="button" class="more-menu-item" onclick="toggleMoreMenu(); triggerImapScan();" id="btn-scan-imap">
-                            <span>✉️</span><span>Revisar solo correo info@anyd.es</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <span>Revisar solo correo info@anyd.es</span>
                         </button>
                         <button type="button" class="more-menu-item" onclick="toggleMoreMenu(); triggerReconcileCitas();" id="btn-reconcile-citas">
-                            <span>📅</span><span>Contrastar citas Reservio + Agenda</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                            <span>Contrastar citas Reservio y Agenda</span>
                         </button>
                         <button type="button" class="more-menu-item" onclick="toggleMoreMenu(); triggerExcelSync();" id="btn-sync-excel">
-                            <span>📊</span><span>Releer Excel (solo lectura)</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                            <span>Releer Excel (solo lectura)</span>
                         </button>
                         <div class="more-menu-sep"></div>
+                        <button type="button" class="more-menu-item" onclick="toggleMoreMenu(); openDbBackupModal();">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                            <span>Base de datos y copias de seguridad</span>
+                        </button>
                         <button type="button" class="more-menu-item" onclick="toggleMoreMenu(); openEmailConfigDrawer();" id="btn-email-config">
-                            <span>🔐</span><span>Configurar acceso IMAP (info@anyd.es)</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Configurar acceso IMAP (info@anyd.es)</span>
                         </button>
                     </div>
                 </div>
@@ -503,34 +73,57 @@
         <!-- PANEL DE RESULTADO DE SINCRONIZACIÓN -->
         <section id="bonos-sync-report-panel" class="sync-report" aria-live="polite"></section>
 
-        <!-- FRANJA DE MÉTRICAS LIMPIA -->
-        <section class="metric-strip" aria-label="Resumen de bonos">
-            <div class="metric-cell active" id="metric-activos" onclick="setStateFilter('activos')">
-                <div class="metric-label"><span>Bonos activos</span><span class="metric-dot" style="background:#0086CD;"></span></div>
-                <div class="metric-value" id="kpi-val-activos">{{ stats.active_bonos }}</div>
-                <div class="metric-sub tabular">{{ stats.total_available_sessions }} sesiones disponibles</div>
+        <!-- BENTO DE MÉTRICAS CLAVE (PIEDRA CÁLIDA) -->
+        <section class="lv-bento-metrics" aria-label="Resumen de bonos">
+            <div class="lv-metric-card metric-cell active" id="metric-activos" onclick="setStateFilter('activos')">
+                <div class="lv-metric-top">
+                    <span class="lv-metric-label">Bonos activos</span>
+                    <span class="lv-metric-icon brand" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+                    </span>
+                </div>
+                <div class="lv-metric-value" id="kpi-val-activos">{{ stats.active_bonos }}</div>
+                <div class="lv-metric-sub tabular">{{ stats.total_available_sessions }} sesiones disponibles</div>
             </div>
-            <div class="metric-cell" id="metric-ultima" onclick="setStateFilter('ultima')">
-                <div class="metric-label"><span>Última sesión</span><span class="metric-dot" style="background:#F59E0B;"></span></div>
-                <div class="metric-value" id="kpi-val-ultima">{{ stats.last_session_bonos }}</div>
-                <div class="metric-sub">1 consulta restante · renovar</div>
+
+            <div class="lv-metric-card metric-cell" id="metric-ultima" onclick="setStateFilter('ultima')">
+                <div class="lv-metric-top">
+                    <span class="lv-metric-label">Última sesión</span>
+                    <span class="lv-metric-icon amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    </span>
+                </div>
+                <div class="lv-metric-value" id="kpi-val-ultima">{{ stats.last_session_bonos }}</div>
+                <div class="lv-metric-sub">1 consulta restante · renovar</div>
             </div>
-            <div class="metric-cell" id="metric-por_caducar" onclick="setStateFilter('por_caducar')">
-                <div class="metric-label"><span>Por validar (&gt;6 meses)</span><span class="metric-dot" style="background:#EA580C;"></span></div>
-                <div class="metric-value" id="kpi-val-por_caducar">{{ stats.por_caducar_bonos or 0 }}</div>
-                <div class="metric-sub">Requieren validación manual</div>
+
+            <div class="lv-metric-card metric-cell" id="metric-por_caducar" onclick="setStateFilter('por_caducar')">
+                <div class="lv-metric-top">
+                    <span class="lv-metric-label">Por validar (&gt;6 meses)</span>
+                    <span class="lv-metric-icon orange" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </span>
+                </div>
+                <div class="lv-metric-value" id="kpi-val-por_caducar">{{ stats.por_caducar_bonos or 0 }}</div>
+                <div class="lv-metric-sub">Requieren validación manual</div>
             </div>
-            <div class="metric-cell" id="metric-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
-                <div class="metric-label"><span>Citas sin bono</span><span class="metric-dot" style="background:#EF4444;"></span></div>
-                <div class="metric-value" id="kpi-val-pendientes">{{ stats.pending_bono_appts }}</div>
-                <div class="metric-sub">Pendientes de vincular</div>
+
+            <div class="lv-metric-card metric-cell" id="metric-citas_sin_bono" onclick="setStateFilter('citas_sin_bono')">
+                <div class="lv-metric-top">
+                    <span class="lv-metric-label">Citas sin bono</span>
+                    <span class="lv-metric-icon red" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </span>
+                </div>
+                <div class="lv-metric-value" id="kpi-val-pendientes">{{ stats.pending_bono_appts }}</div>
+                <div class="lv-metric-sub">Pendientes de vincular</div>
             </div>
         </section>
 
-        <!-- CONTENEDOR PRINCIPAL DE TABLA Y FILTROS -->
-        <section class="surface-card">
-            <div class="toolbar">
-                <div class="toolbar-row">
+        <!-- SUPERFICIE PRINCIPAL DE TABLA Y FILTROS -->
+        <section class="lv-surface-card">
+            <div class="lv-toolbar">
+                <div class="lv-toolbar-row">
                     <div class="segmented-tabs" role="tablist">
                         <button type="button" class="seg-tab active" id="tab-activos" onclick="setStateFilter('activos')">
                             Activos <span class="seg-count" id="cnt-activos">{{ stats.active_bonos }}</span>
@@ -554,17 +147,18 @@
                             Agotados <span class="seg-count" id="cnt-completados">{{ stats.completed_bonos }}</span>
                         </button>
                         <button type="button" class="seg-tab" id="tab-finance" onclick="setStateFilter('finance')">
-                            💶 Económico y Pagos
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7a7 7 0 1 0 0 10"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="14" y2="14"/></svg>
+                            <span>Económico</span>
                         </button>
                     </div>
-                    <span id="visible-counter" style="font-size:12px; color:#64748B; font-weight:500;" class="tabular"></span>
+                    <span id="visible-counter" style="font-size:12.5px; color:var(--lv-muted); font-weight:500;" class="tabular"></span>
                 </div>
 
-                <div class="toolbar-row">
-                    <div class="toolbar-controls" style="width:100%; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <div class="search-field" style="flex:1; min-width:220px;">
+                <div class="lv-toolbar-row">
+                    <div class="lv-search-row">
+                        <div class="search-field">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="bonos-search" class="input-control" placeholder="Buscar paciente, comprador, #pedido..." oninput="applyFilters()">
+                            <input type="text" id="bonos-search" class="input-control" placeholder="Buscar deportista, comprador, #pedido..." oninput="applyFilters()">
                             <button type="button" id="btn-clear-search" class="search-clear" onclick="clearSearch()" title="Limpiar">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                             </button>
@@ -594,10 +188,10 @@
                     </div>
                 </div>
 
-                <!-- LEYENDA INTERACTIVA DE LOS 6 TIPOS DE BONO POR COLOR -->
-                <div class="toolbar-row" style="padding-top:2px;">
+                <!-- LEYENDA INTERACTIVA DE LOS 6 TIPOS DE BONO -->
+                <div class="lv-toolbar-row">
                     <div class="bono-legend" role="group" aria-label="Filtrar por tipo de bono">
-                        <span class="bono-legend-label">Tipos de bono:</span>
+                        <span class="bono-legend-label">Tipos de bono</span>
                         <button type="button" class="legend-chip active" data-bkey="" onclick="setBonoTypeFilter('')">Todos</button>
                         <button type="button" class="legend-chip" data-bkey="individual" onclick="setBonoTypeFilter('individual')">
                             <span class="legend-dot" style="background:var(--bono-individual-dot);"></span>Sesión Individual · 1
@@ -715,10 +309,10 @@
             <div id="bonos-table-view" class="table-wrap">
                 <table class="crm-table">
                     <colgroup>
-                        <col style="width:105px;">
+                        <col style="width:126px;">
                         <col style="width:23%;">
                         <col style="width:16%;">
-                        <col style="width:102px;">
+                        <col style="width:100px;">
                         <col style="width:94px;">
                         <col>
                         <col style="width:106px;">
@@ -726,7 +320,7 @@
                     <thead>
                         <tr>
                             <th class="sortable" onclick="toggleSort('pedido')" style="cursor:pointer;">Pedido <span class="sort-ind" id="sort-ind-pedido">↕</span></th>
-                            <th class="sortable" onclick="toggleSort('nombre')" style="cursor:pointer;">Paciente <span class="sort-ind" id="sort-ind-nombre">↕</span></th>
+                            <th class="sortable" onclick="toggleSort('nombre')" style="cursor:pointer;">Deportista <span class="sort-ind" id="sort-ind-nombre">↕</span></th>
                             <th class="sortable" onclick="toggleSort('tipo')" style="cursor:pointer;">Tipo de bono <span class="sort-ind" id="sort-ind-tipo">↕</span></th>
                             <th class="sortable" onclick="toggleSort('fecha')" style="cursor:pointer;">Compra <span class="sort-ind" id="sort-ind-fecha">↓</span></th>
                             <th class="sortable num" onclick="toggleSort('importe')" style="cursor:pointer;">Importe <span class="sort-ind" id="sort-ind-importe">↕</span></th>
@@ -916,8 +510,6 @@
                 </div>
             </section>
         </main>
-    </div>
-</div>
 
 <!-- =========================================================================
      BACKDROP COMPARTIDO Y SLIDE-OVER DRAWERS
@@ -942,7 +534,7 @@
 
         <!-- Hueco de Foto del Bono / Paciente -->
         <div class="photo-upload-box">
-            <div class="photo-preview-lg" id="dd-photo-preview">📷</div>
+            <div class="photo-preview-lg" id="dd-photo-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
             <div style="flex:1; min-width:0;">
                 <div style="font-size:12.5px; font-weight:600; color:#0F172A;">Foto del bono / paciente</div>
                 <div style="font-size:11.5px; color:#64748B; margin-top:2px;">JPG, PNG o WEBP (máx. 5 MB)</div>
@@ -1111,7 +703,7 @@
 
         <!-- Hueco de Foto en Alta de Paciente / Bono -->
         <div class="photo-upload-box">
-            <div class="photo-preview-lg" id="nb-photo-preview">📷</div>
+            <div class="photo-preview-lg" id="nb-photo-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
             <div style="flex:1; min-width:0;">
                 <div style="font-size:12.5px; font-weight:600; color:#0F172A;">Foto del paciente / bono</div>
                 <div style="font-size:11.5px; color:#64748B; margin-top:2px;">Opcional · se guarda en el bono y ficha</div>
@@ -2388,7 +1980,7 @@
         const box = document.getElementById(prefix + '-photo-preview');
         if (inp) inp.value = url || '';
         if (box) {
-            box.innerHTML = url ? `<img src="${esc(url)}" alt="Foto">` : '📷';
+            box.innerHTML = url ? `<img src="${esc(url)}" alt="Foto">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
         }
     }
 

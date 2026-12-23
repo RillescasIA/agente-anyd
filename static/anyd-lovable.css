@@ -1,0 +1,1496 @@
+/* ==========================================================================
+   ANyD · Warm Editorial + Operate Design System (Lovable-inspired)
+   Román Illescas Quiroga · Col. MAD00274
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --lv-canvas: #FCFBF9;
+  --lv-surface: #FFFFFF;
+  --lv-bento: #F5F4F0;
+  --lv-bento-hover: #EFECE6;
+  --lv-row-hover: #FAF9F6;
+  --lv-thead: #FAF9F6;
+
+  --lv-ink: #1C1C1A;
+  --lv-ink-2: #44433F;
+  --lv-muted: #5C5B57;
+  --lv-subtle: #787670;
+
+  --lv-border: rgba(28, 28, 26, 0.08);
+  --lv-border-strong: rgba(28, 28, 26, 0.14);
+  --lv-border-focus: #006EA8;
+
+  --lv-brand: #006EA8;
+  --lv-brand-vivid: #0086CD;
+  --lv-brand-soft: #E8F3FC;
+  --lv-brand-ring: rgba(0, 110, 168, 0.14);
+
+  --lv-shadow-soft: 0 8px 28px rgba(28, 28, 26, 0.055), 0 1px 2px rgba(28, 28, 26, 0.04);
+  --lv-shadow-card: 0 2px 10px rgba(28, 28, 26, 0.035), 0 1px 2px rgba(28, 28, 26, 0.03);
+  --lv-shadow-pop: 0 18px 44px rgba(28, 28, 26, 0.12), 0 2px 6px rgba(28, 28, 26, 0.05);
+  --lv-shadow-drawer: -12px 0 40px rgba(28, 28, 26, 0.10);
+
+  /* Sincronizar tokens base para drawers y modales heredados */
+  --background: var(--lv-canvas);
+  --bg-canvas: var(--lv-canvas);
+  --surface: var(--lv-surface);
+  --bg-surface: var(--lv-surface);
+  --surface-subtle: var(--lv-bento);
+  --bg-subtle: var(--lv-bento);
+  --surface-hover: var(--lv-row-hover);
+  --bg-hover: var(--lv-row-hover);
+  --foreground: var(--lv-ink);
+  --text-primary: var(--lv-ink);
+  --text-secondary: var(--lv-ink-2);
+  --muted-foreground: var(--lv-muted);
+  --text-muted: var(--lv-muted);
+  --text-faint: var(--lv-subtle);
+  --border: var(--lv-border);
+  --border-subtle: var(--lv-border);
+  --border-strong: var(--lv-border-strong);
+  --primary: var(--lv-ink);
+  --primary-hover: #2E2E2B;
+  --brand-primary: var(--lv-brand);
+  --brand-soft: var(--lv-brand-soft);
+}
+
+[data-theme="dark"] {
+  --lv-canvas: #151513;
+  --lv-surface: #1E1E1B;
+  --lv-bento: #252521;
+  --lv-bento-hover: #2D2D28;
+  --lv-row-hover: #23231F;
+  --lv-thead: #1B1B18;
+
+  --lv-ink: #F5F4F0;
+  --lv-ink-2: #D4D2CA;
+  --lv-muted: #A3A198;
+  --lv-subtle: #828078;
+
+  --lv-border: rgba(245, 244, 240, 0.09);
+  --lv-border-strong: rgba(245, 244, 240, 0.16);
+  --lv-border-focus: #38BDF8;
+
+  --lv-brand: #38BDF8;
+  --lv-brand-vivid: #0EA5E9;
+  --lv-brand-soft: rgba(56, 189, 248, 0.14);
+  --lv-brand-ring: rgba(56, 189, 248, 0.22);
+
+  --lv-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.34);
+  --lv-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --lv-shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --lv-shadow-drawer: -12px 0 44px rgba(0, 0, 0, 0.45);
+
+  --background: var(--lv-canvas);
+  --bg-canvas: var(--lv-canvas);
+  --surface: var(--lv-surface);
+  --bg-surface: var(--lv-surface);
+  --surface-subtle: var(--lv-bento);
+  --bg-subtle: var(--lv-bento);
+  --surface-hover: var(--lv-row-hover);
+  --bg-hover: var(--lv-row-hover);
+  --foreground: var(--lv-ink);
+  --text-primary: var(--lv-ink);
+  --text-secondary: var(--lv-ink-2);
+  --muted-foreground: var(--lv-muted);
+  --text-muted: var(--lv-muted);
+  --text-faint: var(--lv-subtle);
+  --border: var(--lv-border);
+  --border-subtle: var(--lv-border);
+  --border-strong: var(--lv-border-strong);
+}
+
+/* ---------- Superficies del navegador (Craft Floor) ---------- */
+::selection {
+  background: var(--lv-brand-soft);
+  color: var(--lv-ink);
+}
+
+body.lv-body {
+  margin: 0;
+  background: var(--lv-canvas);
+  color: var(--lv-ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--lv-brand);
+}
+
+body.lv-body a {
+  text-underline-offset: 3px;
+}
+
+body.lv-body :focus-visible {
+  outline: 2px solid var(--lv-border-focus);
+  outline-offset: 2px;
+}
+
+body.lv-body .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar sutil cálida */
+body.lv-body ::-webkit-scrollbar { width: 8px; height: 8px; }
+body.lv-body ::-webkit-scrollbar-track { background: transparent; }
+body.lv-body ::-webkit-scrollbar-thumb {
+  background: rgba(28, 28, 26, 0.16);
+  border-radius: 999px;
+}
+[data-theme="dark"] body.lv-body ::-webkit-scrollbar-thumb {
+  background: rgba(245, 244, 240, 0.18);
+}
+
+/* ==========================================================================
+   TOP NAVIGATION BAR (ESTILO LOVABLE + LOGO OFICIAL ANYD)
+   ========================================================================== */
+.lv-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: 66px;
+  background: rgba(252, 251, 249, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--lv-border);
+}
+
+[data-theme="dark"] .lv-header {
+  background: rgba(21, 21, 19, 0.86);
+}
+
+.lv-header-inner {
+  max-width: 1420px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lv-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border-radius: 12px;
+  transition: opacity .15s ease;
+}
+
+.lv-brand:hover { opacity: 0.88; }
+
+.lv-brand-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+[data-theme="dark"] .lv-brand {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 5px 10px;
+}
+
+.lv-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lv-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--lv-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease;
+}
+
+.lv-nav-link:hover {
+  background: var(--lv-bento);
+  color: var(--lv-ink);
+}
+
+.lv-nav-link.active {
+  background: var(--lv-bento);
+  color: var(--lv-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--lv-border);
+}
+
+.lv-nav-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: rgba(28, 28, 26, 0.07);
+  color: var(--lv-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-nav-link.active .lv-nav-count {
+  background: var(--lv-surface);
+  color: var(--lv-brand);
+}
+
+[data-theme="dark"] .lv-nav-count {
+  background: rgba(245, 244, 240, 0.12);
+  color: var(--lv-ink);
+}
+
+.lv-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lv-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid var(--lv-border-strong);
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .14s ease;
+}
+
+.lv-pill-btn:hover {
+  background: var(--lv-bento);
+  border-color: rgba(28, 28, 26, 0.22);
+}
+
+.lv-pill-btn.primary {
+  background: var(--lv-ink);
+  color: #FFFFFF;
+  border-color: var(--lv-ink);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(28, 28, 26, 0.14);
+}
+
+.lv-pill-btn.primary:hover {
+  background: #2F2F2B;
+  border-color: #2F2F2B;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(28, 28, 26, 0.16);
+}
+
+[data-theme="dark"] .lv-pill-btn.primary {
+  background: #F5F4F0;
+  color: #151513;
+  border-color: #F5F4F0;
+}
+
+[data-theme="dark"] .lv-pill-btn.primary:hover {
+  background: #FFFFFF;
+}
+
+.lv-pill-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--lv-muted);
+}
+
+.lv-pill-btn.ghost:hover {
+  background: var(--lv-bento);
+  color: var(--lv-ink);
+}
+
+.lv-pill-btn.icon-only {
+  width: 36px;
+  padding: 0;
+}
+
+.lv-pill-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.lv-pending-pill {
+  border-color: var(--lv-border);
+  background: var(--lv-bento);
+  color: var(--lv-ink-2);
+  font-size: 12.5px;
+  height: 34px;
+  padding: 0 11px;
+}
+
+.lv-pending-pill.has-items {
+  background: #FEF3C7;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.lv-pending-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(28, 28, 26, 0.1);
+  color: var(--lv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-pending-pill.has-items .lv-pending-badge {
+  background: #D97706;
+  color: #FFFFFF;
+}
+
+.lv-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 9999px;
+  background: var(--lv-bento);
+  border: 1px solid var(--lv-border);
+}
+
+.lv-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--lv-ink);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] .lv-user-avatar {
+  background: #F5F4F0;
+  color: #151513;
+}
+
+.lv-user-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lv-ink);
+}
+
+.lv-logout-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  color: var(--lv-muted);
+  transition: background .15s, color .15s;
+}
+
+.lv-logout-link:hover {
+  background: rgba(28, 28, 26, 0.08);
+  color: var(--lv-ink);
+}
+
+/* ==========================================================================
+   WORKSPACE CONTROL DE BONOS (AIRE EDITORIAL + OPERATE)
+   ========================================================================== */
+.lv-workspace {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 32px 28px 64px;
+}
+
+.lv-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.lv-title-block h1 {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.12;
+  color: var(--lv-ink);
+}
+
+.lv-submeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--lv-muted);
+  flex-wrap: wrap;
+}
+
+.lv-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--lv-bento);
+  border: 1px solid var(--lv-border);
+  color: var(--lv-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lv-sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #E8F5EE;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lv-sync-chip.thinking {
+  background: var(--lv-brand-soft);
+  color: var(--lv-brand);
+}
+
+.lv-sync-chip.error {
+  background: #FDECEA;
+  color: #9F1239;
+}
+
+.lv-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+/* Dropdown de opciones extra */
+.more-menu-wrap { position: relative; }
+
+.lv-body .more-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 268px;
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border-strong);
+  border-radius: 16px;
+  box-shadow: var(--lv-shadow-pop);
+  padding: 6px;
+  display: none;
+  z-index: 80;
+}
+
+.lv-body .more-menu-dropdown.open { display: block; }
+
+.lv-body .more-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lv-ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s, color .14s;
+}
+
+.lv-body .more-menu-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--lv-muted);
+  flex-shrink: 0;
+}
+
+.lv-body .more-menu-item:hover {
+  background: var(--lv-bento);
+  color: var(--lv-ink);
+}
+
+.lv-body .more-menu-item:hover svg {
+  color: var(--lv-ink);
+}
+
+.lv-body .more-menu-sep {
+  height: 1px;
+  background: var(--lv-border);
+  margin: 5px 8px;
+}
+
+/* ---------- Bento KPI Strip (4 tarjetas piedra cálida, sin barras IA) ---------- */
+.lv-bento-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.lv-metric-card {
+  background: var(--lv-bento);
+  border: 1px solid var(--lv-border);
+  border-radius: 20px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lv-metric-card:hover {
+  background: var(--lv-surface);
+  border-color: var(--lv-border-strong);
+  box-shadow: var(--lv-shadow-card);
+  transform: translateY(-1px);
+}
+
+.lv-metric-card.active {
+  background: var(--lv-surface);
+  border-color: var(--lv-ink);
+  box-shadow: var(--lv-shadow-soft);
+}
+
+.lv-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lv-metric-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lv-muted);
+}
+
+.lv-metric-card.active .lv-metric-label {
+  color: var(--lv-ink);
+  font-weight: 600;
+}
+
+.lv-metric-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border);
+}
+
+.lv-metric-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.lv-metric-icon.brand { color: var(--lv-brand-vivid); }
+.lv-metric-icon.amber { color: #D97706; }
+.lv-metric-icon.orange { color: #EA580C; }
+.lv-metric-icon.red { color: #DC2626; }
+
+.lv-metric-value {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--lv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-metric-sub {
+  font-size: 12.5px;
+  color: var(--lv-muted);
+}
+
+/* Compatibilidad con tarjetas y botones dinámicos (Económico y Modales) */
+.lv-body .metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.lv-body .metric-cell:not(.lv-metric-card) {
+  background: var(--lv-bento);
+  border: 1px solid var(--lv-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.lv-body .metric-cell:not(.lv-metric-card) .metric-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--lv-muted);
+  margin-bottom: 6px;
+}
+.lv-body .metric-cell:not(.lv-metric-card) .metric-value {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lv-ink);
+  font-variant-numeric: tabular-nums;
+}
+.lv-body .btn-exec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background .15s, border-color .15s, transform .14s;
+  white-space: nowrap;
+}
+.lv-body .btn-exec-primary {
+  background: var(--lv-ink);
+  color: #FFFFFF;
+}
+.lv-body .btn-exec-primary:hover { background: #2F2F2B; }
+[data-theme="dark"] .lv-body .btn-exec-primary {
+  background: #F5F4F0;
+  color: #151513;
+}
+.lv-body .btn-exec-secondary {
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  border-color: var(--lv-border-strong);
+}
+.lv-body .btn-exec-secondary:hover { background: var(--lv-bento); }
+.lv-body .btn-exec-icon { width: 36px; padding: 0; }
+
+/* ---------- Superficie principal elevada (Tabla + Controles Lovable) ---------- */
+.lv-surface-card {
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border);
+  border-radius: 22px;
+  box-shadow: var(--lv-shadow-soft);
+  overflow: hidden;
+}
+
+.lv-toolbar {
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--lv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--lv-surface);
+}
+
+.lv-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Segmentado en píldora */
+.lv-body .segmented-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--lv-bento);
+  padding: 4px;
+  border-radius: 9999px;
+  flex-wrap: wrap;
+  border: 1px solid var(--lv-border);
+}
+
+.lv-body .seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--lv-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.lv-body .seg-tab svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lv-body .seg-tab:hover {
+  color: var(--lv-ink);
+}
+
+.lv-body .seg-tab.active {
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(28, 28, 26, 0.08);
+}
+
+.lv-body .seg-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: rgba(28, 28, 26, 0.07);
+  color: var(--lv-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-body .seg-tab.active .seg-count {
+  background: var(--lv-brand-soft);
+  color: var(--lv-brand);
+}
+
+/* Buscador prominente estilo Lovable + selects en píldora */
+.lv-search-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lv-body .search-field {
+  position: relative;
+  flex: 1 1 280px;
+}
+
+.lv-body .search-field > svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--lv-subtle);
+  pointer-events: none;
+}
+
+.lv-body .search-field .input-control {
+  width: 100%;
+  height: 42px;
+  padding: 0 38px 0 42px;
+  border-radius: 9999px;
+  border: 1px solid var(--lv-border-strong);
+  background: var(--lv-canvas);
+  color: var(--lv-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+
+.lv-body .search-field .input-control::placeholder {
+  color: var(--lv-subtle);
+}
+
+.lv-body .search-field .input-control:focus {
+  outline: none;
+  background: var(--lv-surface);
+  border-color: var(--lv-border-focus);
+  box-shadow: 0 0 0 3px var(--lv-brand-ring);
+}
+
+.lv-body .search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: none;
+  background: var(--lv-bento);
+  color: var(--lv-muted);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lv-body .search-clear.visible { display: inline-flex; }
+
+.lv-body .lv-toolbar .select-control {
+  height: 42px;
+  padding: 0 34px 0 15px;
+  border-radius: 9999px;
+  border: 1px solid var(--lv-border-strong);
+  background-color: var(--lv-canvas);
+  color: var(--lv-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lv-body .lv-toolbar .select-control:focus {
+  outline: none;
+  background-color: var(--lv-surface);
+  border-color: var(--lv-border-focus);
+  box-shadow: 0 0 0 3px var(--lv-brand-ring);
+}
+
+/* Leyenda de 6 tipos de bono en píldoras suaves */
+.lv-body .bono-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lv-body .bono-legend-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lv-subtle);
+  margin-right: 4px;
+}
+
+.lv-body .legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--lv-border);
+  background: var(--lv-canvas);
+  color: var(--lv-ink-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.lv-body .legend-chip:hover {
+  background: var(--lv-bento);
+  border-color: var(--lv-border-strong);
+  color: var(--lv-ink);
+}
+
+.lv-body .legend-chip.active {
+  background: var(--lv-ink);
+  border-color: var(--lv-ink);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .lv-body .legend-chip.active {
+  background: #F5F4F0;
+  border-color: #F5F4F0;
+  color: #151513;
+}
+
+/* ---------- Tabla de bonos de alta legibilidad ---------- */
+.lv-body .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lv-body .crm-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.lv-body .crm-table thead th {
+  background: var(--lv-thead);
+  border-bottom: 1px solid var(--lv-border);
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--lv-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lv-body .crm-table thead th.num { text-align: right; }
+
+.lv-body .crm-table thead th.sortable:hover {
+  color: var(--lv-ink);
+}
+
+.lv-body .crm-table tbody td {
+  padding: 14px;
+  border-bottom: 1px solid var(--lv-border);
+  vertical-align: middle;
+  font-size: 13.5px;
+  color: var(--lv-ink);
+}
+
+.lv-body .crm-table tbody tr.bono-row {
+  cursor: pointer;
+  transition: background .12s ease;
+}
+
+.lv-body .crm-table tbody tr.bono-row:hover {
+  background: var(--lv-row-hover);
+}
+
+.lv-body .crm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lv-body .order-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lv-ink);
+  letter-spacing: -0.02em;
+}
+
+.lv-body .meta-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.lv-body .tag-subtle {
+  background: var(--lv-bento);
+  color: var(--lv-muted);
+  border: 1px solid var(--lv-border);
+  border-radius: 9999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.lv-body .tag-mail {
+  background: var(--lv-brand-soft);
+  color: var(--lv-brand);
+  border-radius: 9999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.lv-body .patient-cell-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.lv-body .patient-avatar-slot {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--lv-bento);
+  border: 1px solid var(--lv-border-strong);
+  color: var(--lv-ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.lv-body .patient-avatar-slot.has-photo {
+  border-color: var(--lv-border-strong);
+}
+
+.lv-body .patient-avatar-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lv-body .client-primary {
+  font-weight: 600;
+  color: var(--lv-ink);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lv-body .client-sub {
+  font-size: 12px;
+  color: var(--lv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.lv-body .buyer-tag {
+  font-size: 11.5px;
+  color: var(--lv-muted);
+  margin-top: 2px;
+}
+
+.lv-body .buyer-tag.diff {
+  display: inline-block;
+  background: #FEF8E8;
+  border: 1px solid #F3DFB0;
+  color: #8A5A00;
+  border-radius: 8px;
+  padding: 1px 8px;
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lv-body .bono-pill {
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lv-body .amount-val {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--lv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-body .amount-sub {
+  font-size: 11.5px;
+  color: var(--lv-muted);
+  margin-top: 1px;
+}
+
+/* Progreso y chips diferenciados por modalidad (3 colores claros y distintos) */
+.lv-body .session-ratio {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--lv-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-body .session-ratio span {
+  font-weight: 500;
+  color: var(--lv-subtle);
+}
+
+.lv-body .session-progress-bar {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--lv-bento);
+  overflow: hidden;
+  margin: 6px 0 8px;
+}
+
+.lv-body .session-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--lv-brand);
+}
+
+.lv-body .session-progress-fill.warn { background: #D97706; }
+.lv-body .session-progress-fill.done { background: #787670; }
+
+.lv-body .status-badge {
+  border-radius: 9999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lv-body .slot-chip {
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.lv-body .slot-chip.used,
+.lv-body .slot-chip.used.mod-presencial {
+  background: #E8F3FC;
+  color: #075985;
+  border: 1px solid #BAE0F7;
+}
+
+.lv-body .slot-chip.used.mod-online {
+  background: #F1EEFD;
+  color: #5B21B6;
+  border: 1px solid #D8CEFA;
+}
+
+.lv-body .slot-chip.used.mod-patron {
+  background: #E6F6EE;
+  color: #065F46;
+  border: 1px solid #B5E4CC;
+}
+
+.lv-body .slot-chip.next {
+  background: var(--lv-canvas);
+  color: var(--lv-brand);
+  border: 1px dashed rgba(0, 110, 168, 0.45);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.lv-body .slot-chip.next:hover {
+  background: var(--lv-brand-soft);
+  border-style: solid;
+  border-color: var(--lv-brand);
+}
+
+.lv-body .slot-chip.free {
+  background: var(--lv-bento);
+  color: var(--lv-subtle);
+  border: 1px solid var(--lv-border);
+}
+
+.lv-body .row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.lv-body .row-actions .btn-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  color: var(--lv-muted);
+}
+
+.lv-body .row-actions .btn-icon:hover {
+  background: var(--lv-bento);
+  color: var(--lv-ink);
+}
+
+/* ---------- Drawers y modales armonizados ---------- */
+.lv-body .drawer-backdrop {
+  background: rgba(28, 28, 26, 0.30);
+  backdrop-filter: blur(4px);
+}
+
+.lv-body .drawer-panel {
+  width: min(540px, 100vw);
+  max-width: 100vw;
+  background: var(--lv-surface);
+  border-left: 1px solid var(--lv-border);
+  box-shadow: none;
+  visibility: hidden;
+  border-radius: 22px 0 0 22px;
+}
+
+.lv-body .drawer-panel.open {
+  box-shadow: var(--lv-shadow-drawer);
+  visibility: visible;
+}
+
+.lv-body .drawer-header {
+  border-bottom: 1px solid var(--lv-border);
+  padding: 20px 24px 16px;
+}
+
+.lv-body .drawer-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lv-ink);
+}
+
+.lv-body .drawer-footer {
+  border-top: 1px solid var(--lv-border);
+  background: var(--lv-canvas);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lv-body .drawer-footer .btn {
+  height: 34px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+
+.lv-body .drawer-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--lv-muted);
+}
+
+.lv-body .drawer-panel .input-control,
+.lv-body .drawer-panel .select-control,
+.lv-body .modal-box .input-control,
+.lv-body .modal-box .select-control {
+  border-radius: 12px;
+  border: 1px solid var(--lv-border-strong);
+  background: var(--lv-canvas);
+  color: var(--lv-ink);
+}
+
+.lv-body .drawer-panel .input-control:focus,
+.lv-body .drawer-panel .select-control:focus,
+.lv-body .modal-box .input-control:focus,
+.lv-body .modal-box .select-control:focus {
+  background: var(--lv-surface);
+  border-color: var(--lv-border-focus);
+  box-shadow: 0 0 0 3px var(--lv-brand-ring);
+}
+
+.lv-body .btn {
+  border-radius: 9999px;
+  font-family: inherit;
+}
+
+.lv-body .btn-primary {
+  background: var(--lv-ink);
+  border-color: var(--lv-ink);
+  color: #FFFFFF;
+}
+
+.lv-body .btn-primary:hover {
+  background: #2F2F2B;
+}
+
+[data-theme="dark"] .lv-body .btn-primary {
+  background: #F5F4F0;
+  border-color: #F5F4F0;
+  color: #151513;
+}
+
+.lv-body .btn-secondary {
+  background: var(--lv-surface);
+  border-color: var(--lv-border-strong);
+  color: var(--lv-ink);
+}
+
+.lv-body .btn-secondary:hover {
+  background: var(--lv-bento);
+}
+
+.lv-body .photo-upload-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--lv-border-strong);
+  border-radius: 16px;
+  background: var(--lv-bento);
+}
+
+.lv-body .photo-preview-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--lv-surface);
+  border: 1px solid var(--lv-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lv-muted);
+  overflow: hidden;
+}
+
+.lv-body .photo-preview-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lv-body .modal-box {
+  border-radius: 22px;
+  border: 1px solid var(--lv-border);
+  box-shadow: var(--lv-shadow-pop);
+  background: var(--lv-surface);
+}
+
+.lv-body #finance-view {
+  background: var(--lv-canvas) !important;
+  padding: 20px !important;
+}
+
+/* ---------- Mobile bottom nav + responsive ---------- */
+.lv-mobile-bar {
+  display: none;
+}
+
+.lv-mob-only-btn {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .lv-bento-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-crm-hide-md { display: none; }
+  .lv-body .crm-table { table-layout: auto; }
+}
+
+@media (max-width: 900px) {
+  .lv-header-inner { padding: 0 16px; }
+  .lv-nav,
+  .lv-user-chip,
+  .lv-desk-util { display: none !important; }
+  .lv-mob-only-btn { display: inline-flex; }
+
+  .lv-workspace {
+    padding: 20px 14px 96px;
+  }
+
+  .lv-title-block h1 { font-size: 24px; }
+  .lv-bento-metrics { gap: 10px; }
+  .lv-metric-card { padding: 14px 16px; border-radius: 16px; }
+  .lv-metric-value { font-size: 24px; }
+  .lv-toolbar { padding: 14px; gap: 10px; }
+  .lv-body .segmented-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lv-body .segmented-tabs::-webkit-scrollbar { display: none; }
+  .lv-body .seg-tab { flex-shrink: 0; }
+  .lv-body .bono-legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .lv-body .bono-legend::-webkit-scrollbar { display: none; }
+  .lv-body .legend-chip, .lv-body .bono-legend-label { flex-shrink: 0; }
+
+  .lv-mobile-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 95;
+    height: 62px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--lv-border-strong);
+    box-shadow: var(--lv-shadow-pop);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+  }
+
+  [data-theme="dark"] .lv-mobile-bar {
+    background: rgba(30, 30, 27, 0.94);
+  }
+
+  .lv-mob-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--lv-muted);
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .lv-mob-item svg { width: 19px; height: 19px; }
+
+  .lv-mob-item.active {
+    color: var(--lv-ink);
+    font-weight: 600;
+  }
+
+  .lv-mob-fab {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto;
+    border-radius: 9999px;
+    border: none;
+    background: var(--lv-ink);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(28, 28, 26, 0.24);
+    cursor: pointer;
+  }
+
+  [data-theme="dark"] .lv-mob-fab {
+    background: #F5F4F0;
+    color: #151513;
+  }
+
+  .lv-mob-fab svg { width: 20px; height: 20px; }
+
+  .lv-body .drawer-panel {
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-body *, .lv-body *::before, .lv-body *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
