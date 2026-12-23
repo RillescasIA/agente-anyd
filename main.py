@@ -397,6 +397,12 @@ def init_db():
     os.makedirs(uploads_dir, exist_ok=True)
 
     conn.commit()
+    try:
+        repaired = crm_manager.repair_mismatched_bono_clients(conn)
+        if repaired:
+            print("[INIT_DB] Reparaciones CRM aplicadas:", "; ".join(repaired))
+    except Exception as _rep_err:
+        print(f"[INIT_DB] Aviso en reparación CRM: {_rep_err}")
     conn.close()
 
 init_db()
@@ -1973,23 +1979,18 @@ def get_appointment_bono_status(id: int):
         """, (client_name, client_email))
         active_bono = cursor.fetchone()
 
-    # 3. Búsqueda por similitud de nombre si tiene 2 o más palabras
+    # 3. Búsqueda por similitud segura de nombre y apellidos
     if not active_bono and client_name:
-        parts = client_name.split()
-        if len(parts) >= 2:
-            p1, p2 = parts[0], parts[1]
-            cursor.execute("""
-                SELECT * FROM bonos 
-                WHERE (client_name LIKE ? OR client_name LIKE ?)
-                  AND status = 'Activo'
-                  AND used_sessions < total_sessions
-                ORDER BY purchase_date DESC, id DESC
-            """, (f"%{p1}%", f"%{p2}%"))
-            candidates = cursor.fetchall()
-            for cand in candidates:
-                if p1.lower() in cand["client_name"].lower() and cand["total_sessions"] > cand["used_sessions"]:
-                    active_bono = cand
-                    break
+        cursor.execute("""
+            SELECT * FROM bonos 
+            WHERE status = 'Activo'
+              AND used_sessions < total_sessions
+            ORDER BY purchase_date DESC, id DESC
+        """)
+        for cand in cursor.fetchall():
+            if crm_manager.names_compatible(client_name, cand["client_name"] or ""):
+                active_bono = cand
+                break
 
     res_bono = None
     if active_bono:

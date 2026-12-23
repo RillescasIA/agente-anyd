@@ -92,8 +92,48 @@ def split_spanish_fullname(fullname: str) -> Tuple[str, str]:
     else:
         return (parts[0], " ".join(parts[1:]))
 
+def _meaningful_tokens(text: str) -> list:
+    norm = strip_accents(re.sub(r"\s+", " ", (text or "").strip())).lower()
+    return [t for t in re.split(r"[\s\-]+", norm) if len(t) > 1 and t not in SPANISH_LOWER_PARTICLES]
+
+
+def names_compatible(name_a: Optional[str], name_b: Optional[str]) -> bool:
+    """Comprueba si dos nombres completos españoles corresponden razonablemente a la misma persona.
+    Evita falsos positivos por nombres compuestos compartidos (ej. 'Miguel Angel Velasco' vs 'Miguel Angel Viñas')."""
+    if not name_a or not name_b:
+        return False
+    na = re.sub(r"\s+", " ", strip_accents(name_a).lower()).strip()
+    nb = re.sub(r"\s+", " ", strip_accents(name_b).lower()).strip()
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+
+    fn_a, ln_a = split_spanish_fullname(name_a)
+    fn_b, ln_b = split_spanish_fullname(name_b)
+    fn_a_toks = _meaningful_tokens(fn_a)
+    fn_b_toks = _meaningful_tokens(fn_b)
+    ln_a_toks = _meaningful_tokens(ln_a)
+    ln_b_toks = _meaningful_tokens(ln_b)
+
+    # Ambos deben tener nombre y al menos un apellido para hacer matching aproximado
+    if not fn_a_toks or not fn_b_toks or not ln_a_toks or not ln_b_toks:
+        return False
+
+    # Nombre de pila compatible (exacto, o uno simple que coincide con la 1ª palabra del compuesto)
+    if fn_a_toks != fn_b_toks:
+        if not (fn_a_toks[0] == fn_b_toks[0] and (len(fn_a_toks) == 1 or len(fn_b_toks) == 1)):
+            return False
+
+    # Apellidos: debe haber coincidencia exacta de palabra y sin contradicción (uno subconjunto del otro)
+    set_a, set_b = set(ln_a_toks), set(ln_b_toks)
+    if not (set_a & set_b):
+        return False
+    return set_a.issubset(set_b) or set_b.issubset(set_a)
+
+
 def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = None, phone: Optional[str] = None):
-    """Busca un cliente existente por email, nombre exacto, teléfono o nombre aproximado. Retorna (row, match_reason)."""
+    """Busca un cliente existente por email, nombre exacto, teléfono o nombre aproximado seguro. Retorna (row, match_reason)."""
     c_name_clean = re.sub(r"\s+", " ", (client_name or "").strip())
     email_clean = (email or "").strip().lower()
     phone_norm = normalize_phone((phone or "").strip())
@@ -127,17 +167,107 @@ def _find_existing_client_row(cursor, client_name: str, email: Optional[str] = N
                 return r, "teléfono"
 
     if c_name_clean:
-        parts = [p for p in strip_accents(c_name_clean).lower().split() if p]
-        if len(parts) >= 2:
-            if all_clients is None:
-                cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != ''")
-                all_clients = cursor.fetchall()
-            for cand in all_clients:
-                cand_norm = strip_accents(cand["fullname"] or "").lower()
-                if parts[0] in cand_norm and parts[1] in cand_norm:
-                    return cand, "nombre aproximado"
+        if all_clients is None:
+            cursor.execute("SELECT id, firstname, lastname, fullname, email, phone FROM clients WHERE fullname IS NOT NULL AND fullname != ''")
+            all_clients = cursor.fetchall()
+        for cand in all_clients:
+            if not names_compatible(c_name_clean, cand["fullname"] or ""):
+                continue
+            cand_email = (cand["email"] or "").strip().lower()
+            cand_phone = normalize_phone(cand["phone"])
+            # No fusionar por nombre aproximado si ambos tienen email o teléfono distintos
+            if email_clean and cand_email and email_clean != cand_email:
+                continue
+            if phone_norm and len(phone_norm) == 9 and cand_phone and len(cand_phone) == 9 and phone_norm != cand_phone:
+                continue
+            return cand, "nombre aproximado"
 
     return None, ""
+
+
+def repair_mismatched_bono_clients(conn: sqlite3.Connection) -> list:
+    """Repara de forma idempotente vínculos erróneos históricos entre bonos y clientes."""
+    changes = []
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+
+    # 1) Bono #26401 (Miguel Ángel Velasco Andrino) cruzado erróneamente con Miguel Ángel Viñas
+    bono_velasco = cur.execute(
+        "SELECT id, order_id, client_id, client_name, client_email, client_phone, purchase_date FROM bonos WHERE order_id = '26401'"
+    ).fetchone()
+    if bono_velasco:
+        # Limpiar cualquier fila de 'Miguel Angel Viñas' contaminada con el email/teléfono de Velasco
+        for row in cur.execute("SELECT id, fullname, email, phone FROM clients WHERE LOWER(fullname) LIKE '%miguel%'").fetchall():
+            fn_norm = strip_accents(row["fullname"] or "").lower()
+            if "vinas" in fn_norm and "velasco" not in fn_norm:
+                upd_cols, upd_vals = [], []
+                if (row["email"] or "").strip().lower() == "mavelascoa@gmail.com":
+                    upd_cols.append("email = NULL")
+                if normalize_phone(row["phone"]) == "660098246":
+                    upd_cols.append("phone = ''")
+                if upd_cols:
+                    upd_vals.append(row["id"])
+                    cur.execute(f"UPDATE clients SET {', '.join(upd_cols)} WHERE id = ?", upd_vals)
+                    changes.append(f"Limpiado contacto erróneo en cliente #{row['id']} ({row['fullname']})")
+
+        # Buscar o crear ficha real de Miguel Ángel Velasco Andrino
+        velasco_row = cur.execute(
+            "SELECT id, fullname FROM clients WHERE LOWER(fullname) LIKE '%velasco%'"
+        ).fetchone()
+        if velasco_row:
+            velasco_id = velasco_row["id"]
+        else:
+            cur.execute("""
+                INSERT INTO clients (firstname, lastname, fullname, email, phone, address, note, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                "Miguel Ángel",
+                "Velasco Andrino",
+                "Miguel Ángel Velasco Andrino",
+                "mavelascoa@gmail.com",
+                "660098246",
+                "",
+                "Alta corregida automáticamente para bono #26401 (Deportiva 5)",
+                (bono_velasco["purchase_date"] or "2026-12-16")[:10] + " 00:00:00",
+            ))
+            velasco_id = cur.lastrowid
+            changes.append(f"Creado cliente #{velasco_id} (Miguel Ángel Velasco Andrino)")
+
+        if bono_velasco["client_id"] != velasco_id:
+            cur.execute(
+                "UPDATE bonos SET client_id = ?, client_name = ? WHERE id = ?",
+                (velasco_id, "Miguel Ángel Velasco Andrino", bono_velasco["id"]),
+            )
+            changes.append(f"Revinculado bono #26401 al cliente #{velasco_id}")
+
+        cur.execute(
+            "UPDATE appointments SET client_id = ? WHERE bono_id = ? AND (client_id IS NULL OR client_id != ?)",
+            (velasco_id, bono_velasco["id"], velasco_id),
+        )
+        if cur.rowcount:
+            changes.append(f"Revinculadas {cur.rowcount} cita(s) del bono #26401 al cliente #{velasco_id}")
+
+    # 2) Bono #26135 (Sergio Torrado Rubio) vinculado erróneamente a 'Cliente Pedido #27822422'
+    bono_sergio = cur.execute(
+        "SELECT id, client_id, client_name FROM bonos WHERE order_id = '26135'"
+    ).fetchone()
+    if bono_sergio and bono_sergio["client_id"]:
+        linked_cl = cur.execute("SELECT id, fullname FROM clients WHERE id = ?", (bono_sergio["client_id"],)).fetchone()
+        if linked_cl and (linked_cl["fullname"] or "").lower().startswith("cliente pedido"):
+            sergio_cl = cur.execute(
+                "SELECT id FROM clients WHERE LOWER(fullname) = LOWER('Sergio Torrado Rubio')"
+            ).fetchone()
+            if sergio_cl:
+                cur.execute("UPDATE bonos SET client_id = ? WHERE id = ?", (sergio_cl["id"], bono_sergio["id"]))
+                cur.execute(
+                    "UPDATE appointments SET client_id = ? WHERE bono_id = ? AND client_id = ?",
+                    (sergio_cl["id"], bono_sergio["id"], linked_cl["id"]),
+                )
+                changes.append(f"Revinculado bono #26135 a Sergio Torrado Rubio (#{sergio_cl['id']})")
+
+    if changes:
+        conn.commit()
+    return changes
 
 
 def find_existing_client_preview(conn: sqlite3.Connection, client_name: str, email: Optional[str] = None, phone: Optional[str] = None) -> Dict[str, Any]:
