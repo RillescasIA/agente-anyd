@@ -741,6 +741,7 @@
                                 id="bono-row-{{ b.id }}"
                                 onclick="openDetailDrawer({{ b.id }})"
                                 data-id="{{ b.id }}"
+                                data-client-id="{{ b.client_id or '' }}"
                                 data-order-id="{{ b.order_id }}"
                                 data-fullname="{{ b.client_name }}"
                                 data-buyer="{{ b.buyer_name or '' }}"
@@ -1067,6 +1068,7 @@
         <div style="display:flex; gap:6px;">
             <a id="dd-link-ficha" href="/consulta" class="btn btn-secondary btn-sm">Ficha</a>
             <a id="dd-link-tanita" href="/tanita" class="btn btn-secondary btn-sm">Tanita</a>
+            <a id="dd-link-dietanyd" href="http://127.0.0.1:8765/deportistas/desde-crm" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" title="Abrir 1ª consulta y patrón validado BEDCA en DIETANYD local">Patrón (DIETANYD) ↗</a>
         </div>
         <div style="display:flex; gap:8px;">
             <button type="button" class="btn btn-secondary" onclick="closeAllDrawers()">Cancelar</button>
@@ -2493,6 +2495,19 @@
         const encName = encodeURIComponent(fullname);
         document.getElementById('dd-link-ficha').href = `/consulta?client=${encName}`;
         document.getElementById('dd-link-tanita').href = `/tanita?client=${encName}`;
+        const ddDiet = document.getElementById('dd-link-dietanyd');
+        if (ddDiet) {
+            const p = new URLSearchParams();
+            const cid = row.getAttribute('data-client-id') || '';
+            const em = row.getAttribute('data-email') || '';
+            const ph = row.getAttribute('data-phone') || '';
+            if (cid) p.set('crm_id', cid);
+            if (fullname) p.set('nombre', fullname);
+            if (em) p.set('email', em);
+            if (ph) p.set('telefono', ph);
+            if (orderId) p.set('bono', '#' + orderId);
+            ddDiet.href = `http://127.0.0.1:8765/deportistas/desde-crm?${p.toString()}`;
+        }
 
         // Pintar desglose de sesiones
         const slots = BONOS_SLOTS[String(bonoId)] || [];

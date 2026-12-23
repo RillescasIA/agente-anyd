@@ -3409,8 +3409,8 @@
                     <button type="button" onclick="actionConsulta()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
                         <span style="width:7px; height:7px; border-radius:50%; background:#0284C7;"></span> Consulta
                     </button>
-                    <button type="button" onclick="actionDietowin()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;" title="Diseñar Patrón Nutricional ACSM">
-                        <span style="width:7px; height:7px; border-radius:50%; background:#EA580C;"></span> Patrón
+                    <button type="button" onclick="actionDietowin()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;" title="Abrir 1ª consulta y patrón nutricional BEDCA en DIETANYD local">
+                        <span style="width:7px; height:7px; border-radius:50%; background:#006EA8;"></span> DIETANYD ↗
                     </button>
                     <button type="button" onclick="actionTanita()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
                         <span style="width:7px; height:7px; border-radius:50%; background:#0D9488;"></span> Tanita
@@ -6805,8 +6805,15 @@
         }
 
         function actionDietowin() {
-            const name = document.getElementById('d-client-name')?.innerText || '';
-            window.location.href = `/patrones-nutricionales?client=${encodeURIComponent(name)}`;
+            const props = (selectedEventData && selectedEventData.extendedProps) ? selectedEventData.extendedProps : {};
+            const name = props.client_name || document.getElementById('d-client-name')?.innerText || '';
+            const p = new URLSearchParams();
+            if (props.client_id) p.set('crm_id', String(props.client_id));
+            if (name) p.set('nombre', name);
+            if (props.email) p.set('email', props.email);
+            if (props.phone) p.set('telefono', props.phone);
+            if (props.bono_order_id) p.set('bono', '#' + props.bono_order_id);
+            window.open(`http://127.0.0.1:8765/deportistas/desde-crm?${p.toString()}`, '_blank', 'noopener');
         }
 
         function actionTanita() {
