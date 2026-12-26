@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ANyD Studio · Centro de Mando</title>
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>ANyD Nutricionistas · Resumen de consulta</title>
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
     <style>
         .home-wrap {
@@ -175,7 +182,7 @@
         }
 
         .hm-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 15px;
             font-weight: 700;
             color: var(--foreground);
@@ -229,41 +236,69 @@
         @media (max-width: 768px) {
             .home-wrap { padding: 12px 12px 24px; }
             .home-modules-grid { grid-template-columns: 1fr; }
+            .idx-actions-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                width: 100%;
+            }
+            .idx-actions-row .btn-exec,
+            .idx-tap-target {
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .hm-cta.idx-tap-target {
+                justify-content: space-between;
+            }
+            .idx-search-card .home-search-box {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+            .idx-metric-strip {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-index">
+{% set active_nav = '' %}
+{% include '_lovable_nav.html' %}
+
+
 <div class="anyd-app-shell">
-    {% set active_nav = 'inicio' %}
-    {% include '_shell_sidebar.html' %}
+    
 
     <div class="anyd-main-canvas">
         <header class="exec-header">
             <div>
-                <div class="exec-breadcrumb">ANyD Studio · Inicio</div>
-                <h1 class="exec-title">Centro de Mando Clínico y Operativo</h1>
+                <div class="exec-breadcrumb">ANyD Nutricionistas</div>
+                <h1 class="exec-title">Resumen de consulta</h1>
             </div>
-            <div class="exec-actions">
-                <a href="/nuevo-paciente" class="btn-exec btn-exec-primary" style="text-decoration:none;">+ Nuevo paciente</a>
-                <a href="/bonos" class="btn-exec btn-exec-secondary" style="text-decoration:none;">Control de Bonos</a>
-                <a href="/admin" class="btn-exec btn-exec-secondary" style="text-decoration:none;">Reservas</a>
-                <a href="/reservar" target="_blank" class="btn-exec btn-exec-secondary" style="text-decoration:none;">Portal Web</a>
+            <div class="exec-actions idx-actions-row">
+                <a href="/nuevo-paciente" class="btn-exec btn-exec-primary idx-tap-target" style="text-decoration:none;">+ Nuevo deportista</a>
+                <a href="/bonos" class="btn-exec btn-exec-secondary idx-tap-target" style="text-decoration:none;">Bonos</a>
+                <a href="/admin" class="btn-exec btn-exec-secondary idx-tap-target" style="text-decoration:none;">Reservas</a>
+                <a href="/reservar" target="_blank" class="btn-exec btn-exec-secondary idx-tap-target" style="text-decoration:none;">Web de reservas</a>
             </div>
         </header>
 
         <main class="home-wrap">
             <!-- BUSCADOR UNIVERSAL DE DEPORTISTAS -->
-            <section class="home-search-card" aria-label="Buscador rápido de deportistas">
+            <section class="home-search-card idx-search-card" aria-label="Buscador rápido de deportistas">
                 <div>
-                    <div style="font-size:13.5px; font-weight:700; color:var(--foreground);">Acceso rápido a deportistas</div>
-                    <div style="font-size:12px; color:var(--muted-foreground);">Abre directamente su ficha 360°, patrón nutricional, Tanita o agenda.</div>
+                    <div style="font-size:13.5px; font-weight:700; color:var(--foreground);">Buscar deportista</div>
+                    <div style="font-size:12px; color:var(--muted-foreground);">Entra directo a su ficha, patrón nutricional, pesaje Tanita o citas.</div>
                 </div>
                 <div class="home-search-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                     <input type="text"
                            id="universal-athlete-search"
                            class="home-search-input"
-                           placeholder="Buscar deportista por nombre, teléfono o email..."
+                           placeholder="Buscar deportista por nombre, teléfono o correo..."
                            autocomplete="off"
                            oninput="handleUniversalSearch(this.value)">
                     <div id="universal-search-dropdown" class="search-results-dropdown"></div>
@@ -271,45 +306,45 @@
             </section>
 
             <!-- TELEMETRÍA EN VIVO -->
-            <section class="metric-strip" aria-label="Indicadores en vivo">
+            <section class="metric-strip idx-metric-strip" aria-label="Indicadores en vivo">
                 <div class="metric-cell">
                     <div class="metric-label"><span>Deportistas</span><span class="metric-dot" style="background:var(--brand);"></span></div>
                     <div class="metric-value tabular" id="stat-clients">--</div>
-                    <div class="metric-sub">Atletas en seguimiento</div>
+                    <div class="metric-sub">Deportistas en seguimiento</div>
                 </div>
                 <div class="metric-cell">
-                    <div class="metric-label"><span>Catálogo Dietowin</span><span class="metric-dot" style="background:var(--emerald);"></span></div>
+                    <div class="metric-label"><span>Recetas y alimentos</span><span class="metric-dot" style="background:var(--emerald);"></span></div>
                     <div class="metric-value tabular" id="stat-recipes">--</div>
                     <div class="metric-sub" id="stat-foods-sub">Alimentos BEDCA / OFF</div>
                 </div>
                 <div class="metric-cell">
-                    <div class="metric-label"><span>Agenda de hoy</span><span class="metric-dot" style="background:var(--amber);"></span></div>
+                    <div class="metric-label"><span>Citas de hoy</span><span class="metric-dot" style="background:var(--amber);"></span></div>
                     <div class="metric-value tabular" id="stat-today-appts">--</div>
-                    <div class="metric-sub"><a href="/admin" style="color:var(--brand); text-decoration:none; font-weight:600;">Ver cuadrante →</a></div>
+                    <div class="metric-sub"><a href="/admin" style="color:var(--brand); text-decoration:none; font-weight:600;">Ver agenda →</a></div>
                 </div>
                 <div class="metric-cell">
-                    <div class="metric-label"><span>Tanita MC-580 USB</span><span class="metric-dot" style="background:var(--indigo);"></span></div>
+                    <div class="metric-label"><span>Tanita MC-580</span><span class="metric-dot" style="background:var(--indigo);"></span></div>
                     <div class="metric-value tabular" id="stat-tanita-status" style="font-size:17px;">En espera</div>
-                    <div class="metric-sub" id="stat-tanita-sub">Conexión USB disponible</div>
+                    <div class="metric-sub" id="stat-tanita-sub">Báscula lista por USB</div>
                 </div>
             </section>
 
             <!-- MÓDULOS PRINCIPALES -->
-            <section class="home-modules-grid" aria-label="Módulos del sistema">
+            <section class="home-modules-grid" aria-label="Accesos principales">
                 <article class="home-module-card">
                     <div>
                         <div class="hm-head">
                             <span class="hm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>
-                            <span class="hm-tag">Principal</span>
+                            <span class="hm-tag">Bonos</span>
                         </div>
-                        <h2 class="hm-title">Control de Bonos y Contabilidad</h2>
-                        <p class="hm-desc">Sesiones diferenciadas (Presencial, Online y Entrega de patrón), sincronización con correo info@anyd.es, ingresos, gastos y sala Tracius.</p>
+                        <h2 class="hm-title">Bonos y cuentas</h2>
+                        <p class="hm-desc">Controla sesiones presenciales, online y entregas de patrón, sincroniza pedidos de info@anyd.es y lleva ingresos, gastos y sala Tracius.</p>
                         <div class="hm-links">
                             <a href="/bonos" class="hm-sublink">Bonos activos</a>
                             <a href="/bonos?state=finance" class="hm-sublink">Ingresos y gastos</a>
                         </div>
                     </div>
-                    <a href="/bonos" class="hm-cta"><span>Abrir Bonos</span><span>→</span></a>
+                    <a href="/bonos" class="hm-cta idx-tap-target"><span>Abrir Bonos</span><span>→</span></a>
                 </article>
 
                 <article class="home-module-card">
@@ -318,76 +353,76 @@
                             <span class="hm-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
                             <span class="hm-tag">Agenda</span>
                         </div>
-                        <h2 class="hm-title">Reservas y Agenda</h2>
-                        <p class="hm-desc">Cuadrante semanal, citas de Reservio, alta rápida vinculada a bono por orden de compra y avisos por WhatsApp o email.</p>
+                        <h2 class="hm-title">Reservas y agenda</h2>
+                        <p class="hm-desc">Calendario semanal, citas de Reservio, reservas vinculadas al bono del deportista y avisos por WhatsApp o correo.</p>
                         <div class="hm-links">
-                            <a href="/admin" class="hm-sublink">Cuadrante semanal</a>
-                            <a href="/reservar" target="_blank" class="hm-sublink">Portal web</a>
+                            <a href="/admin" class="hm-sublink">Ver calendario</a>
+                            <a href="/reservar" target="_blank" class="hm-sublink">Web de reservas</a>
                         </div>
                     </div>
-                    <a href="/admin" class="hm-cta"><span>Abrir Reservas</span><span>→</span></a>
+                    <a href="/admin" class="hm-cta idx-tap-target"><span>Abrir Reservas</span><span>→</span></a>
                 </article>
 
                 <article class="home-module-card">
                     <div>
                         <div class="hm-head">
                             <span class="hm-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></span>
-                            <span class="hm-tag">Historia 360°</span>
+                            <span class="hm-tag">Historial</span>
                         </div>
-                        <h2 class="hm-title">Estación Clínica y Deportiva</h2>
-                        <p class="hm-desc">Expediente del atleta: anamnesis médica, notas SOAP, analíticas sanguíneas con semáforos y evolución antropométrica.</p>
+                        <h2 class="hm-title">Fichas de deportistas</h2>
+                        <p class="hm-desc">Anamnesis, notas de cada sesión, analíticas sanguíneas con alertas y evolución física de cada deportista.</p>
                         <div class="hm-links">
-                            <a href="/consulta" class="hm-sublink">Nueva consulta SOAP</a>
-                            <a href="/nuevo-paciente" class="hm-sublink">Alta paciente</a>
+                            <a href="/consulta" class="hm-sublink">Nueva nota de consulta</a>
+                            <a href="/nuevo-paciente" class="hm-sublink">Nuevo deportista</a>
                         </div>
                     </div>
-                    <a href="/consulta" class="hm-cta"><span>Abrir Estación 360°</span><span>→</span></a>
+                    <a href="/consulta" class="hm-cta idx-tap-target"><span>Abrir fichas</span><span>→</span></a>
                 </article>
 
                 <article class="home-module-card">
                     <div>
                         <div class="hm-head">
                             <span class="hm-icon emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
-                            <span class="hm-tag">Patrón ANyD</span>
+                            <span class="hm-tag">Menús</span>
                         </div>
-                        <h2 class="hm-title">Patrones Nutricionales</h2>
-                        <p class="hm-desc">Planificador semanal de 7 días con cálculo Cunningham/ISSN, bases BEDCA/OFF y exportación automática de dossier oficial en PDF.</p>
+                        <h2 class="hm-title">Patrones nutricionales</h2>
+                        <p class="hm-desc">Planifica 7 días con cálculos deportivos (Cunningham/ISSN), alimentos reales BEDCA/OFF y exporta el dossier en PDF.</p>
                         <div class="hm-links">
                             <a href="/patrones-nutricionales" class="hm-sublink">Patrón 7 días</a>
                         </div>
                     </div>
-                    <a href="/patrones-nutricionales" class="hm-cta"><span>Abrir Patrones</span><span>→</span></a>
+                    <a href="/patrones-nutricionales" class="hm-cta idx-tap-target"><span>Abrir Patrones</span><span>→</span></a>
                 </article>
 
                 <article class="home-module-card">
                     <div>
                         <div class="hm-head">
                             <span class="hm-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/></svg></span>
-                            <span class="hm-tag">Bioimpedancia</span>
+                            <span class="hm-tag">Pesaje</span>
                         </div>
-                        <h2 class="hm-title">Monitor Tanita MC-580</h2>
-                        <p class="hm-desc">Captura en directo por puerto serie USB, lectura de tarjeta SD y cálculo automático de masa libre de grasa (FFM) y BMR.</p>
+                        <h2 class="hm-title">Báscula Tanita MC-580</h2>
+                        <p class="hm-desc">Recoge pesajes por cable USB o tarjeta SD y guarda composición corporal, masa libre de grasa (FFM) y gasto basal.</p>
                         <div class="hm-links">
                             <a href="/tanita" class="hm-sublink">Conectar USB / SD</a>
                         </div>
                     </div>
-                    <a href="/tanita" class="hm-cta"><span>Abrir Tanita</span><span>→</span></a>
+                    <a href="/tanita" class="hm-cta idx-tap-target"><span>Abrir Tanita</span><span>→</span></a>
                 </article>
 
                 <article class="home-module-card">
                     <div>
                         <div class="hm-head">
                             <span class="hm-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg></span>
-                            <span class="hm-tag">Asistente</span>
+                            <span class="hm-tag">Ayuda</span>
                         </div>
-                        <h2 class="hm-title">Copiloto IA y API</h2>
-                        <p class="hm-desc">Asistente clínico dedicado, documentación interactiva OpenAPI/Swagger y feed iCal para sincronización de calendario.</p>
+                        <h2 class="hm-title">Asistente y utilidades</h2>
+                        <p class="hm-desc">Consulta dudas rápidas de agenda, bonos o cálculos y accede a las opciones técnicas de la API.</p>
                         <div class="hm-links">
-                            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="hm-sublink">Ventana Copiloto</a>
-                            <a href="/docs" target="_blank" class="hm-sublink">Swagger API</a>
+                            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="hm-sublink">Abrir en ventana aparte</a>
+                            <a href="/docs" target="_blank" class="hm-sublink">Documentación API</a>
                         </div>
                     </div>
-                    <a href="/agente" class="hm-cta"><span>Abrir Copiloto IA</span><span>→</span></a>
+                    <a href="/agente" class="hm-cta idx-tap-target"><span>Abrir Asistente</span><span>→</span></a>
                 </article>
             </section>
         </main>
@@ -415,15 +450,15 @@
             const tanitaEl = document.getElementById('stat-tanita-status');
             const tanitaSub = document.getElementById('stat-tanita-sub');
             if (tanita.connected && tanita.active_port) {
-                tanitaEl.innerHTML = `<span style="color:#059669;">● ${tanita.active_port} Conectado</span>`;
-                tanitaSub.textContent = 'Puerto serie activo';
+                tanitaEl.innerHTML = `<span style="color:#059669;">● ${tanita.active_port} Conectada</span>`;
+                tanitaSub.textContent = 'Conectada por USB';
             } else if (tanita.latest_measurement) {
                 const m = tanita.latest_measurement;
                 tanitaEl.textContent = `${m.weight} kg (${m.ffm} kg FFM)`;
-                tanitaSub.textContent = 'Último pesaje recibido';
+                tanitaSub.textContent = 'Último pesaje guardado';
             } else {
                 tanitaEl.textContent = 'En espera';
-                tanitaSub.textContent = 'Conexión USB disponible';
+                tanitaSub.textContent = 'Báscula lista por USB';
             }
         } catch (e) {
             console.log('Error cargando dashboard stats:', e);
@@ -446,7 +481,7 @@
                 const data = await res.json();
                 const athletes = data.athletes || [];
                 if (athletes.length === 0) {
-                    dropdown.innerHTML = `<div style="padding:14px; text-align:center; color:var(--muted-foreground); font-size:13px;">No se encontraron atletas con "${q}".</div>`;
+                    dropdown.innerHTML = `<div style="padding:14px; text-align:center; color:var(--muted-foreground); font-size:13px;">No hemos encontrado ningún deportista con "${q}".</div>`;
                 } else {
                     dropdown.innerHTML = athletes.map(a => `
                         <div class="search-result-item">
@@ -457,10 +492,10 @@
                                 </div>
                             </div>
                             <div class="athlete-actions-group">
-                                <a href="/consulta?client_id=${a.id}" class="btn-pill-action">Consulta 360°</a>
-                                <a href="/patrones-nutricionales?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action">Patrón</a>
-                                <a href="/tanita?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action">Tanita</a>
-                                <a href="/admin?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action">Citas</a>
+                                <a href="/consulta?client_id=${a.id}" class="btn-pill-action idx-tap-target">Ficha</a>
+                                <a href="/patrones-nutricionales?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action idx-tap-target">Patrón</a>
+                                <a href="/tanita?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action idx-tap-target">Tanita</a>
+                                <a href="/admin?client=${encodeURIComponent(a.fullname)}" class="btn-pill-action idx-tap-target">Citas</a>
                             </div>
                         </div>
                     `).join('');

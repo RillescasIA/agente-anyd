@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Receptor Tanita MC-580 | ANyD Nutricionistas</title>
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Báscula Tanita MC-580 | ANyD Nutricionistas</title>
     <style>
         :root {
             --anyd-blue: #0086cd;
@@ -23,7 +30,7 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Lato', sans-serif; background: var(--anyd-bg-light); color: var(--anyd-gray-text); line-height: 1.6; padding-bottom: 60px; }
+        body { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--anyd-bg-light); color: var(--anyd-gray-text); line-height: 1.6; padding-bottom: 60px; }
 
         .site-header { background: var(--anyd-white); border-bottom: 1px solid var(--anyd-border); padding: 15px 30px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
         .header-wrap { max-width: 1250px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
@@ -32,13 +39,13 @@
         .container { max-width: 1250px; margin: 25px auto; padding: 0 20px; }
         
         .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
-        .page-header h1 { font-family: 'Montserrat', sans-serif; font-size: 24px; color: var(--anyd-dark); }
+        .page-header h1 { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 24px; color: var(--anyd-dark); }
         .page-header p { font-size: 14px; color: #64748B; }
 
         .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
         .btn-anyd {
             background-color: var(--anyd-blue); color: var(--anyd-white); border: 1px solid var(--anyd-blue);
-            padding: 10px 18px; font-family: 'Rubik', sans-serif; font-weight: 500; font-size: 13px;
+            padding: 10px 18px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 13px;
             border-radius: var(--anyd-radius); cursor: pointer; text-decoration: none; display: inline-flex;
             align-items: center; gap: 6px; transition: all 0.2s ease;
         }
@@ -67,10 +74,10 @@
         .hw-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .hw-select {
             padding: 9px 14px; border: 1.5px solid var(--anyd-border); border-radius: 6px; font-size: 14px;
-            font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--anyd-dark); background: white;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 600; color: var(--anyd-dark); background: white;
         }
         .hw-status {
-            display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; font-family: 'Montserrat', sans-serif;
+            display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .status-dot {
             width: 12px; height: 12px; border-radius: 50%; background: #94A3B8; display: inline-block;
@@ -114,7 +121,7 @@
         .hero-card.card-water::before { background: #06B6D4; }
 
         .metric-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
@@ -125,7 +132,7 @@
             justify-content: space-between;
         }
         .metric-value {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 38px;
             font-weight: 800;
             color: var(--anyd-dark);
@@ -159,13 +166,13 @@
             flex-wrap: wrap;
             gap: 20px;
         }
-        .assign-title h3 { font-family: 'Montserrat', sans-serif; font-size: 18px; color: var(--anyd-dark); margin-bottom: 4px; }
+        .assign-title h3 { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 18px; color: var(--anyd-dark); margin-bottom: 4px; }
         .assign-title p { font-size: 13px; color: #64748B; }
 
         .assign-action { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
         .client-search-input {
             padding: 12px 16px; border: 1.5px solid var(--anyd-border); border-radius: 8px; font-size: 15px;
-            width: 280px; font-family: 'Lato', sans-serif;
+            width: 280px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .client-search-input:focus { outline: none; border-color: var(--anyd-blue); }
 
@@ -181,22 +188,27 @@
             transition: all 0.2s ease;
         }
         .upload-section:hover { border-color: var(--anyd-blue); background: #F8FAFC; }
-        .upload-title { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 700; color: var(--anyd-dark); margin-bottom: 5px; }
+        .upload-title { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 15px; font-weight: 700; color: var(--anyd-dark); margin-bottom: 5px; }
 
         .hidden { display: none !important; }
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-tanita">
+{% set active_nav = 'pacientes' %}
+{% include '_lovable_nav.html' %}
+<div class="lv-subbar"><div class="lv-subbar-title"><h1>Tanita MC-580</h1><span class="lv-subbar-meta">Báscula Tanita MC-580</span></div><div class="lv-subbar-actions"><a href="/consulta" class="lv-subbar-btn">Consulta</a><a href="/patrones-nutricionales" class="lv-subbar-btn">Planes</a></div></div>
+
 
     <!-- CABECERA ANYD -->
     <header class="site-header">
         <div class="header-wrap">
-            <a href="/" title="Volver al Menú Principal">
+            <a href="/" title="Volver al inicio">
                 <img src="/static/logo.png" alt="ANYD Nutricionistas" class="logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
             </a>
             <div style="font-size: 13px; color: #64748B; text-align: right; display:flex; align-items:center; gap:14px;">
-                <a href="/consulta" style="background:#E0F2FE; color:#0369A1; padding:5px 12px; border-radius:6px; font-weight:700; text-decoration:none; font-size:12px;">🩺 Ir a Estación Clínica 360°</a>
-                <div><strong>Módulo Tanita MC-580</strong> &bull; Román Illescas</div>
+                <a href="/consulta" style="background:#E0F2FE; color:#0369A1; padding:5px 12px; border-radius:6px; font-weight:700; text-decoration:none; font-size:12px;">🩺 Ir a consulta</a>
+                <div><strong>Báscula Tanita MC-580</strong> &bull; Román Illescas</div>
             </div>
         </div>
     </header>
@@ -205,32 +217,42 @@
         <!-- TÍTULO -->
         <div class="page-header">
             <div>
-                <h1>Receptor en Vivo &bull; Tanita MC-580</h1>
-                <p>Captura directa por USB y cálculo clínico de Cunningham (500 + 22 &times; FFM kg)</p>
+                <h1>Pesaje en directo</h1>
+                <p>Lectura por USB y cálculo de metabolismo basal con Cunningham (500 + 22 &times; FFM kg)</p>
             </div>
             <div class="btn-group">
-                <a href="/" class="btn-anyd btn-outline">🏠 Menú Principal</a>
-                <a href="/admin" class="btn-anyd btn-outline">📅 Calendario</a>
-                <a href="/nuevo-paciente" class="btn-anyd" style="background:#0284c7; color:white; font-weight:700;">👤 Alta Nuevo Paciente</a>
-                <a href="/patrones-nutricionales" class="btn-anyd btn-outline" style="color:#059669; font-weight:700;">🥗 Patrones Nutricionales</a>
-                <button onclick="simulateMeasurement()" class="btn-anyd btn-outline">🚀 Simular Prueba</button>
+                <a href="/" class="btn-anyd btn-outline">🏠 Inicio</a>
+                <a href="/admin" class="btn-anyd btn-outline">📅 Agenda</a>
+                <a href="/nuevo-paciente" class="btn-anyd" style="background:#0284c7; color:white; font-weight:700;">👤 Nuevo deportista</a>
+                <a href="/patrones-nutricionales" class="btn-anyd btn-outline" style="color:#059669; font-weight:700;">🥗 Planes nutricionales</a>
+                <button onclick="simulateMeasurement()" class="btn-anyd btn-outline">🚀 Simular pesaje</button>
             </div>
         </div>
 
         <!-- BARRA DE CONEXIÓN HARDWARE -->
-        <div class="hardware-bar">
-            <div class="hw-controls">
-                <label for="com-port-select" style="font-family:'Montserrat', sans-serif; font-size:12px; font-weight:700; color:#64748B;">
-                    PUERTO SERIE / USB:
+        <div class="hardware-bar" id="tanita-hw-bar">
+            <button type="button"
+                    id="tanita-hw-toggle"
+                    class="lv-mob-only tanita-hw-toggle"
+                    aria-expanded="false"
+                    aria-controls="tanita-hw-controls"
+                    onclick="toggleTanitaHwBar()">
+                <span id="tanita-hw-toggle-label">Conexión USB (solo PC)</span>
+                <span class="tanita-hw-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div class="hw-controls" id="tanita-hw-controls">
+                <label for="com-port-select" style="font-family:'Barlow', sans-serif; font-size:12px; font-weight:700; color:#64748B;">
+                    PUERTO USB:
                 </label>
                 <select id="com-port-select" class="hw-select">
-                    <option value="WEB_SERIAL">⚡ Cable USB Directo (Navegador Chrome/Edge - COM3)</option>
+                    <option value="WEB_SERIAL">⚡ Cable USB directo (Chrome/Edge - COM3)</option>
                     <option value="COM3">🔌 Prolific PL2303GT (COM3)</option>
-                    <option value="LOCAL_BRIDGE">🔄 Puente en Segundo Plano (iniciar_tanita_local.bat)</option>
+                    <option value="LOCAL_BRIDGE">🔄 Programa local (iniciar_tanita_local.bat)</option>
                 </select>
                 <button id="btn-connect" onclick="toggleConnect()" class="btn-anyd btn-primary" style="display:inline-flex; align-items:center; gap:6px;">
                     <span id="tanita-spinner" style="display:none;">⏳</span>
-                    <span id="btn-connect-text">🔌 Conectar Báscula (USB)</span>
+                    <span id="btn-connect-text">🔌 Conectar báscula</span>
                 </button>
             </div>
 
@@ -246,24 +268,24 @@
         <!-- ASIGNAR A DEPORTISTA ACTUAL -->
         <div class="assign-card">
             <div class="assign-title">
-                <h3>Asignar Medición a un Deportista</h3>
-                <p>Carga los datos del paciente en la pantalla de la báscula y guarda el resultado en su expediente ANyD.</p>
+                <h3>Asignar medición al deportista</h3>
+                <p>Pesa al deportista en la báscula y guarda la medición en su ficha.</p>
             </div>
             <div class="assign-action" style="flex-wrap: wrap; gap: 10px;">
-                <input type="text" id="target-client" list="clients-datalist" placeholder="Buscar por nombre..." class="client-search-input">
+                <input type="text" id="target-client" list="clients-datalist" placeholder="Nombre del deportista..." class="client-search-input">
                 <datalist id="clients-datalist">
                     {% for c in clients_list %}
                     <option value="{{ c.fullname }}">{{ c.email }} ({{ c.phone }})</option>
                     {% endfor %}
                 </datalist>
                 <button type="button" onclick="enviarPacienteATanita()" class="btn-anyd btn-primary" style="padding: 12px 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                    <span>⚡ Enviar Paciente a Báscula e Iniciar Pesaje</span>
+                    <span>⚡ Enviar datos a la báscula</span>
                 </button>
                 <button onclick="saveCurrentMeasurement()" class="btn-anyd btn-success" id="btn-save-meas" style="padding: 12px 18px;">
-                    💾 Guardar en Ficha y Drive
+                    💾 Guardar en ficha y Drive
                 </button>
                 <button onclick="openDriveFolderForCurrentClient()" class="btn-anyd" style="background:#059669; border-color:#059669; padding: 12px 18px;">
-                    📁 Carpeta Drive
+                    📁 Carpeta en Drive
                 </button>
             </div>
         </div>
@@ -273,7 +295,7 @@
             <!-- PESO & IMC -->
             <div class="hero-card">
                 <div class="metric-title">
-                    <span>Peso Corporal</span>
+                    <span>Peso</span>
                     <span id="meas-bmi" class="badge-pill">IMC: --</span>
                 </div>
                 <div class="metric-value">
@@ -281,21 +303,21 @@
                 </div>
                 <div class="metric-sub">
                     <span>Tanita MC-580</span>
-                    <span id="meas-time" style="font-size:11px;">En espera...</span>
+                    <span id="meas-time" style="font-size:11px;">Esperando pesaje...</span>
                 </div>
             </div>
 
             <!-- % GRASA & MASA GRASA -->
             <div class="hero-card card-fat">
                 <div class="metric-title">
-                    <span>Grasa Corporal</span>
+                    <span>Grasa corporal</span>
                     <span id="meas-fat-mass" class="badge-pill">-- kg masa grasa</span>
                 </div>
                 <div class="metric-value">
                     <span id="meas-fat-pct">--.-</span> <span class="metric-unit">%</span>
                 </div>
                 <div class="metric-sub">
-                    <span>Grasa Visceral:</span>
+                    <span>Grasa visceral:</span>
                     <strong id="meas-visceral" style="color:var(--anyd-dark);">Nivel --</strong>
                 </div>
             </div>
@@ -303,14 +325,14 @@
             <!-- MASA MUSCULAR -->
             <div class="hero-card card-muscle">
                 <div class="metric-title">
-                    <span>Masa Muscular</span>
+                    <span>Masa muscular</span>
                     <span class="badge-pill success">Esquelética</span>
                 </div>
                 <div class="metric-value">
                     <span id="meas-muscle">--.-</span> <span class="metric-unit">kg</span>
                 </div>
                 <div class="metric-sub">
-                    <span>Edad Metabólica:</span>
+                    <span>Edad metabólica:</span>
                     <strong id="meas-meta-age" style="color:var(--anyd-dark);">-- años</strong>
                 </div>
             </div>
@@ -318,7 +340,7 @@
             <!-- GASTO CUNNINGHAM -->
             <div class="hero-card card-cunningham">
                 <div class="metric-title">
-                    <span>Gasto Basal Cunningham</span>
+                    <span>Metabolismo basal (Cunningham)</span>
                     <span id="meas-ffm" class="badge-pill success">FFM: -- kg</span>
                 </div>
                 <div class="metric-value">
@@ -326,21 +348,21 @@
                 </div>
                 <div class="metric-sub">
                     <span>Fórmula Cunningham:</span>
-                    <strong style="color:var(--anyd-success); font-size:11px;">$500 + 22 \times FFM$</strong>
+                    <strong style="color:var(--anyd-success); font-size:11px;">500 + 22 × FFM</strong>
                 </div>
             </div>
 
             <!-- AGUA CORPORAL TOTAL -->
             <div class="hero-card card-water">
                 <div class="metric-title">
-                    <span>Agua Corporal (TBW)</span>
+                    <span>Agua corporal (TBW)</span>
                     <span class="badge-pill">Hidratación</span>
                 </div>
                 <div class="metric-value">
                     <span id="meas-water">--.-</span> <span class="metric-unit">%</span>
                 </div>
                 <div class="metric-sub">
-                    <span>Estado óptimo atleta:</span>
+                    <span>Rango habitual en deportistas:</span>
                     <span style="font-size:12px; font-weight:600; color:var(--anyd-blue);">55% - 65%</span>
                 </div>
             </div>
@@ -348,7 +370,7 @@
             <!-- MASA ÓSEA -->
             <div class="hero-card">
                 <div class="metric-title">
-                    <span>Masa Ósea Estimada</span>
+                    <span>Masa ósea estimada</span>
                     <span class="badge-pill">Mineral</span>
                 </div>
                 <div class="metric-value">
@@ -365,8 +387,8 @@
         <div class="upload-section" onclick="document.getElementById('csv-file-input').click()">
             <input type="file" id="csv-file-input" accept=".csv, .txt, .xlsx" class="hidden" onchange="uploadTanitaFile()">
             <div style="font-size: 32px; margin-bottom: 8px;">📂</div>
-            <div class="upload-title">¿Tienes el archivo de la tarjeta SD o exportación previa?</div>
-            <p style="font-size: 13px; color: #64748B;">Haz clic aquí o arrastra tu archivo CSV para cargarlo inmediatamente sin necesidad del cable USB.</p>
+            <div class="upload-title">¿Tienes un archivo de la tarjeta SD?</div>
+            <p style="font-size: 13px; color: #64748B;">Haz clic aquí o arrastra el archivo CSV para cargar los datos sin cable USB.</p>
         </div>
     </div>
 
@@ -386,20 +408,20 @@
             if ('serial' in navigator) {
                 const optSerial = document.createElement('option');
                 optSerial.value = 'WEB_SERIAL';
-                optSerial.innerText = '⚡ Cable USB Directo (Navegador Chrome/Edge - COM3)';
+                optSerial.innerText = '⚡ Cable USB directo (Chrome/Edge - COM3)';
                 select.appendChild(optSerial);
             }
 
             // 2. Opción COM3 directa
             const optCOM3 = document.createElement('option');
             optCOM3.value = 'COM3';
-            optCOM3.innerText = '🔌 Prolific PL2303GT (COM3 - Báscula Consulta)';
+            optCOM3.innerText = '🔌 Báscula por cable (COM3 - Prolific PL2303GT)';
             select.appendChild(optCOM3);
 
             // 3. Opción Puente Local
             const optBridge = document.createElement('option');
             optBridge.value = 'LOCAL_BRIDGE';
-            optBridge.innerText = '🔄 Puente en Segundo Plano (iniciar_tanita_local.bat)';
+            optBridge.innerText = '🔄 Programa local (iniciar_tanita_local.bat)';
             select.appendChild(optBridge);
 
             // Intentar consultar puertos desde el servidor
@@ -464,7 +486,7 @@
                                 feedback.style.display = 'block';
                                 feedback.style.background = '#ECFDF5';
                                 feedback.style.color = '#065F46';
-                                feedback.innerHTML = '🟢 <strong>¡Báscula conectada con éxito por USB!</strong> Selecciona el paciente abajo y pulsa <em>"⚡ Enviar Paciente a Báscula e Iniciar Pesaje"</em>.';
+                                feedback.innerHTML = '🟢 <strong>¡Báscula conectada por USB!</strong> Selecciona al deportista abajo y pulsa <em>"⚡ Enviar datos a la báscula"</em>.';
                             }
 
                             readSerialStream(p);
@@ -481,13 +503,13 @@
                 btnText.innerText = "🔌 Desconectar";
                 document.getElementById('btn-connect').className = "btn-anyd btn-danger";
                 statusDot.className = "status-dot connected";
-                statusText.innerText = "Escuchando mediciones (Sincronización activa)";
+                statusText.innerText = "Esperando mediciones";
                 statusText.style.color = "var(--anyd-success)";
                 if (feedback) {
                     feedback.style.display = 'block';
                     feedback.style.background = '#EFF6FF';
                     feedback.style.color = '#1E40AF';
-                    feedback.innerHTML = '📡 <strong>Receptor activo:</strong> Esperando datos de pesaje. Recuerda que también puedes ejecutar <code>iniciar_tanita_local.bat</code> en este ordenador.';
+                    feedback.innerHTML = '📡 <strong>Esperando pesaje:</strong> también puedes ejecutar <code>iniciar_tanita_local.bat</code> en este ordenador.';
                 }
                 startPolling();
             } else {
@@ -496,7 +518,7 @@
                     try { activeSerialReader.cancel(); } catch (e) {}
                 }
                 isConnected = false;
-                btnText.innerText = "🔌 Conectar Báscula (USB)";
+                btnText.innerText = "🔌 Conectar báscula";
                 document.getElementById('btn-connect').className = "btn-anyd btn-primary";
                 statusDot.className = "status-dot";
                 statusText.innerText = "Desconectado";
@@ -509,7 +531,7 @@
         async function enviarPacienteATanita() {
             const clientName = document.getElementById('target-client').value.trim();
             if (!clientName) {
-                alert("Por favor introduce o selecciona primero el nombre del deportista en el buscador.");
+                alert("Introduce o selecciona primero al deportista.");
                 document.getElementById('target-client').focus();
                 return;
             }
@@ -519,7 +541,7 @@
                 feedback.style.display = 'block';
                 feedback.style.background = '#EFF6FF';
                 feedback.style.color = '#1E40AF';
-                feedback.innerHTML = `⏳ Obteniendo datos biométricos de <strong>${clientName}</strong>...`;
+                feedback.innerHTML = `⏳ Cargando datos de <strong>${clientName}</strong>...`;
             }
 
             let profile = {
@@ -569,12 +591,12 @@
 
             if (feedback) {
                 const sexLabel = profile.gender === 1 ? 'Hombre' : 'Mujer';
-                const typeLabel = profile.body_type === 2 ? 'Atleta' : 'Estándar';
+                const typeLabel = profile.body_type === 2 ? 'Deportista' : 'Estándar';
                 feedback.style.background = '#ECFDF5';
                 feedback.style.color = '#065F46';
-                feedback.innerHTML = `🟢 <strong>¡Datos enviados a la pantalla de la Tanita MC-580!</strong><br>
-                Paciente: <strong>${clientName}</strong> | Sexo: <strong>${sexLabel}</strong> | Altura: <strong>${profile.height_cm} cm</strong> | Edad: <strong>${profile.age} años</strong> | Modo: <strong>${typeLabel}</strong> | Tara ropa: <strong>${profile.tare_kg} kg</strong>.<br>
-                ✨ <em>La báscula ha pitado y está lista. Sube al deportista a la plataforma descalzo...</em>`;
+                feedback.innerHTML = `🟢 <strong>¡Datos enviados a la Tanita MC-580!</strong><br>
+                Deportista: <strong>${clientName}</strong> | Sexo: <strong>${sexLabel}</strong> | Altura: <strong>${profile.height_cm} cm</strong> | Edad: <strong>${profile.age} años</strong> | Modo: <strong>${typeLabel}</strong> | Tara ropa: <strong>${profile.tare_kg} kg</strong>.<br>
+                ✨ <em>La báscula está lista. El deportista ya puede subirse descalzo...</em>`;
             }
 
             startPolling();
@@ -635,7 +657,7 @@
                                     if (feedback) {
                                         feedback.style.background = '#ECFDF5';
                                         feedback.style.color = '#065F46';
-                                        feedback.innerHTML = `✅ <strong>¡Pesaje completado con éxito!</strong> ${data.measurement.weight} kg | ${data.measurement.fat_percent}% grasa | FFM: ${data.measurement.ffm} kg. Pulsa <em>"Guardar en Ficha y Drive"</em> para registrarlo.`;
+                                        feedback.innerHTML = `✅ <strong>¡Pesaje completado!</strong> ${data.measurement.weight} kg | ${data.measurement.fat_percent}% grasa | FFM: ${data.measurement.ffm} kg. Pulsa <em>"Guardar en ficha y Drive"</em> para guardarlo.`;
                                     }
                                     reader.cancel();
                                     break;
@@ -695,7 +717,7 @@
                     updateUI(data.measurement);
                 }
             } catch (e) {
-                alert("Error al simular medición.");
+                alert("No se pudo simular el pesaje.");
             }
         }
 
@@ -715,23 +737,23 @@
                 const data = await res.json();
                 if (data.success) {
                     updateUI(data.measurement);
-                    alert("¡Archivo de la Tanita procesado con éxito!");
+                    alert("¡Archivo de la báscula cargado!");
                 } else {
-                    alert("No se pudieron extraer datos del archivo.");
+                    alert("No se pudieron leer datos de ese archivo.");
                 }
             } catch (e) {
-                alert("Error procesando el archivo.");
+                alert("No se pudo leer el archivo.");
             }
         }
 
         async function saveCurrentMeasurement() {
             const clientName = document.getElementById('target-client').value.trim();
             if (!clientName) {
-                alert("Por favor selecciona un deportista para asignarle la medición.");
+                alert("Selecciona un deportista para guardar su medición.");
                 return;
             }
             if (!currentMeasurement || !currentMeasurement.weight) {
-                alert("No hay ninguna medición activa para guardar. Realiza una medición o una prueba antes.");
+                alert("No hay ninguna medición para guardar. Haz primero un pesaje o una simulación.");
                 return;
             }
 
@@ -772,7 +794,7 @@
         async function openDriveFolderForCurrentClient() {
             const clientName = document.getElementById('target-client').value.trim();
             if (!clientName) {
-                alert("Por favor selecciona un deportista para abrir su carpeta.");
+                alert("Selecciona un deportista para abrir su carpeta.");
                 return;
             }
             try {
@@ -798,6 +820,46 @@
             }
         }
 
+        const tanitaMobileMql = window.matchMedia('(max-width: 768px)');
+
+        function syncTanitaHwMobileState() {
+            const bar = document.getElementById('tanita-hw-bar');
+            const btn = document.getElementById('tanita-hw-toggle');
+            const lbl = document.getElementById('tanita-hw-toggle-label');
+            if (!bar || !btn) return;
+            if (tanitaMobileMql.matches) {
+                if (!bar.dataset.mobInit) {
+                    bar.classList.add('tanita-hw-collapsed');
+                    btn.setAttribute('aria-expanded', 'false');
+                    if (lbl) lbl.textContent = 'Conexión USB (solo PC)';
+                    bar.dataset.mobInit = '1';
+                }
+            } else {
+                bar.classList.remove('tanita-hw-collapsed');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function toggleTanitaHwBar() {
+            if (!tanitaMobileMql.matches) return;
+            const bar = document.getElementById('tanita-hw-bar');
+            const btn = document.getElementById('tanita-hw-toggle');
+            const lbl = document.getElementById('tanita-hw-toggle-label');
+            if (!bar || !btn) return;
+            const collapsed = bar.classList.toggle('tanita-hw-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            if (lbl) {
+                lbl.textContent = collapsed ? 'Conexión USB (solo PC)' : 'Conexión USB (solo PC) · Ocultar';
+            }
+        }
+
+        if (typeof tanitaMobileMql.addEventListener === 'function') {
+            tanitaMobileMql.addEventListener('change', syncTanitaHwMobileState);
+        } else if (typeof tanitaMobileMql.addListener === 'function') {
+            tanitaMobileMql.addListener(syncTanitaHwMobileState);
+        }
+
+        syncTanitaHwMobileState();
         loadPorts();
         const urlParams = new URLSearchParams(window.location.search);
         const clientParam = urlParams.get('client');

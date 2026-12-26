@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agente Copiloto ANyD · Workstation Clínico 2.0 | Román Illescas</title>
-    <!-- Fuentes oficiales anyd.es -->
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Asistente ANyD | Román Illescas</title>
+    <!-- Fuentes oficiales anyd.es -->
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
     <style>
         :root {
@@ -34,7 +41,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-gray-text);
             background-color: var(--anyd-bg-light);
             height: 100vh;
@@ -74,7 +81,7 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
         .header-titles h1 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 16px;
             font-weight: 800;
             color: #ffffff;
@@ -127,7 +134,7 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
@@ -174,7 +181,7 @@
             border-bottom: 1px solid var(--anyd-border-light);
         }
         .section-header {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 11.5px;
             font-weight: 700;
             text-transform: uppercase;
@@ -194,7 +201,7 @@
             width: 100%;
             padding: 9px 12px;
             font-size: 12.5px;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 700;
             color: var(--anyd-slate);
             border: 1.5px solid var(--anyd-border);
@@ -231,7 +238,7 @@
             margin-bottom: 8px;
         }
         .card-name {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13.5px;
             font-weight: 800;
             color: #0f172a;
@@ -268,7 +275,7 @@
             letter-spacing: 0.3px;
         }
         .metric-val {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 800;
             color: #0f172a;
@@ -336,7 +343,7 @@
             overflow: hidden;
         }
         .skill-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 11.5px;
             font-weight: 700;
             color: #0f172a;
@@ -435,7 +442,7 @@
 
         /* FORMATO CLÍNICO DENTRO DE BURBUJAS */
         .msg-bot h3 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #0f172a;
             margin: 6px 0 6px 0;
             font-size: 14px;
@@ -444,7 +451,7 @@
             padding-bottom: 4px;
         }
         .msg-bot h4 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #0284c7;
             margin: 10px 0 4px 0;
             font-size: 12.5px;
@@ -467,7 +474,7 @@
             padding: 10px 14px;
             margin: 8px 0;
             overflow-x: auto;
-            border-left: 3px solid var(--anyd-blue);
+            border-left: 1px solid var(--anyd-blue);
             font-size: 12px;
             white-space: pre-wrap;
         }
@@ -541,7 +548,7 @@
             flex: 1;
             padding: 11px 16px;
             font-size: 13.5px;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             border: 1.5px solid var(--anyd-border);
             border-radius: 8px;
             color: var(--anyd-slate);
@@ -623,7 +630,7 @@
             padding-bottom: 12px;
         }
         .modal-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 16px;
             font-weight: 800;
             color: #0f172a;
@@ -711,59 +718,264 @@
             align-items: center;
             gap: 8px;
             z-index: 2000;
-            border-left: 4px solid var(--anyd-success);
+            border-left: 1px solid var(--anyd-success);
+        }
+
+        /* MOBILE-ONLY DRAWER & QUICK CHIPS (<=768px; desktop >=1024px untouched) */
+        .ag-mob-bar,
+        .ag-drawer-head,
+        .ag-drawer-backdrop,
+        .ag-quick-chips {
+            display: none;
+        }
+        .ag-svg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .ag-svg svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+        }
+        @media (max-width: 768px) {
+            .agent-header {
+                position: relative;
+                z-index: 10;
+                padding: 10px 14px !important;
+            }
+            .agent-header .header-actions .btn-header {
+                min-height: 40px;
+                padding: 6px 10px;
+            }
+            .ag-mob-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 8px 14px;
+                background: var(--lv-surface, #ffffff);
+                border-bottom: 1px solid var(--lv-border, #e2e8f0);
+                position: sticky;
+                top: 52px;
+                z-index: 40;
+            }
+            .ag-mob-drawer-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                min-height: 44px;
+                padding: 8px 12px;
+                border-radius: 6px;
+                border: 1px solid var(--lv-border-strong, #cbd5e1);
+                background: var(--lv-bento, #f1f5f9);
+                color: var(--lv-ink, #0f172a);
+                font-family: inherit;
+                font-size: 13px;
+                font-weight: 600;
+                cursor: pointer;
+                justify-content: space-between;
+            }
+            .ag-mob-drawer-btn-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+            }
+            .ag-mob-athlete-chip {
+                font-size: 11.5px;
+                font-weight: 700;
+                color: var(--lv-brand-vivid, #0686cc);
+                background: var(--lv-surface, #ffffff);
+                border: 1px solid var(--lv-border, #cbd5e1);
+                border-radius: 4px;
+                padding: 2px 8px;
+                max-width: 44vw;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .ag-drawer-backdrop.open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 955;
+                background: rgba(7, 27, 38, 0.5);
+                backdrop-filter: blur(2px);
+            }
+            body.lv-page-agente .tactical-sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: min(340px, 88vw) !important;
+                max-width: 88vw !important;
+                height: 100dvh !important;
+                z-index: 960 !important;
+                transform: translateX(-105%);
+                transition: transform 0.22s ease;
+                overflow-y: auto !important;
+                padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+                border-right: 1px solid var(--lv-border-strong, #cbd5e1) !important;
+                border-bottom: none !important;
+            }
+            body.lv-page-agente .tactical-sidebar.ag-sidebar-open {
+                transform: translateX(0);
+            }
+            .ag-drawer-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 14px;
+                border-bottom: 1px solid var(--lv-border, #e2e8f0);
+                position: sticky;
+                top: 0;
+                background: var(--lv-surface, #ffffff);
+                z-index: 5;
+            }
+            .ag-drawer-title {
+                font-size: 13px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: var(--lv-ink, #0f172a);
+            }
+            .ag-drawer-close {
+                width: 36px;
+                height: 36px;
+                border-radius: 5px;
+                border: 1px solid var(--lv-border, #cbd5e1);
+                background: var(--lv-bento, #f1f5f9);
+                color: var(--lv-ink, #0f172a);
+                font-size: 20px;
+                line-height: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+            .chat-stream {
+                padding: 14px 12px;
+                min-height: 46dvh;
+            }
+            .msg-bubble {
+                max-width: 96%;
+                padding: 12px 14px;
+            }
+            .ag-quick-chips {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 12px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                background: var(--lv-surface, #ffffff);
+                border-top: 1px solid var(--lv-border, #e2e8f0);
+            }
+            .ag-quick-chips::-webkit-scrollbar { display: none; }
+            .ag-quick-chip {
+                flex-shrink: 0;
+                min-height: 36px;
+                padding: 6px 11px;
+                border-radius: 5px;
+                border: 1px solid var(--lv-border-strong, #cbd5e1);
+                background: var(--lv-bento, #f1f5f9);
+                color: var(--lv-ink, #0f172a);
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .chat-input-bar {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .btn-chat-send,
+            .btn-chat-clear {
+                min-width: 44px;
+                min-height: 44px;
+            }
         }
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-agente">
+{% set active_nav = 'agente' %}
+{% include '_lovable_nav.html' %}
+
+
 
     <!-- 1. HEADER DE CONTROL CLÍNICO Y SEGURIDAD -->
     <header class="agent-header">
         <div class="header-left">
-            <div class="agent-logo">🤖</div>
+            <div class="agent-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="20" height="20"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M12 2v4M8 11h.01M16 11h.01M9 15h6"/></svg></div>
             <div class="header-titles">
                 <h1>
-                    Agente Copiloto ANyD
-                    <span class="rgpd-pill"><span class="pulse-dot"></span> RGPD Grado Alto · Protegido</span>
+                    Asistente ANyD
                 </h1>
-                <div class="subtitle">Román Illescas Quiroga (Col. MAD00274) · Workstation Clínico 2.0</div>
+                <div class="subtitle">Román Illescas Quiroga · Col. MAD00274</div>
             </div>
         </div>
         <div class="header-actions">
             <div style="font-size:11.5px; color:#cbd5e1; background:rgba(255,255,255,0.06); padding:4px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; gap:6px;">
                 <span style="color:#34d399; font-size:10px;">●</span>
-                <span>Sesión: <strong>Román (Col. MAD00274)</strong></span>
+                <span><strong>Román · Col. MAD00274</strong></span>
             </div>
-            <button class="btn-header" onclick="openPasswordModal()" title="Gestionar y cambiar contraseña administrativa">
-                🔑 Contraseña
+            <button class="btn-header" onclick="openPasswordModal()" title="Cambiar contraseña de acceso">
+                <span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
+                Contraseña
             </button>
-            <a href="/nuevo-paciente" class="btn-header btn-header-primary" title="Dar de alta nuevo deportista">
-                👤 + Nuevo Paciente
+            <a href="/nuevo-paciente" class="btn-header btn-header-primary" title="Dar de alta un deportista">
+                <span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+                Nuevo deportista
             </a>
-            <a href="/admin" class="btn-header" title="Volver al CRM general">
-                🗂️ Panel CRM
+            <a href="/admin" class="btn-header" title="Volver a la agenda">
+                <span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                Agenda
             </a>
-            <a href="/bloquear" class="btn-header" style="background:rgba(239,68,68,0.2); border-color:#ef4444; color:#fca5a5;" title="Bloquear estación inmediatamente y exigir contraseña para reanudar">
-                🔒 Bloquear
+            <a href="/bloquear" class="btn-header" style="background:rgba(239,68,68,0.2); border-color:#ef4444; color:#fca5a5;" title="Bloquear pantalla y pedir contraseña para entrar">
+                <span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                Bloquear
             </a>
         </div>
     </header>
+
+    <!-- BARRA TÁCTICA MÓVIL (<=768px) -->
+    <div class="ag-mob-bar">
+        <button type="button" class="ag-mob-drawer-btn" onclick="toggleAgenteDrawer()" aria-expanded="false" aria-controls="ag-tactical-sidebar">
+            <span class="ag-mob-drawer-btn-left">
+                <span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+                <span>Deportista y herramientas</span>
+            </span>
+            <span class="ag-mob-athlete-chip" id="ag-mob-athlete-name">General</span>
+        </button>
+    </div>
+    <div id="ag-drawer-backdrop" class="ag-drawer-backdrop" onclick="closeAgenteDrawer()"></div>
 
     <!-- 2. WORKSTATION PRINCIPAL -->
     <div class="workstation-container">
 
         <!-- PANEL LATERAL TÁCTICO -->
-        <aside class="tactical-sidebar">
+        <aside class="tactical-sidebar" id="ag-tactical-sidebar">
+            <div class="ag-drawer-head">
+                <span class="ag-drawer-title">Deportista y herramientas</span>
+                <button type="button" class="ag-drawer-close" onclick="closeAgenteDrawer()" aria-label="Cerrar panel">&times;</button>
+            </div>
             
             <!-- SELECCIÓN DE DEPORTISTA -->
             <div class="sidebar-section">
                 <div class="section-header">
-                    <span>👤 Deportista en Consulta</span>
-                    <span id="athlete-counter" style="font-size:10px; color:#94a3b8;">{{ clients|length }} pacientes</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> Deportista</span>
+                    <span id="athlete-counter" style="font-size:10px; color:#94a3b8;">{{ clients|length }} deportistas</span>
                 </div>
                 <div class="athlete-select-box">
                     <select id="athlete-select" class="athlete-dropdown" onchange="loadAthleteProfile()">
-                        <option value="">-- Sin seleccionar (Modo General) --</option>
+                        <option value="">-- Consulta general (sin deportista) --</option>
                         {% for c in clients %}
                         <option value="{{ c.fullname }}" {% if initial_client and initial_client.lower() in c.fullname.lower() %}selected{% endif %}>
                             {{ c.fullname }}
@@ -776,12 +988,12 @@
                 <div id="athlete-profile-card" class="athlete-card" style="display:none;">
                     <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
                         <img id="card-athlete-photo" src="" alt="Foto" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid #0086cd; display:none; flex-shrink:0;">
-                        <div id="card-athlete-avatar-placeholder" style="width:40px; height:40px; border-radius:50%; background:#e0f2fe; color:#0369a1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0;">👤</div>
+                        <div id="card-athlete-avatar-placeholder" style="width:40px; height:40px; border-radius:50%; background:#e0f2fe; color:#0369a1; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                         <div style="flex:1; overflow:hidden;">
                             <div class="card-name-row" style="margin-bottom:2px;">
                                 <div class="card-name" id="card-fullname" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">--</div>
                             </div>
-                            <span class="card-badge" id="card-bono-badge">Sin Bono</span>
+                            <span class="card-badge" id="card-bono-badge">Sin bono</span>
                         </div>
                     </div>
                     <div style="font-size:11px; color:#64748b; margin-bottom:4px;" id="card-contact">--</div>
@@ -789,7 +1001,7 @@
                     <!-- MÉTRICAS TANITA MC-580 -->
                     <div class="tanita-metrics-grid" id="card-tanita-grid">
                         <div class="metric-box">
-                            <div class="metric-lbl">Peso Total</div>
+                            <div class="metric-lbl">Peso</div>
                             <div class="metric-val" id="card-weight">-- <small>kg</small></div>
                         </div>
                         <div class="metric-box">
@@ -797,18 +1009,18 @@
                             <div class="metric-val" id="card-fat">-- <small>%</small></div>
                         </div>
                         <div class="metric-box">
-                            <div class="metric-lbl">Masa Libre (FFM)</div>
+                            <div class="metric-lbl">Masa magra (FFM)</div>
                             <div class="metric-val" id="card-ffm">-- <small>kg</small></div>
                         </div>
                         <div class="metric-box">
-                            <div class="metric-lbl">BMR Cunningham</div>
+                            <div class="metric-lbl">Basal Cunningham</div>
                             <div class="metric-val" id="card-bmr">-- <small>kcal</small></div>
                         </div>
                     </div>
 
                     <div class="card-footer-info">
-                        <span id="card-tanita-date">⚖️ Sin pesaje</span>
-                        <span id="card-next-appt">📅 Sin citas</span>
+                        <span id="card-tanita-date">Sin pesaje</span>
+                        <span id="card-next-appt">Sin citas</span>
                     </div>
                 </div>
             </div>
@@ -816,85 +1028,85 @@
             <!-- 5 SKILLS CLÍNICAS + HERRAMIENTAS TÁCTICAS -->
             <div class="sidebar-section" style="flex:1;">
                 <div class="section-header">
-                    <span>⚡ Herramientas Clínicas 1-Clic</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Consultas rápidas</span>
                 </div>
                 
                 <div class="skills-grid">
                     <!-- SKILL 1: BIOMARCADORES -->
                     <div class="skill-tool-card" onclick="triggerSkill('blood_biomarkers')">
-                        <div class="skill-icon">🩸</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Analizador Biomarcadores</div>
-                            <div class="skill-desc">Ferritina, IST, Vit D (25-OH), CPK, REDs</div>
+                            <div class="skill-title">Analíticas de sangre</div>
+                            <div class="skill-desc">Ferritina, hierro, vitamina D y CPK</div>
                         </div>
                     </div>
 
                     <!-- SKILL 2: SUDORACIÓN & HIDRATACIÓN -->
                     <div class="skill-tool-card" onclick="triggerSkill('sweat_rate')">
-                        <div class="skill-icon">💧</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Calculadora Tasa Sudor</div>
-                            <div class="skill-desc">Tasa L/h, Sodio 500-700mg, reposición 150%</div>
+                            <div class="skill-title">Sudoración e hidratación</div>
+                            <div class="skill-desc">Pérdida en L/h, sodio y reposición</div>
                         </div>
                     </div>
 
                     <!-- SKILL 3: WEARABLES & TSS -->
                     <div class="skill-tool-card" onclick="triggerSkill('wearable_sync')">
-                        <div class="skill-icon">⌚</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><circle cx="12" cy="12" r="7"/><polyline points="12 9 12 12 13.5 13.5"/><path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Sincronizador Wearables & TSS</div>
-                            <div class="skill-desc">Garmin/Strava kJ a kcal y CH g/kg FFM</div>
+                            <div class="skill-title">Entrenamientos y carga</div>
+                            <div class="skill-desc">Garmin o Strava, gasto e hidratos</div>
                         </div>
                     </div>
 
                     <!-- SKILL 4: SUPERMERCADO & NOVA -->
                     <div class="skill-tool-card" onclick="triggerSkill('supermarket_audit')">
-                        <div class="skill-icon">🛒</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Auditor Supermercado & NOVA</div>
-                            <div class="skill-desc">Mercadona/Lidl, grasas sat <7%, NOVA 1-3</div>
+                            <div class="skill-title">Revisar producto de súper</div>
+                            <div class="skill-desc">Mercadona, Lidl y etiquetas limpias</div>
                         </div>
                     </div>
 
                     <!-- SKILL 5: MENSAJES WHATSAPP -->
                     <div class="skill-tool-card" onclick="triggerSkill('whatsapp_tanita')">
-                        <div class="skill-icon">📱</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">WhatsApp Protocolo Tanita 24h</div>
-                            <div class="skill-desc">Instrucciones previas de ayuno e hidratación</div>
+                            <div class="skill-title">WhatsApp previo a Tanita</div>
+                            <div class="skill-desc">Indicaciones 24 h antes del pesaje</div>
                         </div>
                     </div>
 
                     <div class="skill-tool-card" onclick="triggerSkill('whatsapp_dossier')">
-                        <div class="skill-icon">📄</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">WhatsApp Entrega Dossier 20p</div>
-                            <div class="skill-desc">Entrega oficial y enlace a Google Drive</div>
+                            <div class="skill-title">WhatsApp entrega de plan</div>
+                            <div class="skill-desc">Mensaje para enviar el dossier</div>
                         </div>
                     </div>
 
                     <div class="skill-tool-card" onclick="triggerSkill('whatsapp_followup')">
-                        <div class="skill-icon">💬</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">WhatsApp Seguimiento D+7</div>
-                            <div class="skill-desc">Tolerancia digestiva, energía y adherencia</div>
+                            <div class="skill-title">WhatsApp revisión a los 7 días</div>
+                            <div class="skill-desc">Cómo lleva el menú y las digestiones</div>
                         </div>
                     </div>
 
                     <!-- PILATES & RUNNING -->
                     <div class="skill-tool-card" onclick="triggerSkill('pilates')">
-                        <div class="skill-icon">🧘</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><circle cx="12" cy="5" r="2"/><path d="M5 12h14M12 7v10M8 21l4-4 4 4"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Pilates Máquina 1h</div>
-                            <div class="skill-desc">Gasto calórico exacto según FFM</div>
+                            <div class="skill-title">Gasto en pilates máquina (1 h)</div>
+                            <div class="skill-desc">Cálculo según masa magra</div>
                         </div>
                     </div>
 
                     <div class="skill-tool-card" onclick="triggerSkill('running')">
-                        <div class="skill-icon">🏃</div>
+                        <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="16" height="16"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
                         <div class="skill-content">
-                            <div class="skill-title">Running 1h (4:30 min/km)</div>
-                            <div class="skill-desc">METs compendio ACSM + vaciamiento gástrico</div>
+                            <div class="skill-title">Gasto en carrera 1 h (4:30/km)</div>
+                            <div class="skill-desc">Calorías e hidratación</div>
                         </div>
                     </div>
                 </div>
@@ -907,74 +1119,73 @@
             <!-- PILLS DE CONSULTA DIRECTA -->
             <div class="quick-pills-bar">
                 <button class="quick-pill" onclick="sendPreset('Informe de ingresos este mes')">
-                    💶 Ingresos Mes
+                    Ingresos del mes
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Evolución anual de ingresos')">
-                    📈 Ingresos Anuales
+                    Ingresos del año
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Informe de consultas mensuales')">
-                    📅 Consultas Mes
+                    Consultas del mes
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Auditoría CRM y bonos por renovar')">
-                    🔁 Auditoría &amp; Renovar
+                    Bonos por renovar
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Pacientes con bono activo sin cita')">
-                    👻 Activos sin Cita
+                    Con bono y sin cita
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Huecos libres en agenda')">
-                    🕳️ Huecos Agenda
+                    Huecos libres
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Sincronizar correo y citas')">
-                    🔄 Sincronizar CRM
+                    Actualizar citas
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Agenda de hoy')">
-                    📋 Agenda Hoy
+                    Citas de hoy
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Alertas de bonos por agotar')">
-                    ⚠️ Alertas Bonos
+                    Bonos por agotar
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Últimos pesajes Tanita MC-580')">
-                    ⚖️ Últimos Pesajes
+                    Últimos pesajes
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Regla de oro ANyD de raciones estables de hidratos de carbono')">
-                    🍚 Raciones CH ±10g
+                    Raciones de hidratos
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Pautas clínicas OMS para carne roja y legumbres')">
-                    🥗 Criterios OMS Legumbres
+                    Legumbres y carne
                 </button>
                 <button class="quick-pill" onclick="sendPreset('Pautas de proteína según la ISSN para hipertrofia y umbral de leucina')">
-                    🥩 Proteína ISSN
+                    Reparto de proteína
                 </button>
             </div>
 
             <!-- STREAM DE CONVERSACIÓN -->
             <div class="chat-stream" id="chat-stream">
                 <div class="msg-bubble msg-bot">
-                    <h3>👋 Bienvenido a tu Workstation Clínico 2.0, Román</h3>
+                    <h3>Hola, Román</h3>
                     <p style="margin-top:6px;">
-                        Este entorno integra en tiempo real las <strong>5 Habilidades Clínicas de Alto Rendimiento ANyD</strong> junto a tu base de datos clínica protegida:
-                    </p>
-                    <ul style="margin: 8px 0 8px 18px; font-size:13px;">
-                        <li>🩸 <strong>Biomarcadores:</strong> Evaluación de ferritina, transferrina/IST, Vitamina D (25-OH), CPK y alertas REDs.</li>
-                        <li>💧 <strong>Tasa de Sudoración:</strong> Reposición científica con sodio (500-700 mg/L) y regla del 150%.</li>
-                        <li>⌚ <strong>Wearables & TSS:</strong> Reajuste de hidratos (g/kg FFM) desde Strava, Garmin Connect o TrainingPeaks.</li>
-                        <li>🛒 <strong>Auditor Supermercado:</strong> Filtro NOVA 1-3, grasas saturadas &lt;7-8% y recetas de 10-15 min.</li>
-                        <li>📱 <strong>WhatsApp Paciente:</strong> Mensajes oficiales con 1 solo clic listos para enviar.</li>
-                    </ul>
-                    <p style="font-size:12px; color:#64748b;">
-                        <em>💡 Selecciona a cualquier deportista en el panel lateral para personalizar automáticamente todos los cálculos y prescripciones.</em>
+                        Elige un deportista o pregúntame directamente sobre analíticas, sudoración, entrenamientos, productos de supermercado o mensajes de seguimiento.
                     </p>
                 </div>
+            </div>
+
+            <!-- CHIPS RÁPIDOS DE 1-TOQUE SOBRE EL INPUT (MÓVIL <=768px) -->
+            <div class="ag-quick-chips" aria-label="Consultas rápidas">
+                <button type="button" class="ag-quick-chip" onclick="sendPreset('Agenda de hoy')">Citas de hoy</button>
+                <button type="button" class="ag-quick-chip" onclick="triggerSkill('blood_biomarkers')">Analíticas</button>
+                <button type="button" class="ag-quick-chip" onclick="triggerSkill('sweat_rate')">Sudoración</button>
+                <button type="button" class="ag-quick-chip" onclick="triggerSkill('wearable_sync')">Entrenos</button>
+                <button type="button" class="ag-quick-chip" onclick="triggerSkill('whatsapp_tanita')">WhatsApp Tanita</button>
             </div>
 
             <!-- BARRA DE ENTRADA -->
             <div class="chat-input-bar">
                 <div id="input-athlete-tag" class="active-athlete-pill" style="display:none;">
-                    <span id="input-athlete-name">👤 General</span>
+                    <span id="input-athlete-name">General</span>
                 </div>
-                <input type="text" id="chat-input-box" class="chat-input-field" placeholder="Pregunta a tu Copiloto Clínico (ej: 'Ferritina 24 y Vit D 28', 'Tasa de sudor con 74kg y 72.8kg')..." onkeydown="if(event.key==='Enter') submitUserMessage()" autofocus>
-                <button class="btn-chat-send" onclick="submitUserMessage()" title="Enviar consulta">➤</button>
-                <button class="btn-chat-clear" onclick="resetChatStream()" title="Reiniciar conversación">🗑️</button>
+                <input type="text" id="chat-input-box" class="chat-input-field" placeholder="Escribe tu consulta o elige un deportista..." onkeydown="if(event.key==='Enter') submitUserMessage()" autofocus>
+                <button class="btn-chat-send" onclick="submitUserMessage()" title="Enviar consulta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+                <button class="btn-chat-clear" onclick="resetChatStream()" title="Limpiar chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="18" height="18"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
             </div>
         </main>
     </div>
@@ -983,32 +1194,54 @@
     <div id="password-modal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
-                <div class="modal-title">🔑 Cambiar Contraseña de Acceso</div>
+                <div class="modal-title"><span class="ag-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span> Cambiar contraseña</div>
                 <button class="modal-close" onclick="closePasswordModal()">&times;</button>
             </div>
             <div id="modal-alert-box" class="modal-alert"></div>
             <form id="change-pwd-form" onsubmit="event.preventDefault(); submitChangePassword();">
                 <div class="form-group">
-                    <label class="form-label" for="curr-pwd">Contraseña Actual:</label>
+                    <label class="form-label" for="curr-pwd">Contraseña actual</label>
                     <input type="password" id="curr-pwd" class="form-input" required autocomplete="current-password">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="new-pwd">Nueva Contraseña (mínimo 6 caracteres):</label>
+                    <label class="form-label" for="new-pwd">Nueva contraseña (mínimo 6 caracteres)</label>
                     <input type="password" id="new-pwd" class="form-input" required minlength="6" autocomplete="new-password">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="confirm-pwd">Confirmar Nueva Contraseña:</label>
+                    <label class="form-label" for="confirm-pwd">Repite la nueva contraseña</label>
                     <input type="password" id="confirm-pwd" class="form-input" required minlength="6" autocomplete="new-password">
                 </div>
-                <button type="submit" id="btn-save-pwd" class="btn-modal-submit">Guardar Nueva Contraseña</button>
+                <button type="submit" id="btn-save-pwd" class="btn-modal-submit">Guardar contraseña</button>
             </form>
         </div>
     </div>
 
     <!-- NOTIFICACIÓN TOAST -->
-    <div id="toast-notification">✅ Mensaje copiado al portapapeles</div>
+    <div id="toast-notification">Texto copiado</div>
 
     <script>
+        const agMobileMQ = window.matchMedia('(max-width: 768px)');
+        function openAgenteDrawer() {
+            if (!agMobileMQ.matches) return;
+            document.getElementById('ag-tactical-sidebar')?.classList.add('ag-sidebar-open');
+            document.getElementById('ag-drawer-backdrop')?.classList.add('open');
+            document.querySelector('.ag-mob-drawer-btn')?.setAttribute('aria-expanded', 'true');
+        }
+        function closeAgenteDrawer() {
+            document.getElementById('ag-tactical-sidebar')?.classList.remove('ag-sidebar-open');
+            document.getElementById('ag-drawer-backdrop')?.classList.remove('open');
+            document.querySelector('.ag-mob-drawer-btn')?.setAttribute('aria-expanded', 'false');
+        }
+        function toggleAgenteDrawer() {
+            if (!agMobileMQ.matches) return;
+            const sb = document.getElementById('ag-tactical-sidebar');
+            if (sb && sb.classList.contains('ag-sidebar-open')) closeAgenteDrawer();
+            else openAgenteDrawer();
+        }
+        if (agMobileMQ.addEventListener) {
+            agMobileMQ.addEventListener('change', (e) => { if (!e.matches) closeAgenteDrawer(); });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadAthleteProfile();
         });
@@ -1020,6 +1253,9 @@
             const card = document.getElementById('athlete-profile-card');
             const inputTag = document.getElementById('input-athlete-tag');
             const inputTagName = document.getElementById('input-athlete-name');
+            const mobNameEl = document.getElementById('ag-mob-athlete-name');
+
+            if (mobNameEl) mobNameEl.textContent = athleteName || 'General';
 
             if (!athleteName) {
                 card.style.display = 'none';
@@ -1027,13 +1263,13 @@
                 return;
             }
 
-            inputTagName.innerText = `👤 ${athleteName}`;
+            inputTagName.innerText = athleteName;
             inputTag.style.display = 'flex';
             card.style.display = 'block';
             card.classList.add('active');
 
             document.getElementById('card-fullname').innerText = athleteName;
-            document.getElementById('card-contact').innerText = 'Consultando expediente...';
+            document.getElementById('card-contact').innerText = 'Cargando ficha...';
 
             try {
                 const res = await fetch(`/api/athlete-summary?name=${encodeURIComponent(athleteName)}`);
@@ -1051,9 +1287,9 @@
                         document.getElementById('card-athlete-avatar-placeholder').style.display = 'flex';
                     }
                     const contactParts = [];
-                    if (c.phone) contactParts.push(`📞 ${c.phone}`);
-                    if (c.email) contactParts.push(`✉️ ${c.email}`);
-                    document.getElementById('card-contact').innerText = contactParts.join(' | ') || 'Sin teléfono/email';
+                    if (c.phone) contactParts.push(`Tel: ${c.phone}`);
+                    if (c.email) contactParts.push(c.email);
+                    document.getElementById('card-contact').innerText = contactParts.join(' · ') || 'Sin teléfono ni correo';
 
                     // Bono
                     const bonoBadge = document.getElementById('card-bono-badge');
@@ -1073,24 +1309,24 @@
                         document.getElementById('card-fat').innerHTML = `${data.tanita.fat_percent} <small>%</small>`;
                         document.getElementById('card-ffm').innerHTML = `${data.tanita.ffm} <small>kg</small>`;
                         document.getElementById('card-bmr').innerHTML = `${data.tanita.bmr_cunningham || '--'} <small>kcal</small>`;
-                        document.getElementById('card-tanita-date').innerText = `⚖️ Pesaje: ${data.tanita.measurement_date}`;
+                        document.getElementById('card-tanita-date').innerText = `Pesaje: ${data.tanita.measurement_date}`;
                     } else {
                         document.getElementById('card-weight').innerHTML = `-- <small>kg</small>`;
                         document.getElementById('card-fat').innerHTML = `-- <small>%</small>`;
                         document.getElementById('card-ffm').innerHTML = `-- <small>kg</small>`;
                         document.getElementById('card-bmr').innerHTML = `-- <small>kcal</small>`;
-                        document.getElementById('card-tanita-date').innerText = `⚖️ Sin pesaje registrado`;
+                        document.getElementById('card-tanita-date').innerText = `Sin pesajes todavía`;
                     }
 
                     // Cita
                     if (data.next_appointment) {
-                        document.getElementById('card-next-appt').innerText = `📅 Cita: ${data.next_appointment.date} (${data.next_appointment.time})`;
+                        document.getElementById('card-next-appt').innerText = `Cita: ${data.next_appointment.date} (${data.next_appointment.time})`;
                     } else {
-                        document.getElementById('card-next-appt').innerText = `📅 Sin citas futuras`;
+                        document.getElementById('card-next-appt').innerText = `Sin próxima cita`;
                     }
                 }
             } catch (err) {
-                console.error("Error cargando perfil del atleta:", err);
+                console.error("Error cargando perfil del deportista:", err);
             }
         }
 
@@ -1131,6 +1367,7 @@
             }
 
             if (query) {
+                if (agMobileMQ.matches) closeAgenteDrawer();
                 sendPreset(query);
             }
         }
@@ -1161,7 +1398,7 @@
             // Burbuja Bot Espera
             const botBubble = document.createElement('div');
             botBubble.className = 'msg-bubble msg-bot';
-            botBubble.innerHTML = '<span style="color:#64748b;">🤖 Procesando con evidencia clínica ANyD y Tanita MC-580...</span>';
+            botBubble.innerHTML = '<span style="color:#64748b;">Revisando datos...</span>';
             stream.appendChild(botBubble);
             stream.scrollTop = stream.scrollHeight;
 
@@ -1182,14 +1419,14 @@
                 let actionButtons = `
                     <div class="msg-action-bar">
                         <button class="btn-msg-copy" onclick="copyBubbleText(this)">
-                            📋 Copiar Informe
+                            Copiar respuesta
                         </button>
                 `;
 
                 if (data.type === 'whatsapp_message' || prompt.toLowerCase().includes('whatsapp') || prompt.toLowerCase().includes('mensaje')) {
                     actionButtons += `
                         <button class="btn-msg-copy whatsapp" onclick="copyWhatsAppRaw(this)">
-                            📱 Copiar para WhatsApp Web
+                            Copiar para WhatsApp
                         </button>
                     `;
                 }
@@ -1200,7 +1437,7 @@
                     window.__copilotCsvStore[csvId] = { rows: data.csv_rows, filename: data.csv_filename || 'informe_anyd.csv' };
                     actionButtons += `
                         <button class="btn-msg-copy" onclick="downloadCopilotCsv('${csvId}')" style="background:#ECFDF5; color:#065F46; border-color:#6EE7B7;">
-                            📥 Exportar CSV
+                            Descargar CSV
                         </button>
                     `;
                 }
@@ -1215,7 +1452,7 @@
 
                 stream.scrollTop = stream.scrollHeight;
             } catch (err) {
-                botBubble.innerHTML = '<span style="color:#ef4444;">Error conectando con el servidor. Comprueba la sesión.</span>';
+                botBubble.innerHTML = '<span style="color:#ef4444;">No se pudo conectar con el servidor. Revisa tu sesión.</span>';
                 stream.scrollTop = stream.scrollHeight;
             }
         }
@@ -1251,7 +1488,7 @@
             if (actionBar) actionBar.remove();
             
             navigator.clipboard.writeText(clone.innerText.trim()).then(() => {
-                showToast("📋 Informe copiado al portapapeles");
+                showToast("Texto copiado");
             });
         }
 
@@ -1263,7 +1500,7 @@
                 textToCopy = pre ? pre.innerText : bubble.innerText;
             }
             navigator.clipboard.writeText(textToCopy.trim()).then(() => {
-                showToast("📱 Mensaje de WhatsApp copiado. ¡Listo para pegar!");
+                showToast("Mensaje copiado para WhatsApp");
             });
         }
 
@@ -1280,8 +1517,8 @@
             const stream = document.getElementById('chat-stream');
             stream.innerHTML = `
                 <div class="msg-bubble msg-bot">
-                    <h3>Conversación Reiniciada</h3>
-                    <p style="margin-top:4px;">Workstation preparado. Selecciona una herramienta táctica o escribe tu consulta.</p>
+                    <h3>Chat limpio</h3>
+                    <p style="margin-top:4px;">Elige un deportista o escribe lo que necesites consultar.</p>
                 </div>
             `;
         }
@@ -1309,7 +1546,7 @@
 
             if (newP !== conf) {
                 alertBox.className = 'modal-alert error';
-                alertBox.innerText = 'La nueva contraseña y la confirmación no coinciden.';
+                alertBox.innerText = 'Las contraseñas no coinciden.';
                 alertBox.style.display = 'block';
                 return;
             }
@@ -1322,7 +1559,7 @@
             }
 
             submitBtn.disabled = true;
-            submitBtn.innerText = 'Actualizando contraseña...';
+            submitBtn.innerText = 'Guardando...';
 
             try {
                 const res = await fetch('/api/auth/change-password', {
@@ -1337,24 +1574,24 @@
 
                 if (res.ok && data.success) {
                     alertBox.className = 'modal-alert success';
-                    alertBox.innerText = '✅ ¡Contraseña actualizada con éxito!';
+                    alertBox.innerText = 'Contraseña actualizada.';
                     alertBox.style.display = 'block';
                     setTimeout(() => {
                         closePasswordModal();
-                        showToast("🔑 Contraseña actualizada correctamente");
+                        showToast("Contraseña actualizada");
                     }, 1500);
                 } else {
                     alertBox.className = 'modal-alert error';
-                    alertBox.innerText = data.detail || 'Error al actualizar la contraseña.';
+                    alertBox.innerText = data.detail || 'No se pudo cambiar la contraseña.';
                     alertBox.style.display = 'block';
                 }
             } catch (err) {
                 alertBox.className = 'modal-alert error';
-                alertBox.innerText = 'Error conectando con el servidor.';
+                alertBox.innerText = 'No se pudo conectar con el servidor.';
                 alertBox.style.display = 'block';
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerText = 'Guardar Nueva Contraseña';
+                submitBtn.innerText = 'Guardar contraseña';
             }
         }
     </script>

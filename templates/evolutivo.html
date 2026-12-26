@@ -1,18 +1,27 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Consulta & Evolutivo | ANyD Nutricionistas</title>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+<title>Evolución del deportista | ANyD Nutricionistas</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--blue:#0086cd;--blue-d:#0369a1;--blue-l:#e0f2fe;--dark:#0f172a;--text:#475569;--bg:#f1f5f9;--white:#fff;--border:#e2e8f0;
 --green:#059669;--green-l:#d1fae5;--amber:#f59e0b;--amber-l:#fef3c7;--red:#ef4444;--red-l:#fee2e2;--purple:#8b5cf6;--radius:12px;
 --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.04)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Lato,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-h1,h2,h3,.mont{font-family:Montserrat,sans-serif;color:var(--dark)}
+body{font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+h1,h2,h3,.mont{font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;color:var(--dark)}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:14px}
 
@@ -62,7 +71,7 @@ input,select,textarea{font-family:inherit;font-size:14px}
 
 /* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.kpi{padding:14px 16px;border-left:4px solid var(--blue)}
+.kpi{padding:14px 16px;border-left:1px solid var(--blue)}
 .kpi .l{font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:.04em}
 .kpi .v{font:800 26px Montserrat;color:var(--dark);margin:2px 0}
 .kpi .v small{font-size:13px;color:#94a3b8;font-weight:600}
@@ -105,7 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 thead th{font-size:11px;text-transform:uppercase;color:#94a3b8;background:#f8fafc;position:sticky;top:0}
-tr.grp td{background:var(--blue-l);color:var(--blue-d);font-weight:800;font-family:Montserrat;font-size:12px;text-align:left}
+tr.grp td{background:var(--blue-l);color:var(--blue-d);font-weight:800;font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;font-size:12px;text-align:left}
 td.cur{font-weight:800;color:var(--dark)}
 .tablewrap{overflow:auto;max-height:520px;border:1px solid var(--border);border-radius:10px}
 tbody tr.hist:hover{background:#f8fafc;cursor:pointer}
@@ -114,35 +123,47 @@ tbody tr.hist:hover{background:#f8fafc;cursor:pointer}
 .toast.show{opacity:1;transform:none}.toast.err{background:var(--red)}
 @media(max-width:1200px){.fgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.derived{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;max-height:300px}}
+@media(max-width:768px){
+  .evo-derived-grid{grid-template-columns:repeat(2,1fr)}
+  .evo-tabs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .evo-tabs-scroll .tab{white-space:nowrap;min-height:44px}
+  .phead .actions{margin-left:0;width:100%;flex-wrap:wrap}
+  .phead .actions .btn{min-height:44px;flex:1 1 auto;justify-content:center}
+  .savebar .btn{min-height:44px}
+}
 </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-evolutivo">
+{% set active_nav = 'pacientes' %}
+{% include '_lovable_nav.html' %}
+<div class="lv-subbar"><div class="lv-subbar-title"><h1>Evolución del deportista</h1><span class="lv-subbar-meta">Historial y seguimiento</span></div><div class="lv-subbar-actions"><a href="/consulta" class="lv-subbar-btn">Ficha del deportista</a><a href="/tanita" class="lv-subbar-btn">Tanita MC-580</a></div></div>
+
 <div class="topbar">
   <a href="/"><img src="/static/logo_oficial.png" alt="ANyD"></a>
   <nav>
-    <a href="/admin">📅 Agenda</a>
-    <a href="/consulta">🩺 Consulta 360°</a>
-    <a href="/evolutivo" class="active">📈 Consulta & Evolutivo</a>
-    <a href="/patrones-nutricionales">🥗 Patrones nutricionales</a>
-    <a href="/tanita" target="_blank">⚖️ Tanita</a>
+    <a href="/admin">Agenda</a>
+    <a href="/consulta">Ficha del deportista</a>
+    <a href="/evolutivo" class="active">Evolución</a>
+    <a href="/patrones-nutricionales">Menús semanales</a>
+    <a href="/tanita" target="_blank">Tanita</a>
   </nav>
   <a href="/logout" class="btn red mini">Salir</a>
 </div>
 
 <div class="layout">
   <aside class="card side">
-    <input id="search" placeholder="🔍 Buscar paciente…  ( / )" autocomplete="off">
+    <input id="search" placeholder="Buscar deportista… ( / )" autocomplete="off">
     <h3 id="todayTitle" style="display:none">Citas de hoy</h3>
     <div id="today" class="plist" style="flex:0 0 auto;max-height:200px"></div>
-    <h3>Pacientes</h3>
+    <h3>Deportistas</h3>
     <div id="plist" class="plist"></div>
   </aside>
 
   <main class="main" id="main">
     <div class="card empty" id="emptyState">
-      <div class="big">📈</div>
-      <h2 style="margin:10px 0 6px">Selecciona un paciente</h2>
-      <p>Busca a la izquierda o elige una cita de hoy para registrar la consulta y ver su evolución.</p>
+      <h2 style="margin:10px 0 6px">Elige un deportista</h2>
+      <p>Busca a la izquierda o elige una cita de hoy para anotar la consulta y ver su evolución.</p>
     </div>
 
     <div id="patientView" style="display:none;flex-direction:column;gap:14px">
@@ -156,22 +177,22 @@ tbody tr.hist:hover{background:#f8fafc;cursor:pointer}
             <label>Nacimiento</label><input type="date" id="b-birth">
             <span id="b-age" class="tag"></span>
             <label>Altura</label><input type="number" id="b-height" step="0.5" style="width:75px"> cm
-            <span id="basicsWarn" class="warn" style="display:none">⚠️ Completa sexo, nacimiento y altura para cálculos exactos</span>
+            <span id="basicsWarn" class="warn" style="display:none">Completa sexo, nacimiento y altura para cálculos exactos</span>
           </div>
         </div>
         <div class="actions">
-          <a class="btn ghost" id="lnkPatron" href="#">🥗 Patrón nutricional</a>
-          <button class="btn" id="btnReport">🖨️ Informe evolutivo</button>
+          <a class="btn ghost" id="lnkPatron" href="#">Menú semanal</a>
+          <button class="btn" id="btnReport">Informe de evolución</button>
         </div>
       </div>
 
       <div class="kpis" id="kpis"></div>
 
       <div class="card">
-        <div class="tabs">
-          <button class="tab active" data-pane="pNew">➕ Nueva consulta</button>
-          <button class="tab" data-pane="pEvo">📈 Evolutivo</button>
-          <button class="tab" data-pane="pHist">🗂️ Historial</button>
+        <div class="tabs evo-tabs-scroll">
+          <button class="tab active" data-pane="pNew">Nueva consulta</button>
+          <button class="tab" data-pane="pEvo">Evolución</button>
+          <button class="tab" data-pane="pHist">Historial</button>
         </div>
 
         <!-- NUEVA CONSULTA -->
@@ -182,17 +203,17 @@ tbody tr.hist:hover{background:#f8fafc;cursor:pointer}
           </div>
           <div class="fgrid">
             <div class="fbox">
-              <h3>⚖️ Bioimpedancia Tanita MC-580 <button class="btn ghost mini" id="btnTanita" title="Importar la última lectura recibida por el receptor USB">📡 Leer Tanita</button></h3>
+              <h3>Tanita MC-580 <button class="btn ghost mini" id="btnTanita" title="Importar la última lectura del receptor USB">Importar Tanita</button></h3>
               <div class="fields" id="fTanita"></div>
             </div>
-            <div class="fbox"><h3>📏 Perímetros (cm)</h3><div class="fields" id="fPer"></div></div>
-            <div class="fbox"><h3>📐 Pliegues cutáneos (mm)</h3><div class="fields" id="fSk"></div></div>
+            <div class="fbox"><h3>Perímetros (cm)</h3><div class="fields" id="fPer"></div></div>
+            <div class="fbox"><h3>Pliegues cutáneos (mm)</h3><div class="fields" id="fSk"></div></div>
           </div>
-          <div class="derived" id="derived"></div>
-          <textarea id="c-notes" placeholder="Observaciones de la consulta (sensaciones, adherencia, entrenamientos, digestiones…)"></textarea>
+          <div class="derived evo-derived-grid" id="derived"></div>
+          <textarea id="c-notes" placeholder="Notas de la consulta (sensaciones, entrenamientos, digestiones, adherencia…)"></textarea>
           <div class="savebar">
             <button class="btn ghost" id="btnClear">Limpiar</button>
-            <button class="btn green" id="btnSave">💾 Guardar consulta <small style="opacity:.7">(Ctrl+S)</small></button>
+            <button class="btn green" id="btnSave">Guardar consulta <small style="opacity:.7">(Ctrl+S)</small></button>
           </div>
         </div>
 
@@ -200,13 +221,13 @@ tbody tr.hist:hover{background:#f8fafc;cursor:pointer}
         <div class="pane" id="pEvo">
           <div class="chips" id="chips"></div>
           <div class="chartbox"><canvas id="chart"></canvas></div>
-          <div class="tablewrap"><table id="evoTable"></table></div>
+          <div class="tablewrap lv-table-scroll"><table id="evoTable"></table></div>
         </div>
 
         <!-- HISTORIAL -->
         <div class="pane" id="pHist">
           <p style="margin-bottom:10px;font-size:12.5px">Haz clic en una consulta para editarla.</p>
-          <div class="tablewrap"><table id="histTable"></table></div>
+          <div class="tablewrap lv-table-scroll"><table id="histTable"></table></div>
         </div>
       </div>
     </div>
@@ -369,7 +390,7 @@ function editConsultation(id){
   TANITA.forEach(([k])=>{ if(c[k]!=null){ $("#t-"+k).value=c[k]; }});
   PER.forEach(([k])=>{ if(c.perimeters[k]!=null) $("#p-"+k).value=c.perimeters[k]; });
   SK.forEach(([k])=>{ if(c.skinfolds[k]!=null) $("#s-"+k).value=c.skinfolds[k]; });
-  $("#editingBadge").textContent=`✏️ Editando consulta del ${new Date(c.date).toLocaleDateString("es-ES")}`; $("#editingBadge").style.display="inline-block";
+  $("#editingBadge").textContent=`Editando consulta del ${new Date(c.date).toLocaleDateString("es-ES")}`; $("#editingBadge").style.display="inline-block";
   switchTab("pNew"); recalc();
 }
 $("#btnClear").onclick=clearForm;
@@ -382,7 +403,7 @@ async function save(){
   try{
     const url=`/api/evolutivo/${state.patient.id}/consulta`+(state.editingId?`/${state.editingId}`:"");
     await api(url,{method:state.editingId?"PUT":"POST",body:JSON.stringify(body)});
-    toast(state.editingId?"Consulta actualizada ✔":"Consulta guardada ✔");
+    toast(state.editingId?"Consulta actualizada":"Consulta guardada");
     await selectPatient(state.patient.id); switchTab("pEvo");
   }catch(e){ toast(e.message,true); } finally{ $("#btnSave").disabled=false; }
 }
@@ -391,7 +412,7 @@ $("#c-date").addEventListener("change",recalc);
 
 $("#btnTanita").onclick=async()=>{
   try{ const r=await api("/api/tanita/live"); const m=r.latest_measurement;
-    if(!m) return toast(r.connected?"Tanita conectada, pero sin lecturas todavía":"No hay lectura: abre el receptor Tanita (menú ⚖️)",true);
+    if(!m) return toast(r.connected?"Tanita conectada, pero sin lecturas todavía":"No hay lectura: abre el receptor Tanita",true);
     const map={weight:"weight",fat_percent:"fat_percent",fat_mass:"fat_mass",ffm:"ffm",muscle_mass:"muscle_mass",water_percent:"water_percent",bone_mass:"bone_mass",visceral_fat:"visceral_fat",bmr_tanita:"bmr",metabolic_age:"metabolic_age",physical_rating:"physical_rating"};
     let n=0; for(const [k,src] of Object.entries(map)){ const v=m[src]??m[k]; if(v!=null&&v!==""){ $("#t-"+k).value=v; n++; } }
     recalc(); toast(`Lectura Tanita importada (${n} valores)`);

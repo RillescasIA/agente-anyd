@@ -5,7 +5,12 @@ from email.mime.base import MIMEBase
 from email import encoders
 from email.utils import formataddr, formatdate, make_msgid
 from email.header import Header
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+try:
+    from zoneinfo import ZoneInfo
+    _MADRID_TZ = ZoneInfo("Europe/Madrid")
+except Exception:
+    _MADRID_TZ = None
 import os
 import json
 
@@ -140,39 +145,91 @@ def _email_social_footer() -> str:
     """
 
 
-def _format_spanish_appt_date(appointment_date: str, appointment_time: str, duration_minutes: int) -> str:
+def _format_spanish_appt_parts(appointment_date: str, appointment_time: str, duration_minutes: int):
     dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    dur = int(duration_minutes or 30)
+    raw_time = str(appointment_time or "10:00").strip()
+    time_hhmm = raw_time[:5] if len(raw_time) >= 5 else raw_time
     try:
-        dt_start = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
-        dt_end = dt_start + timedelta(minutes=int(duration_minutes or 30))
-        return f"{dias[dt_start.weekday()]}, {dt_start.day}. {meses[dt_start.month - 1]} {dt_start.year}, {dt_start.strftime('%H:%M')} - {dt_end.strftime('%H:%M')}"
+        dt_start = datetime.strptime(f"{str(appointment_date).strip()[:10]} {time_hhmm}", "%Y-%m-%d %H:%M")
+        dt_end = dt_start + timedelta(minutes=dur)
+        fecha_larga = f"{dias[dt_start.weekday()]}, {dt_start.day} de {meses[dt_start.month - 1]} de {dt_start.year}"
+        horario_str = f"{dt_start.strftime('%H:%M')} – {dt_end.strftime('%H:%M')} ({dur} min)"
+        return fecha_larga, horario_str, f"{fecha_larga} · {horario_str}"
     except Exception:
-        return f"{appointment_date}, {appointment_time}"
+        fecha_larga = str(appointment_date or "").strip()
+        horario_str = f"{time_hhmm} ({dur} min)" if time_hhmm else f"{dur} min"
+        return fecha_larga, horario_str, f"{fecha_larga} · {horario_str}"
+
+
+def _format_spanish_appt_date(appointment_date: str, appointment_time: str, duration_minutes: int) -> str:
+    return _format_spanish_appt_parts(appointment_date, appointment_time, duration_minutes)[2]
+
+
+def _format_booked_at_es(booked_at=None) -> str:
+    dt = None
+    raw = str(booked_at or "").strip()
+    if raw:
+        norm = raw.replace("T", " ").replace("Z", "")
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+            try:
+                dt = datetime.strptime(norm[:19] if "%S" in fmt else norm[:16] if "%M" in fmt else norm[:10], fmt)
+                dt = dt.replace(tzinfo=timezone.utc)
+                break
+            except Exception:
+                continue
+    if dt is None:
+        dt_local = datetime.now().astimezone()
+    else:
+        try:
+            dt_local = dt.astimezone(_MADRID_TZ) if _MADRID_TZ is not None else dt.astimezone()
+        except Exception:
+            dt_local = dt.astimezone()
+    return dt_local.strftime("%d/%m/%Y a las %H:%M")
 
 
 def build_invite_ics(appt_id, client_name, appointment_date, appointment_time, duration_minutes=30, service="Anyd Nutrición Deportiva", modality="Presencial"):
+    raw_time = str(appointment_time or "10:00").strip()
+    time_hhmm = raw_time[:5] if len(raw_time) >= 5 else raw_time
     try:
-        dt_start = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
+        dt_start = datetime.strptime(f"{str(appointment_date).strip()[:10]} {time_hhmm}", "%Y-%m-%d %H:%M")
     except Exception:
         dt_start = datetime.now()
     dt_end = dt_start + timedelta(minutes=int(duration_minutes or 30))
     location = "Online (Videollamada)" if "online" in str(modality or "").lower() else "Calle Industrias 39, Alcorcón"
     uid = f"anyd-appt-{appt_id}-{dt_start.strftime('%Y%m%d%H%M')}@anyd.es"
-    now_str = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    now_str = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     return "\r\n".join([
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//ANyD Nutricionistas//Agenda//ES",
         "METHOD:REQUEST",
+        "BEGIN:VTIMEZONE",
+        "TZID:Europe/Madrid",
+        "BEGIN:DAYLIGHT",
+        "TZOFFSETFROM:+0100",
+        "TZOFFSETTO:+0200",
+        "TZNAME:CEST",
+        "DTSTART:19700329T020000",
+        "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+        "END:DAYLIGHT",
+        "BEGIN:STANDARD",
+        "TZOFFSETFROM:+0200",
+        "TZOFFSETTO:+0100",
+        "TZNAME:CET",
+        "DTSTART:19701025T030000",
+        "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+        "END:STANDARD",
+        "END:VTIMEZONE",
         "BEGIN:VEVENT",
         f"UID:{uid}",
         f"DTSTAMP:{now_str}",
-        f"DTSTART:{dt_start.strftime('%Y%m%dT%H%M%S')}",
-        f"DTEND:{dt_end.strftime('%Y%m%dT%H%M%S')}",
+        f"DTSTART;TZID=Europe/Madrid:{dt_start.strftime('%Y%m%dT%H%M%S')}",
+        f"DTEND;TZID=Europe/Madrid:{dt_end.strftime('%Y%m%dT%H%M%S')}",
         "ORGANIZER;CN=ANyD Nutricionistas:mailto:info@anyd.es",
         f"SUMMARY:{service} - ANyD Nutricionistas",
-        f"DESCRIPTION:Cita de {service} para {client_name}. Contacto: anyd.es / +34625541513",
+        f"DESCRIPTION:Cita de {service} para {client_name}. Horario: {dt_start.strftime('%H:%M')} - {dt_end.strftime('%H:%M')}. Contacto: anyd.es / +34625541513",
         f"LOCATION:{location}",
         "END:VEVENT",
         "END:VCALENDAR",
@@ -191,29 +248,39 @@ def send_appointment_reservio_style_email(
     action: str = "confirm",
     appt_id: int = 0,
     force_live: bool = True,
+    booked_at: str = "",
 ):
-    fecha_txt = _format_spanish_appt_date(appointment_date, appointment_time, duration_minutes)
+    fecha_larga, horario_str, _ = _format_spanish_appt_parts(appointment_date, appointment_time, duration_minutes)
+    booked_at_txt = _format_booked_at_es(booked_at)
     title_map = {
         "confirm": "Cita confirmada",
         "reschedule": "Cita modificada",
         "cancel": "Cita cancelada",
     }
     heading = title_map.get(action, "Cita confirmada")
-    subject = f"{heading}: {service} · {fecha_txt} - ANyD Nutricionistas"
+    subject = f"{heading}: {service} · {fecha_larga} ({horario_str}) - ANyD Nutricionistas"
     loc_line = "Consulta Online" if "online" in str(modality or "").lower() else "Calle Industrias 39<br>Alcorcón"
     body = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A;">
         <div style="padding: 18px 24px; border-bottom: 1px solid #E2E8F0; text-align: center;">
-            <h2 style="margin: 0; font-size: 20px; font-weight: 500; color: #1E293B;">{heading}</h2>
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: #0F172A;">{heading}</h2>
         </div>
         <div style="padding: 24px; font-size: 14px; line-height: 1.6; color: #1E293B;">
-            <div style="margin-bottom: 18px;">
+            <div style="margin-bottom: 16px;">
                 <div style="font-weight: 700; color: #0F172A;">Servicio</div>
                 <div>{service}</div>
             </div>
-            <div style="margin-bottom: 18px;">
-                <div style="font-weight: 700; color: #0F172A;">Fecha</div>
-                <div>{fecha_txt}</div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 700; color: #0F172A;">Fecha de la cita</div>
+                <div>{fecha_larga}</div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 700; color: #0F172A;">Horario</div>
+                <div style="font-size: 16px; font-weight: 700; color: #0369A1;">{horario_str}</div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 700; color: #0F172A;">Reserva registrada el</div>
+                <div>{booked_at_txt}</div>
             </div>
             <div style="margin-bottom: 8px;">
                 <div style="font-weight: 700; color: #0F172A;">Contacto</div>
@@ -260,19 +327,21 @@ def send_purchase_confirmation(to_email, client_name, order_id, tipo_bono, sessi
     """
     return send_email(to_email, subject, body)
 
-def send_booking_confirmation(to_email, client_name, appointment_date, appointment_time, modality="Presencial", remaining_sessions=None, duration_minutes=30):
-    subject = f"Cita Confirmada ({duration_minutes} min): {appointment_date} a las {appointment_time} - ANyD Nutricionistas"
+def send_booking_confirmation(to_email, client_name, appointment_date, appointment_time, modality="Presencial", remaining_sessions=None, duration_minutes=30, booked_at=""):
+    fecha_larga, horario_str, _ = _format_spanish_appt_parts(appointment_date, appointment_time, duration_minutes)
+    booked_at_txt = _format_booked_at_es(booked_at)
+    subject = f"Cita Confirmada ({duration_minutes} min): {fecha_larga} · {horario_str} - ANyD Nutricionistas"
     body = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #2C3E50; border: 1px solid #EAEAEA; border-radius: 8px;">
         <h2 style="color: #1A5276; text-align: center;">Cita Confirmada</h2>
         <p>Hola <strong>{client_name}</strong>,</p>
         <p>Tu consulta de nutrición ha quedado agendada con éxito:</p>
         <div style="background-color: #EBF5FB; padding: 15px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #2980B9;">
-            <p style="margin: 5px 0;"><strong>📅 Fecha:</strong> {appointment_date}</p>
-            <p style="margin: 5px 0;"><strong>⏰ Hora:</strong> {appointment_time}</p>
-            <p style="margin: 5px 0;"><strong>⏱️ Duración:</strong> {duration_minutes} minutos</p>
-            <p style="margin: 5px 0;"><strong>📍 Modalidad:</strong> {modality}</p>
-            {f'<p style="margin: 5px 0;"><strong>🎟️ Sesiones restantes tras la cita:</strong> {remaining_sessions}</p>' if remaining_sessions is not None else ''}
+            <p style="margin: 5px 0;"><strong>Fecha de la cita:</strong> {fecha_larga}</p>
+            <p style="margin: 5px 0;"><strong>Horario:</strong> <strong>{horario_str}</strong></p>
+            <p style="margin: 5px 0;"><strong>Reserva registrada el:</strong> {booked_at_txt}</p>
+            <p style="margin: 5px 0;"><strong>Modalidad:</strong> {modality}</p>
+            {f'<p style="margin: 5px 0;"><strong>Sesiones restantes tras la cita:</strong> {remaining_sessions}</p>' if remaining_sessions is not None else ''}
         </div>
         <p>Te enviaremos un recordatorio <strong>2 días antes</strong> de la cita con las instrucciones previas (recuerda evitar entrenamientos extenuantes o comidas copiosas justo antes de la bioimpedancia si es presencial).</p>
         <hr style="border: none; border-top: 1px solid #EAEAEA; margin: 25px 0;">

@@ -1,7 +1,7 @@
 <header class="lv-header" aria-label="Navegación principal ANyD">
     <div class="lv-header-inner">
         <a href="/" class="lv-brand" title="ANyD Nutricionistas · Inicio">
-            <img src="/static/logo_oficial.png" alt="ANyD Nutricionistas" class="lv-brand-logo">
+            <img src="/static/branding/anyd-logo-nutricionistas-negativo.svg" alt="ANyD Nutricionistas" class="lv-brand-logo">
         </a>
 
         <nav class="lv-nav" aria-label="Secciones">
@@ -24,7 +24,7 @@
                 <span>Patrones</span>
             </a>
             <a href="/agente" class="lv-nav-link {% if active_nav == 'agente' %}active{% endif %}">
-                <span>Copiloto IA</span>
+                <span>Asistente</span>
             </a>
         </nav>
 
@@ -86,22 +86,25 @@
     <div class="anyd-mob-sheet-handle"></div>
     <div class="anyd-mob-sheet-head">
         <div style="display:flex; align-items:center; gap:10px;">
-            <img src="/static/logo_oficial.png" alt="ANyD Nutricionistas" style="height:26px; width:auto;">
+            <img src="/static/branding/anyd-logo-nutricionistas-principal.svg" alt="ANyD Nutricionistas" class="lv-logo-light" style="height:28px; width:auto;">
+            <img src="/static/branding/anyd-logo-nutricionistas-negativo.svg" alt="ANyD Nutricionistas" class="lv-logo-dark" style="height:28px; width:auto;">
         </div>
         <button type="button" class="anyd-mob-sheet-close" onclick="closeAnydMobileMenu()" aria-label="Cerrar">&times;</button>
     </div>
     <div class="anyd-mob-sheet-links">
-        <a href="/" class="anyd-mob-sheet-item"><span>Inicio</span><span class="anyd-mob-sheet-meta">Panel principal</span></a>
-        <a href="/patrones-nutricionales" class="anyd-mob-sheet-item"><span>Patrones nutricionales</span><span class="anyd-mob-sheet-meta">BEDCA</span></a>
-        <a href="/agente" class="anyd-mob-sheet-item"><span>Copiloto IA</span><span class="anyd-mob-sheet-meta">Asistente</span></a>
+        <a href="/" class="anyd-mob-sheet-item"><span>Inicio</span><span class="anyd-mob-sheet-meta">Resumen</span></a>
+        <a href="/patrones-nutricionales" class="anyd-mob-sheet-item"><span>Patrones</span><span class="anyd-mob-sheet-meta">Menús</span></a>
+        <a href="/tanita" class="anyd-mob-sheet-item"><span>Tanita MC-580</span><span class="anyd-mob-sheet-meta">Báscula</span></a>
+        <a href="/evolutivo" class="anyd-mob-sheet-item"><span>Evolutivo</span><span class="anyd-mob-sheet-meta">Progreso</span></a>
+        <a href="/agente" class="anyd-mob-sheet-item"><span>Asistente</span><span class="anyd-mob-sheet-meta">Ayuda</span></a>
         <button type="button" class="anyd-mob-sheet-item" onclick="closeAnydMobileMenu(); {% if active_nav == 'bonos' %}setStateFilter('citas_sin_bono'){% else %}if(typeof togglePendingBonosDrawer==='function') togglePendingBonosDrawer(); else location.href='/bonos';{% endif %}">
-            <span>Citas pendientes de bono</span>
+            <span>Citas sin bono</span>
             <span class="anyd-mob-sheet-pill">{{ stats.pending_bono_appts if stats else 0 }}</span>
         </button>
-        <a href="/reservar" target="_blank" rel="noopener" class="anyd-mob-sheet-item"><span>Portal de reservas</span><span class="anyd-mob-sheet-meta">Web</span></a>
+        <a href="/reservar" target="_blank" rel="noopener" class="anyd-mob-sheet-item"><span>Web de reservas</span><span class="anyd-mob-sheet-meta">Online</span></a>
         <button type="button" class="anyd-mob-sheet-item" onclick="toggleAnydTheme(); closeAnydMobileMenu();">
-            <span>Cambiar tema (Claro / Oscuro)</span>
-            <span class="anyd-mob-sheet-meta">Aspecto</span>
+            <span>Tema claro / oscuro</span>
+            <span class="anyd-mob-sheet-meta">Vista</span>
         </button>
         <a href="/logout" class="anyd-mob-sheet-item danger"><span>Cerrar sesión</span></a>
     </div>
@@ -128,6 +131,7 @@ function closeAnydMobileMenu() {
     document.getElementById('anyd-mobile-menu-sheet')?.classList.remove('open');
 }
 function triggerAnydMobilePrimaryAction() {
+    const path = window.location.pathname || '';
     if (typeof window.openCreateDrawer === 'function') {
         window.openCreateDrawer();
         return;
@@ -140,6 +144,28 @@ function triggerAnydMobilePrimaryAction() {
         window.openNewBookingModal();
         return;
     }
+    if (path.startsWith('/consulta')) {
+        window.location.href = '/nuevo-paciente';
+        return;
+    }
+    if (path.startsWith('/patrones-nutricionales')) {
+        if (typeof window.openNewPlanModal === 'function') { window.openNewPlanModal(); return; }
+        const gen = document.querySelector('#auto-gen-btn, .btn-generate, [onclick*="generate"], #day-selector-bar');
+        if (gen) { gen.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    }
+    if (path.startsWith('/agente')) {
+        const inp = document.getElementById('user-input') || document.getElementById('chat-input') || document.querySelector('textarea');
+        if (inp) { inp.focus(); return; }
+    }
+    if (path.startsWith('/tanita')) {
+        const form = document.getElementById('manual-tanita-section') || document.querySelector('.assign-card, input[type="number"]');
+        if (form) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (form.focus) form.focus(); return; }
+    }
     window.location.href = '/admin?new=1';
+}
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js').catch(function() {});
+    });
 }
 </script>

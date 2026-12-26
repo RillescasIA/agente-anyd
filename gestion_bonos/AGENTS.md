@@ -1,28 +1,28 @@
-# Subproyecto: Gestión de Bonos (Agente ANyD)
+# Subproyecto: Gestión de Bonos (Agente 1 — Agente ANyD)
+
+Ver orquestador raíz: [`../AGENTS.md`](../AGENTS.md) y [`../.agents/orchestrator.json`](../.agents/orchestrator.json).
 
 ## Regla de ahorro de tokens (OBLIGATORIA)
-Cuando el usuario trabaje en **gestión de bonos**, limitar lecturas y búsquedas **exclusivamente** a los archivos listados abajo.
+Limitar lecturas y búsquedas **exclusivamente** a los archivos listados abajo.
 **NO leer ni explorar** módulos ajenos (`diet_manager.py`, `dossier_pdf_generator.py`, `tanita_*`, `dietowin_*`, `crm_*`, `clinical_*`, `templates/dietas.html`, etc.).
 
 ## Arquitectura y estado actual
-- **Fuente de verdad:** SQLite `G:\Mi unidad\1.- IA\IA Gemini\Agente anyd\anyd_booking.db` + Reservio.
-- **Excel (`Bonos activos_claude.xlsx`):** Modo **solo lectura** (`EXCEL_READ_ONLY=1` por defecto en `excel_manager.py`). Solo se lee para recuperar pedidos/fechas existentes.
-- **Regla de imputación de sesiones (OBLIGATORIA):** No se anota ni descuenta una sesión de bono como usada hasta que pasa **el día y la hora** de la consulta (`bono_sync_engine.is_appointment_elapsed`), salvo marcado manual como `Completada`.
-- **Servidor local:** FastAPI/Uvicorn en `http://localhost:8080` (`/admin`, `/bonos`).
-- **Despliegue a producción (OBLIGATORIO):** Toda actualización validada debe fijarse inmediatamente en producción: verificar con `smoke_test.py`, hacer commit en `staging`, merge `--ff-only` a `main` y `git push origin main` (Render: `https://agente-anyd.onrender.com`, disco persistente en `/var/data/anyd_booking.db`). Nunca subir `.db` ni `config.json` a Git.
+- **Fuente de verdad:** SQLite `anyd_booking.db` (tablas propias: `bonos`, `bono_beneficiaries`, `imap_processed_orders`, `order_notifications`, `finance_movements`, `nutri_rates`, `room_rental_settings`).
+- **Excel (`Bonos activos_claude.xlsx`):** solo lectura (`EXCEL_READ_ONLY=1` por defecto en `excel_manager.py`).
+- **Regla de imputación de sesiones (OBLIGATORIA):** no descontar sesión de bono hasta que pasa **el día y la hora** de la consulta (`bono_sync_engine.is_appointment_elapsed`), salvo marcado manual `Completada`.
+- **Servidor local:** `http://127.0.0.1:8000` (`/bonos`). Prohibido commit/push/deploy a Render salvo orden explícita del usuario.
 - **Python:** `C:\Users\Roman\AppData\Local\Programs\Python\Python315-arm64\python.exe`
 
 ## Mapa exacto de archivos (leer solo rangos necesarios)
-- `gestion_bonos/bono_cli.py` — CLI ligero para estado de DB, listado de bonos y conciliación rápida.
-- `gestion_bonos/smoke_test.py` — Validación rápida de sintaxis, `EXCEL_READ_ONLY` y API local.
-- `../bono_sync_engine.py` (385 líneas) — Motor de conciliación de citas con bonos (`reconcile_appointments_to_bonos`, `consume_session_for_direct_booking`, `_load_excel_existing_dates_by_order`).
-- `../excel_manager.py` — Lectura de Excel y guardas `EXCEL_READ_ONLY` (líneas 8-10).
-- `../sync_reservio_feed.py` — Sincronización de citas Reservio -> DB y llamada a `reconcile_appointments_to_bonos(sync_to_excel=False)`.
-- `../email_order_scanner.py` — Escaneo de pedidos por correo hacia SQLite (sin escritura en Excel).
-- `../templates/bonos.html` (1550 líneas) — Vista frontend de bonos (usar `Select-String` antes de leer).
+- `gestion_bonos/bono_cli.py` — CLI ligero (`status`, `list`, `reconcile`).
+- `gestion_bonos/smoke_test.py` — Validación `py_compile`, `EXCEL_READ_ONLY` y API local.
+- `../bono_sync_engine.py` — Conciliación (`reconcile_appointments_to_bonos`, `consume_session_for_direct_booking`).
+- `../excel_manager.py` — Lectura Excel y guarda `EXCEL_READ_ONLY`.
+- `../email_order_scanner.py` — Escaneo IMAP de pedidos hacia SQLite.
+- `../templates/bonos.html` — Vista frontend (WHOOP × ANyD `?v=20261224-w3`). Usar `Select-String` antes de leer.
 - `../main.py` — Leer **solo** los bloques de bonos:
-  - `594-620`: `@app.get("/bonos")`
-  - `1625-1985`: consumo en reserva, `bono-status`, `create-ficticio-bono`, `pending-bonos`, `api_delete_bono`
-  - `2140-2160`: consumo en cita manual
-  - `2400-2800`: `/api/bonos/crear`, `consume-session`, `update`, `activos-recientes`, `reconcile-appointments`, `sync-all`
-  - `3820-3865`: alta/consumo auxiliar en reservas
+  - `701–708`: `@app.get("/bonos")`
+  - `1944–2261`: `bono-status`, `create-ficticio-bono`, `pending-bonos`, `resolve-pending-bono`, `DELETE /api/admin/bonos/{id}`
+  - `2333–2368`: `/api/sync-excel`, `/api/upload-excel`
+  - `2725–3612`: webhook WooCommerce, CRUD `/api/bonos/*`, finanzas, IMAP, `reconcile-appointments`, `sync-all`
+  - `3675–3762`: `/api/orders/*` (notificaciones de pedidos)

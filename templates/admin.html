@@ -2,12 +2,18 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario y Gestión de Citas | ANyD Nutricionistas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Reservas y Agenda · ANyD Nutricionistas</title>
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <!-- Fuentes oficiales y FullCalendar 6 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js">    </script>
     <script>
@@ -63,7 +69,7 @@
                             ? `<span style="background:#FEF3C7; color:#92400E; padding:1px 6px; border-radius:6px; font-size:10.5px; font-weight:700;">Dto. -${formatEuro(o.discount)}</span>`
                             : '';
                         return `
-                            <div style="background:white; border:1px solid #BAE6FD; border-left:4px solid #0284C7; border-radius:8px; padding:10px 12px; font-size:12px;">
+                            <div style="background:white; border:1px solid #DCE4EB; border-radius:6px; padding:10px 12px; font-size:12px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                                     <div>
                                         <span style="font-weight:800; color:#0284C7;">#${escapeHtmlSafe(o.order_id)}</span>
@@ -449,7 +455,7 @@
                 currentEditHolidayId = null;
                 if (editIdInput) editIdInput.value = '';
                 if (titleEl) titleEl.innerText = '🚫 Bloquear Día o Periodo (Congresos, Fiestas o Vacaciones)';
-                if (subtitleEl) subtitleEl.innerText = 'Impide que los pacientes reserven cita en la web y marca el cierre en tu agenda y Google Calendar.';
+                if (subtitleEl) subtitleEl.innerText = 'Evita reservas en la web esos días y los marca como cerrados en la agenda y Google Calendar.';
                 if (submitBtn) {
                     submitBtn.innerHTML = '🚫 Bloquear Fecha(s)';
                     submitBtn.style.background = '#DC2626';
@@ -686,7 +692,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             background: #F8FAFC;
             color: var(--text-dark);
             min-height: 100vh;
@@ -828,10 +834,10 @@
             justify-content: space-between;
             gap: 10px;
         }
-        .agenda-kpi-card.kpi-blue { border-top-color: #0086CD; }
-        .agenda-kpi-card.kpi-emerald { border-top-color: #059669; }
-        .agenda-kpi-card.kpi-amber { border-top-color: #D97706; }
-        .agenda-kpi-card.kpi-indigo { border-top-color: #4F46E5; }
+        .agenda-kpi-card.kpi-blue { border-top-color: transparent; }
+        .agenda-kpi-card.kpi-emerald { border-top-color: transparent; }
+        .agenda-kpi-card.kpi-amber { border-top-color: transparent; }
+        .agenda-kpi-card.kpi-indigo { border-top-color: transparent; }
         .agenda-kpi-label {
             font-size: 11.5px;
             font-weight: 600;
@@ -904,6 +910,7 @@
         .bullet-teal { background: #0D9488; }
         .bullet-purple { background: #7C3AED; }
         .bullet-crimson { background: #E11D48; }
+        .bullet-green { background: #16A34A; }
 
         .sidebar-info-card {
             background: #F8FAFC;
@@ -933,11 +940,11 @@
 
         /* FULLCALENDAR 6 - ESTILO CLÍNICO NÍTIDO CON COLORES FUNCIONALES */
         .fc {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif !important;
         }
         .fc .fc-toolbar.fc-header-toolbar { margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
         .fc-toolbar-title {
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif !important;
             font-size: 17px !important;
             font-weight: 700 !important;
             letter-spacing: -0.015em;
@@ -948,7 +955,7 @@
             background-color: #FFFFFF !important;
             border: 1px solid #CBD5E1 !important;
             color: #334155 !important;
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif !important;
             font-size: 12.5px !important;
             font-weight: 600 !important;
             padding: 6px 12px !important;
@@ -987,7 +994,7 @@
             background: rgba(239, 246, 255, 0.45) !important;
         }
         .fc-col-header-cell-cushion {
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif !important;
             font-weight: 600 !important;
             font-size: 12.5px !important;
             color: #334155 !important;
@@ -998,17 +1005,16 @@
         .fc-timegrid-slot-label-cushion {
             font-size: 11px !important;
             color: #64748B !important;
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif !important;
             font-variant-numeric: tabular-nums;
         }
         .fc-timegrid-slot { height: 28px !important; }
         .fc-timegrid-now-indicator-line { border-color: #E11D48 !important; border-width: 2px !important; }
         .fc-timegrid-now-indicator-arrow { border-color: #E11D48 !important; }
         .fc-event {
-            border-radius: 5px !important;
+            border-radius: 4px !important;
             border-width: 1px !important;
-            border-left-width: 3.5px !important;
-            padding: 2px 5px !important;
+            padding: 2px 6px !important;
             cursor: pointer !important;
             transition: filter 0.12s !important;
             user-select: none;
@@ -1029,9 +1035,9 @@
             line-height: 1.1;
         }
         .event-client-name {
-            font-family: 'Inter', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 12px;
+            font-weight: 500;
             line-height: 1.15;
             margin-bottom: 1px;
             white-space: nowrap;
@@ -1644,7 +1650,7 @@
             padding: 12px 18px;
             border-radius: 8px;
             color: white;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 600;
             box-shadow: 0 6px 20px rgba(0,0,0,0.25);
@@ -1676,12 +1682,12 @@
             padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             position: relative;
         }
-        .modal-title { font-family: 'Montserrat', sans-serif; font-size: 19px; color: var(--text-dark); margin-bottom: 15px; }
+        .modal-title { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 19px; color: var(--text-dark); margin-bottom: 15px; }
         .modal-close { position: absolute; top: 20px; right: 20px; font-size: 22px; cursor: pointer; background: none; border: none; color: #94A3B8; }
         .modal-close:hover { color: var(--text-dark); }
 
         .modal-field { margin-bottom: 14px; }
-        .modal-field label { display: block; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        .modal-field label { display: block; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
         .modal-input, .modal-select, .modal-textarea {
             width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14px;
         }
@@ -1689,7 +1695,7 @@
 
         .btn-anyd {
             background-color: var(--anyd-blue); color: white; border: 1px solid var(--anyd-blue);
-            padding: 10px 18px; font-family: 'Rubik', sans-serif; font-weight: 500; font-size: 13px;
+            padding: 10px 18px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 13px;
             border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-flex;
             align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease;
         }
@@ -1705,7 +1711,7 @@
             background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 20px;
         }
         .details-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
-        .details-row strong { font-family: 'Montserrat', sans-serif; color: var(--text-dark); }
+        .details-row strong { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text-dark); }
 
         .hidden { display: none !important; }
 
@@ -1747,7 +1753,7 @@
             border: none;
             border-radius: 50px;
             padding: 12px 20px;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 700;
             font-size: 14px;
             cursor: pointer;
@@ -1806,7 +1812,7 @@
             align-items: center;
         }
         .copilot-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 700;
             font-size: 15px;
             display: flex;
@@ -1972,7 +1978,7 @@
         }
         .bono-row.expanded {
             background-color: #EFF6FF !important;
-            border-left: 3px solid #0086cd;
+            border: 1px solid var(--lv-border, #DCE4EB);
         }
         .bono-consultas-row {
             background: #F8FAFC;
@@ -1988,29 +1994,15 @@
         }
 
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-agenda-page">
     <!-- BANNER DE NOTIFICACIONES DE NUEVOS PEDIDOS (REACTIVO ANYD) -->
     <div id="toast-container" class="toast-container"></div>
     <div id="anyd-new-order-banner-container" style="position:fixed; top:12px; left:50%; transform:translateX(-50%); width:92%; max-width:980px; z-index:999999; display:none; flex-direction:column; gap:8px; pointer-events:none;"></div>
 
-
-<div class="anyd-app-shell">
     {% set active_nav = 'reservas' %}
-    {% include '_shell_sidebar.html' %}
-    <div class="anyd-main-col">
-        <div class="agenda-topbar-mini" style="height:52px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-            <div style="display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--muted-foreground);">
-                <span style="font-weight:600; color:var(--foreground);">ANyD Studio</span>
-                <span>/</span>
-                <span>Reservas y Agenda</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span class="agent-status-chip executing">● Sincronizado</span>
-                <a href="/reservar" target="_blank" class="anyd-top-btn outline" title="Ver Portal de Reservas Web de Pacientes">Portal ↗</a>
-                <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="anyd-top-btn copiloto" title="Abrir Agente Copiloto">Copiloto IA</a>
-            </div>
-        </div>
+    {% include '_lovable_nav.html' %}
 
     <!-- CUERPO DE LA APP -->
     <div class="app-body">
@@ -2041,7 +2033,7 @@
                 box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
             }
             .bw-title-group h1 {
-                font-family: 'Montserrat', sans-serif;
+                font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
                 font-size: 21px;
                 font-weight: 800;
                 color: #0F172A;
@@ -2070,7 +2062,7 @@
                 border: none;
                 padding: 10px 18px;
                 border-radius: 10px;
-                font-family: 'Montserrat', sans-serif;
+                font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
                 font-weight: 800;
                 font-size: 13px;
                 cursor: pointer;
@@ -2097,7 +2089,7 @@
                 background: transparent;
                 border: none;
                 color: #334155;
-                font-family: 'Montserrat', sans-serif;
+                font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
                 font-size: 11.5px;
                 font-weight: 700;
                 padding: 7px 11px;
@@ -2154,7 +2146,7 @@
                 color: #64748B;
             }
             .bw-kpi-value {
-                font-family: 'Montserrat', sans-serif;
+                font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
                 font-size: 28px;
                 font-weight: 800;
                 line-height: 1.15;
@@ -2208,7 +2200,7 @@
                 color: #475569;
                 padding: 6px 13px;
                 border-radius: 20px;
-                font-family: 'Montserrat', sans-serif;
+                font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
                 font-size: 12px;
                 font-weight: 700;
                 cursor: pointer;
@@ -2434,7 +2426,7 @@
                     <div class="bw-kpi-icon" style="background:#FEF3C7; color:#D97706;">⏳</div>
                 </div>
 
-                <div class="bw-kpi-card" id="kpi-card-pendientes" onclick="setBonoStateFilter('citas_sin_bono')" title="Pacientes con cita que aún no han comprado bono">
+                <div class="bw-kpi-card" id="kpi-card-pendientes" onclick="setBonoStateFilter('citas_sin_bono')" title="Deportistas con cita que aún no han comprado bono">
                     <div>
                         <div class="bw-kpi-label">Citas Sin Bono</div>
                         <div class="bw-kpi-value" style="color:#DC2626;">
@@ -2490,7 +2482,7 @@
                 <div class="bw-search-filters-row">
                     <div class="bw-search-box">
                         <span style="font-size:15px; color:#64748B;">🔍</span>
-                        <input type="text" id="bonos-search-input" oninput="filterBonosAndAppts()" placeholder="Buscar por paciente, comprador, nº pedido (#26371), teléfono o email...">
+                        <input type="text" id="bonos-search-input" oninput="filterBonosAndAppts()" placeholder="Buscar deportista, comprador, nº pedido (#26371)...">
                         <button type="button" onclick="clearBonosSearch()" id="btn-clear-bono-search" style="display:none; background:none; border:none; color:#94A3B8; cursor:pointer; font-size:14px;" title="Limpiar búsqueda">✕</button>
                     </div>
 
@@ -2519,7 +2511,7 @@
                 <div style="padding:14px 20px; background:linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%); border-bottom:1px solid #FDE68A; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <div>
                         <div style="font-size:14.5px; font-weight:800; color:#92400E; display:flex; align-items:center; gap:8px;">
-                            <span>⏳</span> Pacientes con Consulta Pendiente de Compra de Bono
+                            <span>⏳</span> Deportistas pendientes de bono
                         </div>
                         <div style="font-size:12px; color:#B45309; margin-top:2px;">
                             Envía recordatorio por WhatsApp en 1 clic, crea un bono provisional o vincula su pedido si ya ha pagado.
@@ -2554,7 +2546,7 @@
                                     Pedido / Centro <span id="th-sort-pedido" style="color:#0284C7;">▼</span>
                                 </th>
                                 <th onclick="sortBonosTable('apellidos')" class="th-sortable" style="padding:11px 14px;">
-                                    Paciente & Comprador <span id="th-sort-apellidos" style="color:#94A3B8;">↕</span>
+                                    Deportista y comprador <span id="th-sort-apellidos" style="color:#94A3B8;">↕</span>
                                 </th>
                                 <th style="padding:11px 14px;">Bono & Importe</th>
                                 <th onclick="sortBonosTable('restantes')" class="th-sortable" style="padding:11px 14px; min-width:290px;">
@@ -2598,7 +2590,7 @@
                                 <td style="padding:12px 14px; white-space:nowrap;">
                                     <div style="display:flex; align-items:center; gap:6px;">
                                         <span id="chevron-{{ b.id }}" style="display:inline-block; transition:transform 0.2s; font-size:10px; color:#64748B;">▶</span>
-                                        <span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:{% if b.is_ficticio %}#7C3AED{% else %}#0284C7{% endif %};">
+                                        <span style="font-family:'Barlow',-apple-system,sans-serif; font-weight:800; font-size:13px; color:{% if b.is_ficticio %}#7C3AED{% else %}#0284C7{% endif %};">
                                             #{{ b.order_id }}
                                         </span>
                                     </div>
@@ -2622,7 +2614,7 @@
                                 <!-- COL 2: PACIENTE Y COMPRADOR -->
                                 <td style="padding:12px 14px;">
                                     <div style="display:flex; align-items:center; gap:10px;">
-                                        <div style="width:34px; height:34px; border-radius:50%; background:{% if rem == 1 %}#FEF3C7; color:#B45309; border:1.5px solid #F59E0B;{% elif rem == 0 %}#F1F5F9; color:#64748B;{% else %}#E0F2FE; color:#0369A1;{% endif %} display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; flex-shrink:0;">
+                                        <div style="width:34px; height:34px; border-radius:50%; background:{% if rem == 1 %}#FEF3C7; color:#B45309; border:1.5px solid #F59E0B;{% elif rem == 0 %}#F1F5F9; color:#64748B;{% else %}#E0F2FE; color:#0369A1;{% endif %} display:flex; align-items:center; justify-content:center; font-family:'Barlow',-apple-system,sans-serif; font-weight:800; font-size:12px; flex-shrink:0;">
                                             {{ (b.client_name[:1] + (b.lastname[:1] if b.lastname else ''))|upper }}
                                         </div>
                                         <div>
@@ -2639,7 +2631,7 @@
                                                 {% if b.client_email %}<span>✉️ {{ b.client_email }}</span>{% endif %}
                                             </div>
                                             {% if b.order_note %}
-                                            <div style="font-size:10.5px; color:#475569; margin-top:3px; background:#F8FAFC; border-left:2px solid #94A3B8; padding:1px 6px;">
+                                            <div style="font-size:10.5px; color:#526675; margin-top:3px; padding:1px 0;">
                                                 📝 {{ b.order_note }}
                                             </div>
                                             {% endif %}
@@ -2778,7 +2770,7 @@
                                                         <div style="font-weight:700;">📅 {{ s.date or 'Fecha registrada' }} {% if s.time %}<span style="color:#64748B; font-weight:400;">({{ s.time }})</span>{% endif %}</div>
                                                         <div style="color:#475569; margin-top:3px; font-size:11px;">👨‍⚕️ <b>{{ s.nutri or 'Román' }}</b> · {{ s.modality }}</div>
                                                         {% if s.notes %}
-                                                        <div style="margin-top:6px; font-size:11px; background:white; border-left:3px solid #10B981; border-radius:0 4px 4px 0; padding:4px 8px; color:#334155;">
+                                                        <div style="margin-top:6px; font-size:11px; background:white; border:1px solid #DCE4EB; border-radius:4px; padding:4px 8px; color:#334155;">
                                                             {{ s.notes }}
                                                         </div>
                                                         {% endif %}
@@ -2811,11 +2803,11 @@
                                 <td colspan="6" style="padding:36px 20px; text-align:center; background:#F8FAFC;">
                                     <div style="max-width:460px; margin:0 auto; background:white; border:1.5px dashed #CBD5E1; border-radius:12px; padding:24px;">
                                         <div id="bonos-empty-icon" style="font-size:32px; margin-bottom:8px;">🎉</div>
-                                        <div id="bonos-empty-title" style="font-family:'Montserrat',sans-serif; font-size:14.5px; font-weight:800; color:#0F172A; margin-bottom:4px;">
-                                            No hay bonos en esta vista
+                                        <div id="bonos-empty-title" style="font-family:'Barlow',-apple-system,sans-serif; font-size:14.5px; font-weight:800; color:#0F172A; margin-bottom:4px;">
+                                            Sin bonos en esta vista
                                         </div>
                                         <div id="bonos-empty-desc" style="font-size:12.5px; color:#64748B; margin-bottom:14px;">
-                                            Prueba con otro término de búsqueda o cambia de pestaña de filtro.
+                                            Prueba con otra búsqueda o cambia de pestaña.
                                         </div>
                                         <div id="bonos-empty-actions" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
                                             <button type="button" onclick="clearBonosSearch(); setBonoStateFilter('activos');" class="btn-anyd" style="background:#0086cd; font-size:12px; padding:7px 14px; font-weight:700;">
@@ -2889,8 +2881,8 @@
         <!-- ========================================================================= -->
         <!-- MODAL 1: ALTA RÁPIDA DE NUEVO BONO (1-CLIC)                               -->
         <!-- ========================================================================= -->
-        <div id="create-bono-modal" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 620px; width: 95%; max-height: 92vh; overflow-y: auto; border-radius: 14px;">
+        <div id="create-bono-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+            <div class="modal-box lv-mob-sheet-card" style="max-width: 620px; width: 95%; max-height: 92vh; overflow-y: auto; border-radius: 14px;">
                 <button class="modal-close" onclick="closeCreateBonoModal()">&times;</button>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #E2E8F0; padding-bottom:12px;">
                     <div style="width:40px; height:40px; border-radius:10px; background:#E0F2FE; color:#0284C7; display:flex; align-items:center; justify-content:center; font-size:20px;">🎟️</div>
@@ -2986,7 +2978,7 @@
                     </div>
                     <div class="modal-field">
                         <label>Email (Opcional)</label>
-                        <input type="email" id="cb-email" class="modal-input" placeholder="atleta@email.com">
+                        <input type="email" id="cb-email" class="modal-input" placeholder="correo@deportista.com">
                     </div>
                 </div>
 
@@ -3013,8 +3005,8 @@
         <!-- ========================================================================= -->
         <!-- MODAL 2: FIRMAR / IMPUTAR SESIÓN EN 1-CLIC                                -->
         <!-- ========================================================================= -->
-        <div id="consume-session-modal" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 460px; width: 95%; border-radius: 14px;">
+        <div id="consume-session-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+            <div class="modal-box lv-mob-sheet-card" style="max-width: 460px; width: 95%; border-radius: 14px;">
                 <button class="modal-close" onclick="closeConsumeSessionModal()">&times;</button>
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
                     <div style="width:38px; height:38px; border-radius:10px; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; font-size:20px;">✍️</div>
@@ -3059,8 +3051,8 @@
         <!-- ========================================================================= -->
         <!-- MODAL 3: EDITAR / AJUSTAR BONO                                            -->
         <!-- ========================================================================= -->
-        <div id="edit-bono-modal" class="modal-overlay hidden">
-            <div class="modal-box" style="max-width: 520px; width: 95%; border-radius: 14px;">
+        <div id="edit-bono-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+            <div class="modal-box lv-mob-sheet-card" style="max-width: 520px; width: 95%; border-radius: 14px;">
                 <button class="modal-close" onclick="closeEditBonoModal()">&times;</button>
                 <h2 class="modal-title" style="margin-bottom:4px;">✏️ Ajustar / Editar Bono</h2>
                 <p style="font-size:12px; color:#64748B; margin-bottom:14px;">Corrige sesiones consumidas, reemplaza un código FIC por el pedido real o modifica el tipo de bono.</p>
@@ -3073,7 +3065,7 @@
                         <input type="text" id="eb-order-id" class="modal-input">
                     </div>
                     <div class="modal-field">
-                        <label>Paciente / Deportista</label>
+                        <label>Deportista</label>
                         <input type="text" id="eb-client-name" class="modal-input">
                     </div>
                 </div>
@@ -3192,7 +3184,7 @@
                                     <span>Google Calendar</span>
                                 </button>
                                 <a href="/nuevo-paciente" class="mob-popover-item" onclick="closeMobileMorePopover()">
-                                    <span>Alta paciente 360°</span>
+                                    <span>Nuevo deportista</span>
                                 </a>
                             </div>
                         </div>
@@ -3214,63 +3206,79 @@
                 </div>
             </section>
 
-            <!-- CABECERA EJECUTIVA -->
+            <!-- CABECERA EDITORIAL DE AGENDA -->
             <div class="agenda-page-header">
                 <div class="agenda-title-group">
-                    <h1>Agenda y Citas</h1>
+                    <h1>Reservas y agenda</h1>
                     <div class="agenda-subtitle">
                         <span class="status-pill-inline">
                             <span class="status-dot-live"></span>
-                            <span>Sincronización Reservio + Google Calendar</span>
+                            <span>Reservio y Google Calendar sincronizados</span>
                         </span>
-                        <span>· Duración estándar 30 min · Arrastra para reprogramar</span>
+                        <span>Consultas de 30 min · Arrastra cualquier cita para cambiarla de hora</span>
                     </div>
                 </div>
 
                 <div class="agenda-header-actions">
-                    <button type="button" class="btn-exec btn-exec-primary" onclick="openNewBookingModal()">
-                        + Agendar consulta
+                    <button type="button" class="lv-pill-btn primary" onclick="openNewBookingModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Agendar consulta</span>
                     </button>
-                    <a href="/nuevo-paciente" class="btn-exec btn-exec-teal">
-                        + Alta paciente 360°
+                    <a href="/nuevo-paciente" class="lv-pill-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        <span>Alta deportista</span>
                     </a>
-                    <button type="button" class="btn-exec btn-exec-green-outline" onclick="openGcalModal()">
-                        📅 Google Calendar
+                    <button type="button" class="lv-pill-btn" onclick="openGcalModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        <span>Google Calendar</span>
                     </button>
-                    <button type="button" class="btn-exec btn-exec-red-outline" onclick="openBlockDayModal()">
-                        🚫 Bloquear día
+                    <button type="button" class="lv-pill-btn danger-outline" onclick="openBlockDayModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                        <span>Bloquear día</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPI STRIP CON ACENTO CROMÁTICO -->
+            <!-- BENTO KPI STRIP (PIEDRA CÁLIDA) -->
             <div class="agenda-kpi-strip">
-                <div class="agenda-kpi-card kpi-blue">
-                    <div>
+                <div class="agenda-kpi-card">
+                    <div class="agenda-kpi-top">
                         <div class="agenda-kpi-label">Citas hoy</div>
-                        <div class="agenda-kpi-val">{{ stats.today_count }}</div>
+                        <span class="lv-metric-icon brand" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        </span>
                     </div>
+                    <div class="agenda-kpi-val">{{ stats.today_count }}</div>
                     <span class="agenda-kpi-badge">Hoy</span>
                 </div>
-                <div class="agenda-kpi-card kpi-emerald">
-                    <div>
+                <div class="agenda-kpi-card">
+                    <div class="agenda-kpi-top">
                         <div class="agenda-kpi-label">Próximas</div>
-                        <div class="agenda-kpi-val">{{ stats.future_count }}</div>
+                        <span class="lv-metric-icon" style="color:#059669;" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                        </span>
                     </div>
+                    <div class="agenda-kpi-val">{{ stats.future_count }}</div>
                     <span class="agenda-kpi-badge">Programadas</span>
                 </div>
-                <div class="agenda-kpi-card kpi-amber">
-                    <div>
+                <div class="agenda-kpi-card">
+                    <div class="agenda-kpi-top">
                         <div class="agenda-kpi-label">Realizadas</div>
-                        <div class="agenda-kpi-val">{{ stats.past_count }}</div>
+                        <span class="lv-metric-icon amber" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
                     </div>
+                    <div class="agenda-kpi-val">{{ stats.past_count }}</div>
                     <span class="agenda-kpi-badge">Historial</span>
                 </div>
-                <div class="agenda-kpi-card kpi-indigo">
-                    <div>
+                <div class="agenda-kpi-card">
+                    <div class="agenda-kpi-top">
                         <div class="agenda-kpi-label">Total citas</div>
-                        <div class="agenda-kpi-val">{{ stats.all_count }}</div>
+                        <span class="lv-metric-icon" style="color:#5C5B57;" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                        </span>
                     </div>
+                    <div class="agenda-kpi-val">{{ stats.all_count }}</div>
                     <span class="agenda-kpi-badge">Base de datos</span>
                 </div>
             </div>
@@ -3342,27 +3350,36 @@
                             <li class="filter-item" data-service="tracius" onclick="setAgendaServiceFilter('tracius', this)">
                                 <span class="filter-bullet bullet-crimson"></span> Tracius Nutrición
                             </li>
+                            <li class="filter-item" data-service="patr" onclick="setAgendaServiceFilter('patr', this)">
+                                <span class="filter-bullet bullet-green"></span> Entrega de patrón
+                            </li>
                         </ul>
                     </div>
 
                     <div class="sidebar-info-card">
                         <div class="sidebar-info-head">
-                            <span>⏱️ Duración estándar</span>
-                            <span style="background:#ECFDF5; color:#047857; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;">30 min</span>
+                            <span class="sidebar-info-head-label">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                                <span>Duración estándar</span>
+                            </span>
+                            <span class="anyd-std-badge">30 min</span>
                         </div>
-                        <p class="sidebar-info-desc">Modificable arrastrando el borde inferior de la cita o pulsando sobre ella.</p>
-                        <button type="button" onclick="bulkSetDuration30()" class="btn-exec btn-exec-secondary" style="width:100%; height:32px; font-size:12px; justify-content:center;">
+                        <p class="sidebar-info-desc">Puedes cambiarla arrastrando el borde inferior o tocando la cita.</p>
+                        <button type="button" onclick="bulkSetDuration30()" class="lv-pill-btn" style="width:100%; height:32px; font-size:12px;">
                             Ajustar citas a 30 min
                         </button>
                     </div>
 
                     <div class="sidebar-info-card">
                         <div class="sidebar-info-head">
-                            <span>📅 Festivos y cierres</span>
-                            <span style="background:#FEF2F2; color:#B91C1C; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;">Activos</span>
+                            <span class="sidebar-info-head-label">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                <span>Festivos y cierres</span>
+                            </span>
+                            <span style="background:#FDECEA; color:#9F1239; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px;">Activos</span>
                         </div>
-                        <p class="sidebar-info-desc">Nacionales, Madrid y locales de Alcorcón bloqueados automáticamente.</p>
-                        <button type="button" onclick="openBlockDayModal()" class="btn-exec btn-exec-red-outline" style="width:100%; height:32px; font-size:12px; justify-content:center;">
+                        <p class="sidebar-info-desc">Los festivos de España, Madrid y Alcorcón se bloquean solos.</p>
+                        <button type="button" onclick="openBlockDayModal()" class="lv-pill-btn" style="width:100%; height:32px; font-size:12px; color:#B42318; border-color:rgba(180,35,24,0.24);">
                             Gestionar bloqueos
                         </button>
                     </div>
@@ -3375,12 +3392,10 @@
         </div>
         {% endif %}
     </div>
-    </div>
-</div>
 
     <!-- MODAL DETALLE DE CITA (ESTÉTICA CLÍNICA EDITORIAL) -->
-    <div id="event-detail-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 630px; padding: 20px 22px; border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); border: 1px solid #CBD5E1;">
+    <div id="event-detail-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 630px; padding: 20px 22px; border-radius: 10px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14); border: 1px solid #CBD5E1;">
             <button class="modal-close" onclick="closeEventModal()" style="top: 14px; right: 16px; font-size: 22px;">&times;</button>
 
             <!-- CABECERA DEL DEPORTISTA -->
@@ -3390,21 +3405,21 @@
                 </div>
                 <div style="flex: 1; min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <h2 class="modal-title" id="d-client-name" onclick="actionViewHistory()" title="Ver reservas de este deportista" style="cursor: pointer; margin: 0; font-size: 17px; font-weight: 700; color: #0F172A; line-height: 1.2;">Detalle de la Consulta</h2>
+                        <h2 class="modal-title" id="d-client-name" onclick="actionViewHistory()" title="Ver reservas de este deportista" style="cursor: pointer; margin: 0; font-size: 17px; font-weight: 700; color: #0F172A; line-height: 1.2;">Detalle de la cita</h2>
                         <span id="d-modality-badge" style="background: #EFF6FF; color: #0369A1; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #BAE6FD;">Presencial</span>
                         <span id="d-bono-badge" style="display:none; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; border: 1px solid #CBD5E1;">Bono #--</span>
                         <span style="background: #ECFDF5; color: #047857; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; border: 1px solid #A7F3D0;">Reservio</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 12px; color: #64748B;">
-                        <span>Consulta en agenda</span>
-                        <span onclick="actionViewHistory()" style="cursor: pointer; color: #0369A1; font-weight: 600;">Ver historial de reservas ↗</span>
+                        <span>Cita en agenda</span>
+                        <span onclick="actionViewHistory()" style="cursor: pointer; color: #0369A1; font-weight: 600;">Ver todas sus citas ↗</span>
                     </div>
                 </div>
             </div>
 
             <!-- ACCESO CLÍNICO EN 1 SOLA FILA UNIFORME -->
             <div style="margin-bottom: 14px;">
-                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Acceso clínico</div>
+                <div style="font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Ir directo a</div>
                 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
                     <button type="button" onclick="actionConsulta()" class="btn-exec btn-exec-secondary" style="height: 32px; padding: 0 8px; font-size: 11.5px; justify-content: center;">
                         <span style="width:7px; height:7px; border-radius:50%; background:#0284C7;"></span> Consulta
@@ -3520,15 +3535,15 @@
     </div>
 
     <!-- MODAL CLÍNICO: PACIENTE SIN BONO ACTIVO -->
-    <div id="no-bono-modal" class="modal-overlay hidden" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.68); backdrop-filter:blur(3px); z-index:100005; display:none; align-items:center; justify-content:center; padding:16px;">
-        <div style="background:white; border-radius:14px; max-width:580px; width:100%; box-shadow:0 20px 45px rgba(0,0,0,0.3); overflow:hidden; border:1.5px solid #FCA5A5; animation:modalPop 0.25s ease-out;">
+    <div id="no-bono-modal" class="modal-overlay lv-mob-sheet-overlay hidden" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.68); backdrop-filter:blur(3px); z-index:100005; display:none; align-items:center; justify-content:center; padding:16px;">
+        <div class="lv-mob-sheet-card" style="background:white; border-radius:14px; max-width:580px; width:100%; box-shadow:0 20px 45px rgba(0,0,0,0.3); overflow:hidden; border:1.5px solid #FCA5A5; animation:modalPop 0.25s ease-out;">
             <!-- Cabecera Alerta -->
             <div style="background:linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); color:white; padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <span style="font-size:24px;">⚠️</span>
                     <div>
-                        <div style="font-size:15px; font-weight:800; letter-spacing:0.3px;">ATENCIÓN: PACIENTE SIN BONO ACTIVO</div>
-                        <div style="font-size:11.5px; opacity:0.9;">No se detectaron sesiones disponibles ni bonos activos en el sistema</div>
+                        <div style="font-size:15px; font-weight:800; letter-spacing:0.3px;">Deportista sin bono activo</div>
+                        <div style="font-size:11.5px; opacity:0.9;">No tiene sesiones libres ni un bono activo en este momento</div>
                     </div>
                 </div>
                 <button onclick="closeNoBonoModal()" style="background:rgba(255,255,255,0.2); border:none; color:white; width:28px; height:28px; border-radius:50%; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;">&times;</button>
@@ -3558,10 +3573,10 @@
                 <div style="border:1.5px solid #0086cd; border-radius:10px; padding:16px; margin-bottom:14px; background:#F0F9FF;">
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                         <span style="font-size:18px;">🎟️</span>
-                        <strong style="font-size:13.5px; color:#0369A1;">OPCIÓN 1: Dar de alta Bono Ficticio / Regularización</strong>
+                        <strong style="font-size:13.5px; color:#0369A1;">Opción 1: Crear un bono provisional</strong>
                     </div>
                     <div style="font-size:12px; color:#475569; margin-bottom:12px; line-height:1.4;">
-                        Crea un bono provisional en la base de datos y Excel para descontar esta sesión de inmediato (1ª consulta consumida).
+                        Crea un bono provisional para anotar esta sesión ahora y regularizarlo después.
                     </div>
                     
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
@@ -3582,7 +3597,7 @@
                     </div>
 
                     <button type="button" onclick="submitCreateFicticioBono()" class="btn-anyd" style="width:100%; background:#0086cd; border-color:#0086cd; color:white; padding:10px; font-size:12.5px; font-weight:700; justify-content:center; box-shadow:0 2px 6px rgba(0,134,205,0.25);">
-                        ✅ Crear Bono Ficticio y Confirmar Consulta
+                        Crear bono provisional y confirmar
                     </button>
                 </div>
 
@@ -3590,14 +3605,14 @@
                 <div style="border:1.5px solid #F59E0B; border-radius:10px; padding:16px; background:#FFFBEB;">
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                         <span style="font-size:18px;">⏳</span>
-                        <strong style="font-size:13.5px; color:#92400E;">OPCIÓN 2: Quedarse como Pendiente a la espera de compra</strong>
+                        <strong style="font-size:13.5px; color:#92400E;">Opción 2: Dejar pendiente de pago</strong>
                     </div>
                     <div style="font-size:12px; color:#78350F; margin-bottom:12px; line-height:1.4;">
-                        Mantiene la consulta en la agenda con distintivo ámbar y <strong>abre el chat de reservas</strong> con la lista de bonos pendientes y recordatorios por WhatsApp.
+                        Deja la cita marcada en ámbar y abre la lista de pagos pendientes para avisarle por WhatsApp.
                     </div>
 
                     <button type="button" onclick="submitMarkPendingBono()" class="btn-anyd" style="width:100%; background:#D97706; border-color:#D97706; color:white; padding:10px; font-size:12.5px; font-weight:700; justify-content:center; box-shadow:0 2px 6px rgba(217,119,6,0.25);">
-                        💬 Dejar como Pendiente y Abrir Chat de Reservas
+                        Dejar pendiente y ver lista
                     </button>
                 </div>
             </div>
@@ -3622,8 +3637,8 @@
             <div style="display:flex; align-items:center; gap:10px;">
                 <span style="font-size:22px;">💬</span>
                 <div>
-                    <div style="font-size:14px; font-weight:800;">Bonos Pendientes de Compra</div>
-                    <div style="font-size:11px; opacity:0.9;">Hoja de Reservas ANyD · Seguimiento Clínico</div>
+                    <div style="font-size:14px; font-weight:800;">Pendientes de bono</div>
+                    <div style="font-size:11px; opacity:0.9;">Citas sin bono asociado</div>
                 </div>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
@@ -3644,8 +3659,8 @@
     </div>
 
     <!-- MODAL NUEVA CITA (+ CREAR NUEVO) -->
-    <div id="booking-modal" class="modal-overlay hidden">
-        <div class="modal-box">
+    <div id="booking-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card">
             <button class="modal-close" onclick="closeBookingModal()">&times;</button>
             <h2 class="modal-title">+ Agendar Nueva Consulta</h2>
             
@@ -3762,7 +3777,7 @@
                     <button type="button" class="quick-time-chip" data-t="20:00" onclick="pickQuickTime('20:00')">20:00</button>
                 </div>
                 <div class="custom-time-row">
-                    <button type="button" class="custom-time-toggle" onclick="toggleCustomTimeInput()">Seleccionar horario personalizado</button>
+                    <button type="button" class="custom-time-toggle" onclick="toggleCustomTimeInput()">Elegir otra hora</button>
                     <input type="time" id="m-custom-time" class="modal-input" style="display:none; width:126px;" onchange="applyCustomTimeValue(this.value)">
                 </div>
             </div>
@@ -3784,14 +3799,14 @@
             </div>
 
             <button onclick="submitNewBooking()" class="btn-anyd btn-success" style="width: 100%; padding: 13px; font-weight:700;">
-                Guardar Cita en Calendario
+                Guardar cita
             </button>
         </div>
     </div>
 
     <!-- MODAL HISTORIAL CLÍNICO Y TANITA MC-580 -->
-    <div id="history-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
+    <div id="history-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
             <button class="modal-close" onclick="closeHistoryModal()">&times;</button>
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
                 <div>
@@ -3897,8 +3912,8 @@
     </div>
 
     <!-- MODAL SINCRONIZACIÓN GOOGLE CALENDAR -->
-    <div id="gcal-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 580px;">
+    <div id="gcal-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 580px;">
             <button class="modal-close" onclick="closeGcalModal()">&times;</button>
             <h2 class="modal-title" style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
                 <span style="font-size:24px;">📅</span> Sincronización Google Calendar
@@ -3929,7 +3944,7 @@
             <div style="font-size:12.5px; color:#334155; line-height:1.5; margin-bottom:16px;">
                 <strong>Qué se sincroniza automáticamente en Google Calendar:</strong>
                 <ul style="margin-left:18px; margin-top:5px; font-size:12px; color:#475569;">
-                    <li><strong>🥊 Citas Presenciales & Online:</strong> Paciente, teléfono, enlace y protocolo Tanita MC-580.</li>
+                    <li><strong>Citas presenciales y online:</strong> deportista, teléfono y enlace.</li>
                     <li><strong>🚫 Días Bloqueados, Congresos & Vacaciones:</strong> Marcados como <strong>Ocupado (OPAQUE)</strong> para evitar solapamientos.</li>
                     <li><strong>🔄 Tiempo Real:</strong> Cualquier cambio en la base de datos se refleja de inmediato en el feed.</li>
                 </ul>
@@ -3947,13 +3962,13 @@
     </div>
 
     <!-- MODAL SUBIDA EXCEL PARA ENTORNO NUBE (RENDER) -->
-    <div id="excel-upload-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 540px;">
+    <div id="excel-upload-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 540px;">
             <button class="modal-close" onclick="closeExcelUploadModal()">&times;</button>
             <h2 class="modal-title" style="display:flex; align-items:center; gap:8px;">
                 <span style="font-size:24px;">🔄</span> Sincronizar Excel en la Nube
             </h2>
-            <div style="background:#FEF3C7; border-left:4px solid #F59E0B; padding:12px 14px; border-radius:4px; font-size:12.5px; color:#92400E; margin-bottom:15px; line-height:1.5;">
+            <div style="background:#FEF3C7; border:1px solid #F59E0B; padding:12px 14px; border-radius:6px; font-size:12.5px; color:#92400E; margin-bottom:15px; line-height:1.5;">
                 Estás accediendo desde el servidor en la nube de <strong>Render</strong>. Como el servidor remoto no tiene acceso físico a tu disco duro local (<code>G:\Mi unidad\...</code>), puedes sincronizar seleccionando tu archivo Excel aquí mismo.
             </div>
 
@@ -3977,43 +3992,43 @@
             </div>
         </div>
     </div>
-    <button class="copilot-fab" onclick="openAgentExclusiveWindow()" title="Abrir Agente Copiloto en Ventana Exclusiva">
+    <button class="copilot-fab" onclick="openAgentExclusiveWindow()" title="Abrir Asistente en ventana aparte">
         <span class="copilot-pulse"></span>
-        <span>🤖 Copiloto IA</span>
+        <span>Asistente</span>
     </button>
 
     <div id="copilot-drawer" class="copilot-drawer hidden">
         <div class="copilot-header">
             <div>
-                <div class="copilot-title">🤖 Copiloto Clínico ANyD</div>
+                <div class="copilot-title">Asistente ANyD</div>
                 <div style="font-size:11px; opacity:0.85;">Román Illescas Quiroga (Col. MAD00274)</div>
             </div>
             <div style="display:flex; align-items:center; gap:6px;"><button onclick="openAgentExclusiveWindow()" class="btn-anyd btn-outline" style="font-size:11px; padding:3px 7px; color:#4F46E5;" title="Abrir en Ventana Exclusiva">⧉ Exclusiva</button><button class="copilot-close" onclick="toggleCopilot()">&times;</button></div>
         </div>
 
         <div class="copilot-chips">
-            <button class="copilot-chip" onclick="sendCopilotPreset('Agenda de hoy')">📋 Agenda Hoy</button>
-            <button class="copilot-chip" onclick="sendCopilotPreset('Alertas de bonos por agotar')">⚠️ Alertas Bonos</button>
-            <button class="copilot-chip" onclick="sendCopilotPreset('Últimos pesajes Tanita MC-580')">⚖️ Tanita MC-580</button>
-            <button class="copilot-chip" onclick="sendCopilotPreset('Pautas clínicas ANyD')">🥗 Pautas ANyD</button>
+            <button class="copilot-chip" onclick="sendCopilotPreset('Agenda de hoy')">Agenda de hoy</button>
+            <button class="copilot-chip" onclick="sendCopilotPreset('Alertas de bonos por agotar')">Bonos por renovar</button>
+            <button class="copilot-chip" onclick="sendCopilotPreset('Últimos pesajes Tanita MC-580')">Tanita MC-580</button>
+            <button class="copilot-chip" onclick="sendCopilotPreset('Pautas clínicas ANyD')">Pautas ANyD</button>
         </div>
 
         <div class="copilot-messages" id="copilot-messages">
             <div class="copilot-bubble copilot-bubble-bot">
-                <strong>¡Hola Román!</strong> Soy tu Copiloto clínico y de gestión en ANyD. Puedo resumirte la agenda de hoy, avisarte de bonos agotándose, abrir expedientes en Google Drive o calcular el gasto calórico (Cunningham) para tus deportistas.<br><br>
-                <em>Haz clic en uno de los accesos rápidos de arriba o escribe cualquier consulta.</em>
+                <strong>¡Hola Román!</strong> Soy tu asistente de ANyD. Puedo resumirte la agenda de hoy, avisarte de bonos que se acaban, abrir carpetas en Drive o calcular el gasto calórico de un deportista.<br><br>
+                <em>Elige una opción arriba o escribe tu pregunta abajo.</em>
             </div>
         </div>
 
         <div class="copilot-footer">
-            <input type="text" id="copilot-input" class="copilot-input" placeholder="Pregunta a tu Copiloto IA..." onkeydown="if(event.key==='Enter') sendCopilotQuery()">
+            <input type="text" id="copilot-input" class="copilot-input" placeholder="Escribe tu consulta..." onkeydown="if(event.key==='Enter') sendCopilotQuery()">
             <button class="copilot-send-btn" onclick="sendCopilotQuery()" title="Enviar consulta">➤</button>
         </div>
     </div>
 
     <!-- MODAL DESGLOSE DE CONSULTAS POR TIPO (MÓVIL) -->
-    <div id="mob-breakdown-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:460px;">
+    <div id="mob-breakdown-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:460px;">
             <button class="modal-close" onclick="closeMobileBreakdownModal()">&times;</button>
             <h2 class="modal-title" style="margin-bottom:10px;">Desglose de consultas por tipo</h2>
             <div class="consult-breakdown-controls" id="mob-cb-scope-controls" style="margin-bottom:12px;">
@@ -4030,11 +4045,11 @@
     </div>
 
     <!-- MODAL CALENDARIO DE FESTIVOS Y CIERRES -->
-    <div id="holidays-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 640px; max-height: 85vh; overflow-y: auto;">
+    <div id="holidays-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 640px; max-height: 85vh; overflow-y: auto;">
             <button class="modal-close" onclick="closeHolidaysModal()">&times;</button>
             <h2 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-                <span>🎉</span> Festivos y Días Cerrados Oficiales
+                Festivos y días cerrados
             </h2>
             <p style="font-size:12.5px; color:#64748B; margin-bottom:14px; line-height:1.4;">
                 Festivos de Alcorcón, Comunidad de Madrid y Nacionales bloqueados para impedir reservas en días no laborables:
@@ -4106,7 +4121,10 @@
                 events: '/api/calendar/events',
                 eventDidMount: function(info) {
                     const ep = info.event.extendedProps || {};
-                    if (ep.is_holiday) return;
+                    if (ep.is_holiday) {
+                        info.el.classList.add('anyd-fc-holiday');
+                        return;
+                    }
                     const srv = String(ep.service || '').toLowerCase();
                     const mod = String(ep.modality || '').toLowerCase();
                     // Aplicar filtro lateral si hay alguno activo
@@ -4122,21 +4140,9 @@
                     }
                     info.el.style.display = visible ? '' : 'none';
 
-                    // Paleta clínica viva y nítida por servicio (borde izquierdo 3.5px + fondo limpio)
-                    let bg = '#EFF6FF', border = '#0284C7', text = '#0C4A6E';
-                    if (srv.includes('online') || mod.includes('online')) {
-                        bg = '#FFFBEB'; border = '#D97706'; text = '#78350F';
-                    } else if (srv.includes('clínica') || srv.includes('clinica')) {
-                        bg = '#F0FDFA'; border = '#0D9488'; text = '#134E4A';
-                    } else if (srv.includes('catedral')) {
-                        bg = '#F5F3FF'; border = '#7C3AED'; text = '#4C1D95';
-                    } else if (srv.includes('tracius')) {
-                        bg = '#FFF1F2'; border = '#E11D48'; text = '#881337';
-                    }
-                    info.el.style.backgroundColor = bg;
-                    info.el.style.borderColor = '#E2E8F0';
-                    info.el.style.borderLeftColor = border;
-                    info.el.style.color = text;
+                    // Paleta clínica diferenciada por tipo (soporta tema claro y oscuro)
+                    const tone = getAppointmentTone(ep.service, ep.modality);
+                    info.el.classList.add('anyd-fc-ev-' + tone);
                 },
                 eventContent: function(arg) {
                     const client = arg.event.title;
@@ -4144,13 +4150,17 @@
                     const duration = arg.event.extendedProps.duration_minutes || 30;
                     const isHoliday = arg.event.extendedProps && arg.event.extendedProps.is_holiday;
 
-                    // Si es un día bloqueado o festivo:
+                    // Si es un día bloqueado o festivo (limpio, sin emojis ni barras laterales)
                     if (isHoliday) {
+                        const cleanTitle = String(client || '').replace(/^[^\wÁÉÍÓÚáéíóúÑñ]+/u, '').replace(/^FESTIVO:\s*/i, 'Festivo · ');
                         return {
                             html: `
-                                <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; height:100%; text-align:center; padding:8px; box-sizing:border-box;">
-                                    <div style="font-weight:800; font-size:12px; line-height:1.2; word-break:break-word;">${client}</div>
-                                    <div style="font-size:10.5px; margin-top:4px; opacity:0.85; font-weight:700; background:rgba(0,0,0,0.06); padding:2px 8px; border-radius:10px;">🔒 Bloqueado (Sin citas)</div>
+                                <div class="anyd-fc-holiday-inner">
+                                    <div class="anyd-fc-holiday-title">${cleanTitle}</div>
+                                    <div class="anyd-fc-holiday-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="11" height="11"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                        <span>Bloqueado</span>
+                                    </div>
                                 </div>
                             `
                         };
@@ -4160,21 +4170,24 @@
                     if (arg.view && arg.view.type.startsWith('list')) {
                         return {
                             html: `
-                                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; font-size:12px;">
-                                    <div><strong>${client}</strong> <span style="color:#64748B;">· ${service}</span></div>
-                                    <span class="event-duration-badge" style="font-size:10px;">${duration} min</span>
+                                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; font-size:12.5px;">
+                                    <div><strong>${client}</strong> <span class="ev-list-service">· ${service}</span></div>
+                                    <span class="event-duration-badge" style="font-size:11px;">${duration} min</span>
                                 </div>
                             `
                         };
                     }
 
-                    // En cuadrícula semanal / diaria (sin hora dentro de la reserva):
-                    if (duration <= 15) {
+                    // Citas de <= 30 min: 1 sola línea limpia (evita cortar la 2ª línea a la mitad)
+                    if (duration <= 30) {
                         return {
                             html: `
-                                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; height:100%; overflow:hidden;" title="${client} (${service})">
-                                    <div class="event-client-name" style="font-size:10px; margin:0;">${client}</div>
-                                    <span class="event-duration-badge" style="font-size:8px; padding:0 2px;">${duration}m</span>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%; height:100%; overflow:hidden;" title="${client} · ${service} (${duration} min)">
+                                    <div style="display:flex; align-items:center; gap:5px; min-width:0; flex:1;">
+                                        <span class="ev-type-dot"></span>
+                                        <div class="event-client-name" style="margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${client}</div>
+                                    </div>
+                                    <span class="event-duration-badge" style="flex-shrink:0;">${duration}m</span>
                                 </div>
                             `
                         };
@@ -4183,9 +4196,12 @@
                     return {
                         html: `
                             <div style="display:flex; flex-direction:column; justify-content:center; width:100%; height:100%; overflow:hidden;" title="${client} · ${service} (${duration}m)">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:3px;">
-                                    <div class="event-client-name">${client}</div>
-                                    <span class="event-duration-badge">${duration}m</span>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                                    <div style="display:flex; align-items:center; gap:5px; min-width:0; flex:1;">
+                                        <span class="ev-type-dot"></span>
+                                        <div class="event-client-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${client}</div>
+                                    </div>
+                                    <span class="event-duration-badge" style="flex-shrink:0;">${duration}m</span>
                                 </div>
                                 <div class="event-service-name">${service}</div>
                             </div>
@@ -4307,16 +4323,29 @@
             return true;
         }
 
+        const APPOINTMENT_TONE_COLORS = {
+            patron: '#16A34A',
+            online: '#D97706',
+            clinica: '#0D9488',
+            catedral: '#7C3AED',
+            tracius: '#DC2646',
+            deportiva: '#0686CC'
+        };
+
+        function getAppointmentTone(service, modality) {
+            const srv = String(service || '').toLowerCase();
+            const mod = String(modality || '').toLowerCase();
+            if (srv.includes('patr')) return 'patron';
+            if (srv.includes('online') || mod.includes('online')) return 'online';
+            if (srv.includes('clínica') || srv.includes('clinica')) return 'clinica';
+            if (srv.includes('catedral')) return 'catedral';
+            if (srv.includes('tracius')) return 'tracius';
+            return 'deportiva';
+        }
+
         function mobColorForEvent(ev) {
             const ep = ev.extendedProps || {};
-            const srv = String(ep.service || '').toLowerCase();
-            const mod = String(ep.modality || '').toLowerCase();
-            if (srv.includes('patrón') || srv.includes('patron')) return '#D97706';
-            if (srv.includes('online') || mod.includes('online')) return '#2563EB';
-            if (srv.includes('clínica') || srv.includes('clinica')) return '#0D9488';
-            if (srv.includes('catedral')) return '#7C3AED';
-            if (srv.includes('tracius')) return '#E11D48';
-            return '#0284C7';
+            return APPOINTMENT_TONE_COLORS[getAppointmentTone(ep.service, ep.modality)] || '#0686CC';
         }
 
         function initMobileReservioAgenda() {
@@ -4325,16 +4354,23 @@
             renderMobileWeekStrip();
             loadMobileAgendaEvents();
 
-            // Swipe horizontal en la tira semanal
+            // Swipe horizontal en la tira semanal (solo móvil <=768px)
             const touchArea = document.getElementById('mob-week-touch-area');
             let startX = null;
-            if (touchArea) {
-                touchArea.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+            let startY = null;
+            if (touchArea && window.matchMedia('(max-width: 768px)').matches) {
+                touchArea.addEventListener('touchstart', e => {
+                    if (!e.touches || !e.touches.length) return;
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
                 touchArea.addEventListener('touchend', e => {
-                    if (startX === null) return;
+                    if (startX === null || startY === null || !e.changedTouches || !e.changedTouches.length) return;
                     const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
                     startX = null;
-                    if (Math.abs(dx) > 45) shiftMobileWeek(dx < 0 ? 7 : -7);
+                    startY = null;
+                    if (Math.abs(dx) > 55 && Math.abs(dy) < 40) shiftMobileWeek(dx < 0 ? 7 : -7);
                 }, { passive: true });
             }
             document.addEventListener('click', (e) => {
@@ -4457,23 +4493,30 @@
                 dayHolidays.forEach(({ ev, idx }) => {
                     const ep = ev.extendedProps || {};
                     html += `<button type="button" class="mob-holiday-row" onclick="openMobileAgendaItem(${idx})">
-                        <span>🔒 ${mobEscapeHtml(ep.holiday_name || ev.title || 'Día bloqueado')}</span>
+                        <span>${mobEscapeHtml(ep.holiday_name || ev.title || 'Día bloqueado')}</span>
                         <span style="font-size:11px; opacity:0.8;">Editar</span>
                     </button>`;
                 });
 
                 if (dayEvents.length === 0 && dayHolidays.length === 0) {
-                    html += `<div class="mob-empty-day">No hay eventos</div>`;
+                    html += `<div class="mob-empty-day">Sin citas este día</div>`;
                 } else {
                     dayEvents.forEach(({ ev, idx }) => {
                         const ep = ev.extendedProps || {};
                         const startT = String(ev.start || '').length >= 16 ? String(ev.start).substring(11, 16) : (ep.time || '10:00');
                         const endT = String(ev.end || '').length >= 16 ? String(ev.end).substring(11, 16) : '';
+                        const tone = getAppointmentTone(ep.service, ep.modality);
                         const barColor = mobColorForEvent(ev);
-                        const clientName = ep.client_name || ev.title || 'Paciente';
+                        const clientName = ep.client_name || ev.title || 'Deportista';
                         const serviceName = ep.service || 'Anyd Nutrición Deportiva';
                         const bonoBadge = ep.bono_order_id ? `<span class="mob-event-bono-tag">#${mobEscapeHtml(ep.bono_order_id)}</span>` : '';
-                        html += `<button type="button" class="mob-event-row" onclick="openMobileAgendaItem(${idx})">
+                        const isDone = ['completada', 'asistida'].includes(String(ep.status || '').toLowerCase());
+                        const rawPhone = String(ep.phone || '').trim();
+                        const telClean = rawPhone.replace(/[^\d+]/g, '');
+                        const callAction = telClean.length >= 9
+                            ? `<a href="tel:${mobEscapeHtml(telClean)}" class="mob-qa-btn mob-qa-call" onclick="event.stopPropagation()" aria-label="Llamar a ${mobEscapeHtml(clientName)}" title="Llamar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>`
+                            : '';
+                        html += `<div role="button" tabindex="0" class="mob-event-row mob-ev-${tone}" onclick="openMobileAgendaItem(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMobileAgendaItem(${idx});}">
                             <div class="mob-event-times">
                                 <span>${mobEscapeHtml(startT)}</span>
                                 ${endT ? `<span class="end-time">${mobEscapeHtml(endT)}</span>` : ''}
@@ -4482,16 +4525,89 @@
                             <div class="mob-event-body">
                                 <div class="mob-event-client">${mobEscapeHtml(clientName)}</div>
                                 <div class="mob-event-service">
+                                    <span class="ev-type-dot"></span>
                                     <span>${mobEscapeHtml(serviceName)}</span>
                                     ${bonoBadge}
                                 </div>
                             </div>
-                        </button>`;
+                            <div class="mob-event-actions" onclick="event.stopPropagation()">
+                                <button type="button" class="mob-qa-btn mob-qa-complete${isDone ? ' is-done' : ''}" onclick="mobQuickCompleteAppt(event, ${idx})" aria-label="${isDone ? 'Consulta completada' : 'Marcar asistida'}" title="${isDone ? 'Completada' : 'Marcar asistida'}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+                                <button type="button" class="mob-qa-btn mob-qa-wa" onclick="mobQuickWhatsApp(event, ${idx})" aria-label="WhatsApp a ${mobEscapeHtml(clientName)}" title="WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+                                ${callAction}
+                            </div>
+                        </div>`;
                     });
                 }
                 html += `</div>`;
             }
             listEl.innerHTML = html;
+        }
+
+        async function mobQuickCompleteAppt(e, idx) {
+            if (e) e.stopPropagation();
+            if (!window.matchMedia('(max-width: 768px)').matches) return;
+            const ev = mobAgendaCache[idx];
+            if (!ev || !ev.id) return;
+            const ep = ev.extendedProps || {};
+            const name = ep.client_name || ev.title || 'Deportista';
+            try {
+                const checkRes = await fetch(`/api/appointments/${ev.id}/bono-status`);
+                const statusData = await checkRes.json();
+                if (statusData.has_active_bono) {
+                    const b = statusData.bono;
+                    const remAfter = b.remaining - 1;
+                    const msg = `¿Confirmas que ${name} asistió a la consulta?\n\n🎟️ Bono asociado: #${b.order_id} (${b.tipo_bono})\nSesión a imputar: ${b.used_sessions + 1} de ${b.total_sessions} (${remAfter} restantes tras esta cita).`;
+                    if (!confirm(msg)) return;
+                    const res = await fetch(`/api/complete-appointment?id=${ev.id}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast(`¡Consulta completada! ${data.message}`, 'success');
+                        loadMobileAgendaEvents();
+                        if (typeof calendar !== 'undefined' && calendar) calendar.refetchEvents();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                } else {
+                    openNoBonoModal(statusData);
+                }
+            } catch (err) {
+                console.error('Error comprobando bono:', err);
+                if (confirm(`¿Confirmas que ${name} asistió a la consulta?`)) {
+                    const res = await fetch(`/api/complete-appointment?id=${ev.id}`, { method: 'POST' });
+                    const data = await res.json();
+                    if (data.success) {
+                        showToast('¡Consulta completada!', 'success');
+                        loadMobileAgendaEvents();
+                        if (typeof calendar !== 'undefined' && calendar) calendar.refetchEvents();
+                    }
+                }
+            }
+        }
+
+        function mobQuickWhatsApp(e, idx) {
+            if (e) e.stopPropagation();
+            if (!window.matchMedia('(max-width: 768px)').matches) return;
+            const ev = mobAgendaCache[idx];
+            if (!ev) return;
+            const ep = ev.extendedProps || {};
+            const name = ep.client_name || ev.title || '';
+            const date = ep.date || String(ev.start || '').substring(0, 10);
+            const time = ep.time || (String(ev.start || '').length >= 16 ? String(ev.start).substring(11, 16) : '');
+            const service = ep.service || 'Anyd Nutrición Deportiva';
+            const modality = ep.modality || (service.toLowerCase().includes('online') ? 'Online' : 'Presencial');
+            let targetPhone = String(ep.phone || '').replace(/[^0-9]/g, '');
+            if (!targetPhone || targetPhone.length < 9) {
+                const inputPhone = prompt(`Introduce el teléfono móvil de ${name} (ej. 612345678):`);
+                if (!inputPhone) return;
+                targetPhone = inputPhone.replace(/[^0-9]/g, '');
+            }
+            if (!targetPhone.startsWith('34') && targetPhone.length === 9) {
+                targetPhone = '34' + targetPhone;
+            }
+            const firstName = String(name || '').trim().split(/\s+/)[0] || '';
+            const lugarTxt = String(modality || '').toLowerCase().includes('online') ? 'Modalidad Online' : 'Calle Industrias 39, Alcorcón';
+            const msg = `Hola ${firstName}, te confirmamos tu cita de nutrición:\n*Fecha:* ${date} a las ${time}\n*Servicio:* ${service}\n*Lugar:* ${lugarTxt}\n¡Nos vemos pronto! ANyD Nutricionistas (+34625541513)`;
+            window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function openMobileAgendaItem(idx) {
@@ -5417,7 +5533,7 @@
                     if (futureBadge) futureBadge.innerText = `${futureAppts.length} programada${futureAppts.length === 1 ? '' : 's'}`;
 
                     if (futureAppts.length === 0) {
-                        futureBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748B; padding:14px; background:#F8FAFC;">ℹ️ Este deportista no tiene reservas futuras programadas en este momento.</td></tr>';
+                        futureBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748B; padding:14px; background:#F8FAFC;">Este deportista no tiene próximas citas.</td></tr>';
                     } else {
                         futureAppts.forEach(a => {
                             const isOnline = (a.modality || '').toLowerCase().includes('online');
@@ -5624,7 +5740,7 @@
                 loadingBubble.innerHTML = data.reply_html || data.reply || 'Sin respuesta';
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
             } catch (e) {
-                loadingBubble.innerHTML = '<span style="color:#EF4444;">Error conectando con el Copiloto IA. Comprueba que el servidor esté activo.</span>';
+                loadingBubble.innerHTML = '<span style="color:#EF4444;">No hemos podido conectar con el Asistente. Comprueba que el servidor esté activo.</span>';
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
             }
         }
@@ -6965,8 +7081,8 @@
     </script>
 
     <!-- MODAL DE MÉTRICAS, FINANZAS Y CONTROL DE SESIONES -->
-    <div id="analytics-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 950px; width: 95%; max-height: 90vh; overflow-y: auto;">
+    <div id="analytics-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 950px; width: 95%; max-height: 90vh; overflow-y: auto;">
             <button class="modal-close" onclick="closeAnalyticsModal()">&times;</button>
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:16px;">
                 <div>
@@ -7060,8 +7176,8 @@
 
 
     <!-- MODAL BLOQUEAR DÍA / CONGRESO / FIESTA (EDICIÓN Y CREACIÓN) -->
-    <div id="block-day-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width: 660px; width: 95%; max-height: 90vh; overflow-y: auto;">
+    <div id="block-day-modal" class="modal-overlay lv-mob-sheet-overlay hidden">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 660px; width: 95%; max-height: 90vh; overflow-y: auto;">
             <button class="modal-close" onclick="closeBlockDayModal()">&times;</button>
             <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid #FEE2E2; padding-bottom:12px; margin-bottom:14px;">
                 <span style="font-size:26px;">🚫</span>
@@ -7070,7 +7186,7 @@
                         Bloquear Día o Periodo (Congresos, Fiestas o Vacaciones)
                     </h2>
                     <span id="blk-modal-subtitle" style="font-size:12px; color:#64748B;">
-                        Impide que los pacientes reserven cita en la web y marca el cierre en tu agenda y Google Calendar.
+                        Evita reservas en la web esos días y los marca como cerrados en tu agenda y Google Calendar.
                     </span>
                 </div>
             </div>
@@ -7150,7 +7266,7 @@
                             🗑️ Desbloquear Día
                         </button>
                         <span style="font-size:11.5px; color:#991B1B;">
-                            🔒 Bloquea citas y sincroniza con Google Calendar.
+                            Bloquea citas y sincroniza con Google Calendar.
                         </span>
                     </div>
                     <div style="display:flex; gap:8px;">
@@ -7167,7 +7283,7 @@
             <!-- LISTADO DE BLOQUEOS Y FESTIVOS -->
             <div>
                 <h3 style="font-size:13.5px; font-weight:800; color:#1E293B; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span>📋 Días y Periodos Bloqueados en el Sistema</span>
+                    <span>Días y periodos bloqueados</span>
                     <button type="button" onclick="loadBlockedDaysList()" class="btn-anyd btn-outline" style="font-size:11px; padding:3px 8px;">🔄 Actualizar</button>
                 </h3>
                 <div style="max-height:240px; overflow-y:auto; border:1px solid #E2E8F0; border-radius:8px;">
@@ -7190,12 +7306,12 @@
     </div>
 
     <!-- MODAL AVISAR AL CLIENTE TRAS CREAR O MODIFICAR CITA (EMAIL + WHATSAPP) -->
-    <div id="notify-client-modal" class="modal-overlay hidden" style="z-index: 2200;">
-        <div class="modal-box" style="max-width: 520px; padding: 22px 24px; border-radius: 10px; border: 1px solid #CBD5E1; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);">
+    <div id="notify-client-modal" class="modal-overlay lv-mob-sheet-overlay hidden" style="z-index: 2200;">
+        <div class="modal-box lv-mob-sheet-card" style="max-width: 520px; padding: 22px 24px; border-radius: 10px; border: 1px solid #CBD5E1; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);">
             <button type="button" class="modal-close" onclick="closeNotifyClientModal()" style="top:14px; right:16px;">&times;</button>
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
                 <span id="notify-action-badge" style="background:#EFF6FF; color:#0369A1; border:1px solid #BAE6FD; font-size:11px; font-weight:700; padding:3px 9px; border-radius:6px;">Cita confirmada</span>
-                <h2 style="margin:0; font-size:16.5px; font-weight:700; color:#0F172A;">¿Avisar al paciente?</h2>
+                <h2 style="margin:0; font-size:16.5px; font-weight:700; color:#0F172A;">¿Avisar al deportista?</h2>
             </div>
 
             <div id="notify-appt-summary" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#334155; margin-bottom:14px; line-height:1.5;"></div>
@@ -7204,7 +7320,7 @@
             <div style="border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:12px;">
                 <div style="font-size:12px; font-weight:700; color:#0F172A; margin-bottom:6px;">✉️ Enviar confirmación por correo (formato Reservio + invite.ics)</div>
                 <div style="display:flex; gap:8px; align-items:center;">
-                    <input type="email" id="notify-email-input" class="modal-input" placeholder="correo@paciente.com" style="flex:1; padding:8px 10px; font-size:13px;">
+                    <input type="email" id="notify-email-input" class="modal-input" placeholder="correo@deportista.com" style="flex:1; padding:8px 10px; font-size:13px;">
                     <button type="button" id="btn-send-notify-email" onclick="sendNotifyEmail()" class="btn-exec btn-exec-primary" style="height:36px;">
                         Enviar Email
                     </button>
@@ -7215,7 +7331,7 @@
             <!-- OPCIÓN 2: WHATSAPP (API OFICIAL META + RESPALDO WEB) -->
             <div style="border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; padding:12px; margin-bottom:14px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span style="font-size:12px; font-weight:700; color:#14532D;">💬 WhatsApp al paciente</span>
+                    <span style="font-size:12px; font-weight:700; color:#14532D;">WhatsApp al deportista</span>
                     <button type="button" onclick="toggleWaApiConfig()" style="background:none; border:none; color:#15803D; font-size:11px; font-weight:600; cursor:pointer; text-decoration:underline;">
                         ⚙️ Configurar API Meta
                     </button>
@@ -7234,14 +7350,23 @@
 
                 <!-- SUBPANEL CONFIGURACIÓN META CLOUD API -->
                 <div id="wa-api-config-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #86EFAC;">
-                    <div style="font-size:11px; font-weight:700; color:#14532D; margin-bottom:6px;">Credenciales WhatsApp Business Cloud API (Meta)</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
-                        <input type="text" id="wa-cfg-phone-id" class="modal-input" placeholder="Phone Number ID" style="padding:6px 8px; font-size:12px; background:white;">
-                        <input type="text" id="wa-cfg-template" class="modal-input" placeholder="Plantilla (ej: confirmacion_cita_anyd)" style="padding:6px 8px; font-size:12px; background:white;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                        <span style="font-size:11px; font-weight:700; color:#14532D;">Credenciales WhatsApp Business Cloud API (Meta)</span>
+                        <span style="font-size:10.5px; font-weight:600; color:#166534;">Oficial: +34 625 541 513</span>
                     </div>
-                    <div style="display:flex; gap:6px; align-items:center;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:6px;">
+                        <input type="text" id="wa-cfg-phone-id" class="modal-input" placeholder="Phone Number ID" style="padding:6px 8px; font-size:12px; background:white;">
+                        <input type="text" id="wa-cfg-template" class="modal-input" placeholder="Plantilla (confirmacion_cita_anyd)" style="padding:6px 8px; font-size:12px; background:white;">
+                        <input type="text" id="wa-cfg-test-phone" class="modal-input" placeholder="Tel. pruebas (34616976729)" value="34616976729" style="padding:6px 8px; font-size:12px; background:white;">
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
                         <input type="password" id="wa-cfg-token" class="modal-input" placeholder="Access Token permanente de Meta" style="flex:1; padding:6px 8px; font-size:12px; background:white;">
                         <button type="button" onclick="saveWaApiConfig()" class="btn-exec btn-exec-primary" style="height:32px; padding:0 12px; font-size:12px;">Guardar API</button>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" onclick="verifyWaApiConnection()" class="btn-exec btn-exec-secondary" style="height:28px; padding:0 10px; font-size:11px;">Verificar conexión</button>
+                        <button type="button" onclick="sendWaApiTest(true)" class="btn-exec btn-exec-secondary" style="height:28px; padding:0 10px; font-size:11px;">Probar envío (hello_world)</button>
+                        <button type="button" onclick="sendWaApiTest(false)" class="btn-exec btn-exec-secondary" style="height:28px; padding:0 10px; font-size:11px;">Probar envío (plantilla cita)</button>
                     </div>
                 </div>
             </div>
@@ -7398,6 +7523,7 @@
                     const cfg = await res.json();
                     document.getElementById('wa-cfg-phone-id').value = cfg.whatsapp_phone_number_id || '';
                     document.getElementById('wa-cfg-template').value = cfg.whatsapp_template_name || 'confirmacion_cita_anyd';
+                    document.getElementById('wa-cfg-test-phone').value = cfg.whatsapp_test_phone || '34616976729';
                     document.getElementById('wa-cfg-token').placeholder = cfg.has_token ? `Token guardado (${cfg.token_preview})` : 'Access Token permanente de Meta';
                 } catch (e) {}
             }
@@ -7406,6 +7532,7 @@
         async function saveWaApiConfig() {
             const phoneId = (document.getElementById('wa-cfg-phone-id').value || '').trim();
             const tpl = (document.getElementById('wa-cfg-template').value || '').trim() || 'confirmacion_cita_anyd';
+            const testPhone = (document.getElementById('wa-cfg-test-phone').value || '').trim() || '34616976729';
             const token = (document.getElementById('wa-cfg-token').value || '').trim();
             const statusEl = document.getElementById('notify-wa-status');
             const res = await fetch('/api/config/whatsapp', {
@@ -7416,14 +7543,50 @@
                     whatsapp_phone_number_id: phoneId,
                     whatsapp_access_token: token || null,
                     whatsapp_template_name: tpl,
-                    whatsapp_template_lang: 'es'
+                    whatsapp_template_lang: 'es',
+                    whatsapp_official_phone: '34625541513',
+                    whatsapp_test_phone: testPhone
                 })
             });
             const data = await res.json();
             if (data.success) {
                 statusEl.style.color = '#15803D';
                 statusEl.innerText = '✓ ' + data.message;
-                document.getElementById('wa-api-config-box').style.display = 'none';
+            }
+        }
+
+        async function verifyWaApiConnection() {
+            const statusEl = document.getElementById('notify-wa-status');
+            statusEl.style.color = '#475569';
+            statusEl.innerText = 'Verificando conexión con Meta...';
+            try {
+                const res = await fetch('/api/config/whatsapp/verify', { method: 'POST' });
+                const data = await res.json();
+                statusEl.style.color = data.success ? '#15803D' : '#B91C1C';
+                statusEl.innerText = (data.success ? '✓ ' : '✕ ') + (data.message || 'Sin respuesta de Meta.');
+            } catch (e) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Error de red verificando Meta Cloud API.';
+            }
+        }
+
+        async function sendWaApiTest(useHelloWorld) {
+            const statusEl = document.getElementById('notify-wa-status');
+            const testPhone = (document.getElementById('wa-cfg-test-phone').value || '').trim() || '34616976729';
+            statusEl.style.color = '#475569';
+            statusEl.innerText = `Enviando prueba a ${testPhone}...`;
+            try {
+                const res = await fetch('/api/config/whatsapp/test-send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to_phone: testPhone, use_hello_world: Boolean(useHelloWorld) })
+                });
+                const data = await res.json();
+                statusEl.style.color = data.success ? '#15803D' : '#B91C1C';
+                statusEl.innerText = (data.success ? '✓ ' : '✕ ') + (data.message || 'Error enviando prueba.');
+            } catch (e) {
+                statusEl.style.color = '#B91C1C';
+                statusEl.innerText = 'Error de red enviando prueba WhatsApp.';
             }
         }
 

@@ -11,12 +11,9 @@ Este documento define la arquitectura técnica y el contexto operativo del siste
    - [`main.py`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/main.py): Orquestador central de endpoints REST, renderizado de plantillas Jinja2, gestión de eventos y sincronización.  
    - Base de datos SQLite: [`anyd_booking.db`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/anyd_booking.db) (`clients`, `bonos`, `appointments`, `tanita_measurements`).  
    - Configuración: [`config.json`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/config.json).  
-2. **Sincronización con Excel en Google Drive**:
+2. **Excel en Google Drive (solo lectura por defecto)**:
 
-   - [`excel_manager.py`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/excel_manager.py): Conexión bidireccional con `G:\Mi unidad\1.- ANyD\Bonos activos_claude.xlsx`.  
-   - Al marcar asistencia: estampa `Román DD/MM/AAAA` en la primera consulta vacía.  
-   - Al completar la última sesión: traslada automáticamente la fila a la hoja `Bonos agotados`.  
-   - Copias de seguridad automáticas antes de cada escritura en `backups/`.  
+   - [`excel_manager.py`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/excel_manager.py): `EXCEL_READ_ONLY=1` por defecto sobre `G:\Mi unidad\1.- ANyD\Bonos activos_claude.xlsx`; solo lectura para recuperar pedidos/fechas existentes. La fuente de verdad operativa es `anyd_booking.db`.  
 3. **Receptor Hardware Tanita MC-580**:
 
    - [`tanita_receiver.py`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/tanita_receiver.py): Monitor serie en tiempo real (COM USB, 9600 baudios) y lector de volcados CSV desde tarjeta SD.  
@@ -66,4 +63,8 @@ Aplica siempre la skill `anyd-token-economy`:
 6. Al cerrar un hito (6–10 turnos), resumir en 5 líneas y sugerir chat nuevo.  
 7. Respuestas breves; 0 llamadas LLM en lógica determinista.
 
-&nbsp;
+## 4. Orquestador Multi-Agente y Sistema Visual WHOOP × ANyD 2026
+
+- **Orquestador raíz:** [`AGENTS.md`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/AGENTS.md) y [`.agents/orchestrator.json`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/.agents/orchestrator.json) (7 dominios: `gestion_bonos`, `gestion_reservas`, `gestion_clinica`, `gestion_patrones`, `gestion_tanita`, `gestion_copiloto`, `gestion_plataforma`).
+- **Aislamiento:** leer exclusivamente el `AGENTS.md` y archivos del dominio activo; respetar propiedad única por tabla y contratos inter-agente.
+- **Diseño oficial:** [`DESIGN_SYSTEM.md`](file:///g:/Mi%20unidad/1.-%20IA/IA%20Gemini/Agente%20anyd/DESIGN_SYSTEM.md) — **WHOOP × ANyD 2026** (`Barlow` + `Barlow Condensed`, radios `4–6 px`, bordes `1 px`, cero barras laterales de colores/pasteles/emojis, shell `_lovable_nav.html` y hoja maestra `static/anyd-lovable.css?v=20261224-w3`).

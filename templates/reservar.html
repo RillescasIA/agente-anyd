@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserva tu Cita | ANyD Nutricionistas Deportivos</title>
-    <!-- Fuentes oficiales de anyd.es -->
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Reserva tu consulta | ANyD Nutricionistas</title>
+    <!-- Fuentes oficiales de anyd.es -->
     <style>
         :root {
             /* Paleta oficial extraída de anyd.es */
@@ -33,7 +40,7 @@
         }
 
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-gray-text);
             background-color: var(--anyd-bg-light);
             line-height: 1.7;
@@ -72,7 +79,7 @@
         }
         .header-contact strong {
             color: var(--anyd-dark);
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         /* CONTENEDOR PRINCIPAL */
@@ -91,7 +98,7 @@
             display: inline-block;
             background: rgba(0, 134, 205, 0.1);
             color: var(--anyd-blue);
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 12px;
             font-weight: 700;
             text-transform: uppercase;
@@ -101,7 +108,7 @@
             margin-bottom: 10px;
         }
         .title-block h1 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-dark);
             font-size: 28px;
             font-weight: 700;
@@ -141,12 +148,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 700;
             font-size: 14px;
         }
         .step-heading h2 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-dark);
             font-size: 18px;
             font-weight: 600;
@@ -155,7 +162,7 @@
         /* FORMULARIOS */
         .form-label {
             display: block;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 600;
             color: var(--anyd-dark);
@@ -186,7 +193,7 @@
             color: var(--anyd-white);
             border: 1px solid var(--anyd-blue);
             padding: 15px 24px;
-            font-family: 'Rubik', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 500;
             font-size: 15px;
             border-radius: var(--anyd-radius);
@@ -231,7 +238,7 @@
             color: #991B1B;
         }
         .status-box strong {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             display: block;
             margin-bottom: 4px;
             font-size: 15px;
@@ -250,7 +257,7 @@
             border-radius: 6px;
             padding: 10px 6px;
             text-align: center;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 14px;
             font-weight: 600;
             color: var(--anyd-dark);
@@ -286,7 +293,7 @@
             margin-bottom: 18px;
         }
         .success-wrapper h2 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-dark);
             font-size: 24px;
             margin-bottom: 12px;
@@ -306,13 +313,14 @@
 
         .hidden { display: none !important; }
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-reservar">
 
     <!-- CABECERA CON LOGO REAL DE ANYD -->
     <header class="site-header">
         <div class="header-container">
-            <a href="/" title="Volver al Menú Principal">
+            <a href="/" title="Ir al inicio">
                 <img src="/static/logo.png" alt="ANYD Nutricionistas" class="logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
             </a>
             <div class="header-contact">
@@ -324,75 +332,75 @@
 
     <main class="main-container">
         <div class="title-block">
-            <span class="badge-clinica">Agendamiento Oficial</span>
-            <h1>Reserva tu Consulta de Nutrición</h1>
-            <p>Introduce tu correo para verificar el saldo de tu bono y agendar tu próxima sesión.</p>
+            <span class="badge-clinica">Cita previa</span>
+            <h1>Reserva tu consulta</h1>
+            <p>Escribe tu correo para ver cuántas sesiones te quedan y elegir día y hora.</p>
         </div>
 
         <!-- PASO 1: VALIDACIÓN DE BONO -->
-        <div class="booking-card" id="step1-card">
+        <div class="booking-card res-service-card" id="step1-card">
             <div class="step-heading">
                 <div class="step-pill">1</div>
-                <h2>Identificación del Deportista</h2>
+                <h2>Tus datos</h2>
             </div>
 
-            <label class="form-label" for="client-email">Correo Electrónico (el utilizado en tu compra o ficha):</label>
-            <input type="email" id="client-email" class="form-input" placeholder="ejemplo@deportista.com" required>
+            <label class="form-label" for="client-email">Tu correo electrónico (el mismo con el que compraste tu bono):</label>
+            <input type="email" id="client-email" class="form-input" inputmode="email" autocomplete="email" placeholder="tunombre@correo.com" required>
 
             <button class="btn-anyd" id="btn-check-email" onclick="checkClient()">
-                Consultar Saldo de Sesiones
+                Ver mis sesiones
             </button>
 
             <div id="status-box" class="status-box hidden"></div>
         </div>
 
         <!-- PASO 2: SELECCIÓN DE MODALIDAD, FECHA Y HORA -->
-        <div class="booking-card hidden" id="step2-card">
+        <div class="booking-card res-service-card hidden" id="step2-card">
             <div class="step-heading">
                 <div class="step-pill">2</div>
-                <h2>Elige Día y Franja Horaria</h2>
+                <h2>Elige día y hora</h2>
             </div>
             <div style="font-size: 13px; color: #64748B; margin-top: -8px; margin-bottom: 15px;">
-                ⏱️ Duración de cada consulta: <strong style="color: var(--anyd-blue);">30 minutos</strong>
+                Duración de la consulta: <strong style="color: var(--anyd-blue);">30 minutos</strong>
             </div>
 
-            <label class="form-label" for="modality">Tipo de Consulta:</label>
+            <label class="form-label" for="modality">¿Cómo quieres la consulta?</label>
             <select id="modality" class="form-select">
-                <option value="Presencial">Presencial en Clínica (Bioimpedancia Tanita MC-580 / Antropometría)</option>
-                <option value="Online">Online por Videollamada (Google Meet)</option>
+                <option value="Presencial">Presencial en consulta (con pesaje Tanita MC-580)</option>
+                <option value="Online">Online por videollamada (Google Meet)</option>
             </select>
 
-            <label class="form-label" for="appt-date">Fecha de la Consulta:</label>
+            <label class="form-label" for="appt-date">Elige un día:</label>
             <input type="date" id="appt-date" class="form-input" onchange="loadAvailableSlots()">
 
-            <label class="form-label">Horas Disponibles con Román:</label>
-            <div id="slots-container" class="slots-grid">
+            <label class="form-label">Horas libres con Román:</label>
+            <div id="slots-container" class="slots-grid res-slots-grid">
                 <p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">
-                    Elige una fecha para consultar la disponibilidad en tiempo real.
+                    Elige primero un día para ver las horas libres.
                 </p>
             </div>
 
             <button class="btn-anyd btn-success" id="btn-confirm-appt" onclick="confirmAppointment()" disabled>
-                Confirmar y Agendar Consulta
+                Confirmar reserva
             </button>
         </div>
 
         <!-- PANTALLA DE ÉXITO -->
-        <div class="booking-card hidden" id="success-card">
+        <div class="booking-card res-service-card hidden" id="success-card">
             <div class="success-wrapper">
                 <div class="success-icon">✓</div>
-                <h2>¡Cita Reservada con Éxito!</h2>
+                <h2>¡Cita reservada!</h2>
                 <div id="success-details" style="font-size: 15px; margin-bottom: 20px; color: var(--anyd-dark);"></div>
                 <div style="background: var(--anyd-bg-light); padding: 15px; border-radius: 8px; font-size: 13px; text-align: left; margin-bottom: 25px;">
-                    <strong>Recordatorio importante:</strong>
-                    <p style="margin-top: 5px;">Recibirás un recordatorio automático por correo <strong>48 horas antes (2 días)</strong> con las instrucciones de vaciamiento gástrico y preparación para la bioimpedancia.</p>
+                    <strong>Ten en cuenta:</strong>
+                    <p style="margin-top: 5px;">Te enviaremos un correo de recordatorio <strong>48 horas antes</strong> con las pautas previas para llegar listo a tu pesaje y consulta.</p>
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px;">
                     <a id="gcal-add-btn" href="#" target="_blank" class="btn-anyd" style="background: #4285F4; border-color: #4285F4; width: auto; padding: 10px 22px; font-size: 13px; text-decoration: none;">
-                        📅 Añadir a mi Google Calendar
+                        Añadir a Google Calendar
                     </a>
                     <a href="/reservar" class="btn-anyd btn-outline" style="width: auto; padding: 10px 22px; font-size: 13px; text-decoration: none;">
-                        Agendar Otra Consulta
+                        Reservar otra cita
                     </a>
                 </div>
             </div>
@@ -419,26 +427,26 @@
             const step2 = document.getElementById('step2-card');
 
             if (!email) {
-                alert('Por favor, indica tu correo electrónico.');
+                alert('Escribe tu correo electrónico para continuar.');
                 return;
             }
 
-            btn.innerText = "Consultando...";
+            btn.innerText = "Comprobando...";
             btn.disabled = true;
 
             try {
                 const res = await fetch(`/api/check-client?email=${encodeURIComponent(email)}`);
                 const data = await res.json();
-                btn.innerText = "Consultar Saldo de Sesiones";
+                btn.innerText = "Ver mis sesiones";
                 btn.disabled = false;
 
                 if (!data.found || !data.has_active_bono) {
                     box.className = "status-box inactive";
                     box.innerHTML = `
-                        <strong>No se ha encontrado un bono activo para este correo.</strong>
-                        <p style="margin-top: 4px;">Si acabas de realizar la compra o tu bono se agotó, puedes adquirir tus nuevas consultas en nuestra tienda online:</p>
+                        <strong>No encontramos ningún bono activo con este correo.</strong>
+                        <p style="margin-top: 4px;">Si acabas de comprarlo o ya gastaste todas las sesiones, puedes hacerte con un bono nuevo aquí:</p>
                         <a href="https://anyd.es/precios/" target="_blank" style="display:inline-block; margin-top:8px; color: var(--anyd-danger); font-weight: 700; text-decoration: underline;">
-                            Ver Bonos Disponibles en anyd.es &rarr;
+                            Ver bonos en anyd.es &rarr;
                         </a>
                     `;
                     box.classList.remove('hidden');
@@ -453,8 +461,8 @@
                 box.className = "status-box active";
                 box.innerHTML = `
                     <strong>¡Hola, ${data.name}!</strong>
-                    <p>Bono activo: <strong>${data.tipo_bono}</strong></p>
-                    <p style="color: #047857; font-weight: 600;">Dispones de <strong>${remS} de ${totalS} consultas</strong> en tu bono.</p>
+                    <p>Tu bono: <strong>${data.tipo_bono}</strong></p>
+                    <p style="color: #047857; font-weight: 600;">Te quedan <strong>${remS} de ${totalS} sesiones</strong> disponibles.</p>
                     <div style="margin-top:8px; height:7px; background:#D1FAE5; border-radius:999px; overflow:hidden;">
                         <div style="height:100%; width:${usedPct}%; background:${remS <= 1 ? '#F59E0B' : '#059669'}; border-radius:999px; transition:width .3s;"></div>
                     </div>
@@ -464,9 +472,9 @@
                 step2.scrollIntoView({ behavior: 'smooth' });
 
             } catch (err) {
-                btn.innerText = "Consultar Saldo de Sesiones";
+                btn.innerText = "Ver mis sesiones";
                 btn.disabled = false;
-                alert("Error de conexión al verificar el cliente.");
+                alert("No pudimos comprobar tu bono ahora mismo. Inténtalo de nuevo en unos segundos.");
             }
         }
 
@@ -479,7 +487,7 @@
 
             if (!date) return;
 
-            container.innerHTML = '<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">Comprobando huecos libres...</p>';
+            container.innerHTML = '<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">Buscando horas libres...</p>';
 
             try {
                 const res = await fetch(`/api/available-slots?date=${date}`);
@@ -492,26 +500,25 @@
                     if (data.is_holiday) {
                         container.innerHTML = `
                             <div style="grid-column: 1 / -1; background:#FEF2F2; border:1.5px solid #F87171; border-radius:10px; padding:18px; text-align:center;">
-                                <div style="font-size:28px; margin-bottom:6px;">⛔</div>
-                                <div style="font-weight:700; color:#991B1B; font-size:15px; margin-bottom:4px;">CLÍNICA CERRADA POR FESTIVO</div>
+                                <div style="font-weight:700; color:#991B1B; font-size:15px; margin-bottom:4px;">Cerrado por festivo</div>
                                 <div style="font-weight:600; color:#B91C1C; font-size:13.5px; margin-bottom:8px;">${data.holiday_name} (${data.scope})</div>
-                                <div style="font-size:12px; color:#7F1D1D; line-height:1.5;">La clínica ANyD permanece cerrada para reservas en este día festivo.<br>Por favor, selecciona otra fecha disponible en el selector.</div>
+                                <div style="font-size:12px; color:#7F1D1D; line-height:1.5;">Ese día no pasamos consulta por festivo.<br>Elige otro día en el calendario para ver las horas libres.</div>
                             </div>
                         `;
                     } else {
-                        container.innerHTML = `<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">${data.message || 'No hay horas disponibles en esta fecha. Selecciona otro día (Lunes a Viernes).'}</p>`;
+                        container.innerHTML = `<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">${data.message || 'No quedan horas libres este día. Prueba con otro día de lunes a viernes.'}</p>`;
                     }
                     return;
                 }
 
                 if (!data.slots || data.slots.length === 0) {
-                    container.innerHTML = '<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">No hay horas disponibles en esta fecha. Selecciona otro día (Lunes a Viernes).</p>';
+                    container.innerHTML = '<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">No quedan horas libres este día. Prueba con otro día de lunes a viernes.</p>';
                     return;
                 }
 
                 data.slots.forEach(time => {
                     const btn = document.createElement('div');
-                    btn.className = 'slot-btn';
+                    btn.className = 'slot-btn res-slot-btn';
                     btn.innerText = time;
                     btn.onclick = () => {
                         document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
@@ -522,7 +529,7 @@
                     container.appendChild(btn);
                 });
             } catch (e) {
-                container.innerHTML = '<p style="color: var(--anyd-danger); font-size: 13px; grid-column: 1 / -1;">Error al consultar horarios.</p>';
+                container.innerHTML = '<p style="color: var(--anyd-danger); font-size: 13px; grid-column: 1 / -1;">No hemos podido cargar las horas disponibles.</p>';
             }
         }
 
@@ -533,7 +540,7 @@
             const modality = document.getElementById('modality').value;
             const btn = document.getElementById('btn-confirm-appt');
 
-            btn.innerText = "Agendando Consulta...";
+            btn.innerText = "Reservando cita...";
             btn.disabled = true;
 
             try {
@@ -561,11 +568,11 @@
                     
                     document.getElementById('success-details').innerHTML = `
                         <p><strong>Deportista:</strong> ${currentClient.name}</p>
-                        <p><strong>Fecha y Hora:</strong> ${data.date} a las ${data.time}</p>
+                        <p><strong>Fecha y hora:</strong> ${data.date} a las ${data.time}</p>
                         <p><strong>Duración:</strong> ${data.duration_minutes || 30} minutos</p>
                         <p><strong>Modalidad:</strong> ${data.modality}</p>
                         <p style="margin-top: 8px; color: var(--anyd-blue); font-weight: 600;">
-                            Sesiones restantes en tu bono: ${data.remaining_sessions}
+                            Sesiones que te quedan: ${data.remaining_sessions}
                         </p>
                     `;
 
@@ -588,13 +595,13 @@
                     successCard.classList.remove('hidden');
                     successCard.scrollIntoView({ behavior: 'smooth' });
                 } else {
-                    alert(data.message || "No fue posible agendar la cita.");
-                    btn.innerText = "Confirmar y Agendar Consulta";
+                    alert(data.message || "No pudimos completar la reserva.");
+                    btn.innerText = "Confirmar reserva";
                     btn.disabled = false;
                 }
             } catch (e) {
-                alert("Error de comunicación con el servidor.");
-                btn.innerText = "Confirmar y Agendar Consulta";
+                alert("Error de conexión. Inténtalo de nuevo.");
+                btn.innerText = "Confirmar reserva";
                 btn.disabled = false;
             }
         }

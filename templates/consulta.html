@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estación Clínica & Nutrición Deportiva | ANyD Nutricionistas</title>
-    <!-- Fuentes oficiales anyd.es -->
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Ficha del deportista | ANyD Nutricionistas</title>
+    <!-- Fuentes oficiales anyd.es -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -30,7 +37,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-gray-text);
             background-color: var(--anyd-bg-light);
             line-height: 1.5;
@@ -114,7 +121,7 @@
             border: 1.5px solid #CBD5E1;
             border-radius: 8px;
             font-size: 13.5px;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             outline: none;
             transition: border-color 0.2s;
         }
@@ -212,10 +219,10 @@
             font-size: 22px;
             font-weight: 800;
             border: 2px solid rgba(255, 255, 255, 0.2);
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .athlete-title-wrap h1 {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 22px;
             font-weight: 800;
             color: #F8FAFC;
@@ -259,7 +266,7 @@
         }
         .subnav-tab {
             padding: 13px 18px;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 12.5px;
             font-weight: 700;
             color: #64748B;
@@ -309,7 +316,7 @@
             padding-bottom: 10px;
         }
         .card-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 15px;
             font-weight: 800;
             color: var(--anyd-dark);
@@ -330,7 +337,7 @@
             border-radius: 6px;
             font-size: 12px;
             font-weight: 700;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
@@ -365,7 +372,7 @@
             border: 1.5px solid #CBD5E1;
             border-radius: 6px;
             font-size: 13px;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #1E293B;
             background: white;
         }
@@ -386,7 +393,7 @@
         }
         .stat-tile:hover { transform: translateY(-2px); border-color: #CBD5E1; }
         .stat-val {
-            font-family: 'Rubik', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 24px;
             font-weight: 700;
             color: var(--anyd-dark);
@@ -412,7 +419,7 @@
 
         /* TIMELINE HISTORIAL SOAP */
         .soap-entry {
-            border-left: 3px solid var(--anyd-blue);
+            border-left: 1px solid var(--anyd-blue);
             padding: 12px 16px;
             background: #F8FAFC;
             border-radius: 0 8px 8px 0;
@@ -448,40 +455,94 @@
             .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
             .nav-links { flex-wrap: wrap; }
         }
+        .con-svg {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+        .con-svg svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+        }
+        @media (max-width: 768px) {
+            .station-header,
+            .athlete-banner,
+            .workspace {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+            .con-vitals-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px;
+            }
+            .con-actions-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                width: 100%;
+            }
+            .con-actions-grid .btn-anyd {
+                min-height: 44px;
+                justify-content: center;
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .con-tabs-scroll {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                top: 52px;
+                padding: 0 10px !important;
+            }
+            .con-tabs-scroll::-webkit-scrollbar { display: none; }
+            .con-tabs-scroll .subnav-tab {
+                min-height: 44px;
+                flex-shrink: 0;
+                padding: 10px 14px;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-consulta">
+{% set active_nav = 'pacientes' %}
+{% include '_lovable_nav.html' %}
+<div class="lv-subbar"><div class="lv-subbar-title"><h1>Ficha del deportista</h1><span class="lv-subbar-meta">Historia clínica · Evolución · Analíticas</span></div><div class="lv-subbar-actions"><a href="/nuevo-paciente" class="lv-subbar-btn primary">+ Alta deportista</a><a href="/evolutivo" class="lv-subbar-btn">Evolución</a><a href="/tanita" class="lv-subbar-btn">Tanita MC-580</a></div></div>
+
 
     <!-- 1. TOPBAR PRINCIPAL DEL AGENTE -->
     <header class="topbar">
         <div class="topbar-left">
-            <a href="/" title="Menú Principal">
+            <a href="/" title="Inicio">
                 <img src="/static/logo.png" alt="ANyD Nutricionistas" class="logo-img" onerror="this.onerror=null; this.src='/static/logo_sin_fondo.png';">
             </a>
             <ul class="nav-links">
                 <li class="nav-item">
-                    <a href="/admin">📅 Agenda & Citas</a>
+                    <a href="/admin">Agenda</a>
                 </li>
                 <li class="nav-item active">
-                    <a href="/consulta">👥 Pacientes & Consulta 360°</a>
+                    <a href="/consulta">Deportistas</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/patrones-nutricionales">🥗 Patrones Nutricionales</a>
+                    <a href="/patrones-nutricionales">Menús semanales</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/admin?tab=past">🎟️ Bonos & Finanzas</a>
+                    <a href="/admin?tab=past">Bonos y pagos</a>
                 </li>
             </ul>
         </div>
         <div class="topbar-right">
             <a href="/nuevo-paciente" class="btn-anyd" style="background:#0284c7; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;">
-                ✨ + Alta Paciente
+                + Alta deportista
             </a>
-            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Ver Portal de Reservas">
-                🌐 Reservas ↗
+            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Abrir web de reservas">
+                Reservas ↗
             </a>
-            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir Agente Copiloto">
-                🤖 Copiloto IA ⧉
+            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir asistente ANyD">
+                Asistente ANyD ⧉
             </a>
             <div class="profile-chip">
                 <div class="avatar-circle">R</div>
@@ -489,8 +550,8 @@
                     <strong>Román Illescas</strong> &bull; <span style="color:#64748B;">Col. MAD00274</span>
                 </div>
             </div>
-            <a href="/logout" title="Cerrar sesión segura" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
-                <span>🚪</span> Salir
+            <a href="/logout" title="Cerrar sesión" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
+                Salir
             </a>
         </div>
     </header>
@@ -498,15 +559,15 @@
     <!-- 2. BARRA DE BÚSQUEDA Y CITAS HOY -->
     <section class="station-header">
         <div class="search-athlete-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="athlete-search-input" class="search-input" placeholder="Buscar deportista (nombre, email, teléfono)..." autocomplete="off" oninput="handleAthleteSearch(this.value)">
+            <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="15" height="15"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+            <input type="text" id="athlete-search-input" class="search-input" placeholder="Buscar deportista (nombre, correo, teléfono)..." autocomplete="off" oninput="handleAthleteSearch(this.value)">
             <div id="search-dropdown" class="search-results-dropdown"></div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:12px; font-weight:700; color:#64748B; white-space:nowrap;">📅 Citados Hoy:</span>
+        <div style="display:flex; align-items:center; gap:10px; max-width:100%; min-width:0;">
+            <span style="font-size:12px; font-weight:700; color:#64748B; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Citas de hoy:</span>
             <div id="today-appointments-container" class="today-strip">
-                <span style="font-size:12px; color:#94A3B8;">Cargando citas del día...</span>
+                <span style="font-size:12px; color:#94A3B8;">Cargando citas...</span>
             </div>
         </div>
     </section>
@@ -516,49 +577,58 @@
         <div class="athlete-banner-left">
             <div id="athlete-avatar" class="athlete-big-avatar">--</div>
             <div class="athlete-title-wrap">
-                <h1 id="athlete-fullname">Selecciona un Deportista</h1>
+                <h1 id="athlete-fullname">Elige un deportista</h1>
                 <div class="athlete-meta-tags">
                     <span id="athlete-discipline" class="meta-tag">Deporte: --</span>
                     <span id="athlete-goal" class="meta-tag">Objetivo: --</span>
                     <span id="athlete-bono" class="meta-tag" style="background:#059669; color:white;">Bono: --</span>
-                    <span id="athlete-phone" class="meta-tag">📞 --</span>
-                    <span id="athlete-email" class="meta-tag">✉️ --</span>
+                    <span class="meta-tag" style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="12" height="12"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span id="athlete-phone">--</span></span>
+                    <span class="meta-tag" style="display:inline-flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" width="12" height="12"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg><span id="athlete-email">--</span></span>
                 </div>
             </div>
         </div>
 
-        <div class="athlete-banner-right">
+        <div class="athlete-banner-right con-actions-grid">
             <button type="button" class="btn-anyd" onclick="switchTab('tab-soap'); focusNewSoap();">
-                📝 Nueva Nota SOAP
+                <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span>
+                Nueva nota de consulta
             </button>
             <button type="button" class="btn-anyd" style="background:#0284c7;" onclick="switchTab('tab-tanita')">
-                ⚖️ Tanita Bioimpedancia
+                <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/></svg></span>
+                Tanita
             </button>
             <button type="button" class="btn-anyd btn-success" onclick="switchTab('tab-diet')">
-                🥗 Plan Nutricional
+                <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+                Menú semanal
             </button>
             <button type="button" class="btn-anyd" style="background:#8B5CF6;" onclick="switchTab('tab-labs')">
-                🩸 Analíticas Sanguíneas
+                <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+                Analíticas
             </button>
         </div>
     </section>
 
     <!-- 4. SUB-BARRA DE PESTAÑAS CLÍNICAS -->
-    <nav class="clinical-subnav">
+    <nav class="clinical-subnav con-tabs-scroll">
         <div class="subnav-tab active" onclick="switchTab('tab-soap')" id="tab-btn-soap">
-            📋 1. Historia Clínica & SOAP
+            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
+            1. Ficha y consultas
         </div>
         <div class="subnav-tab" onclick="switchTab('tab-tanita')" id="tab-btn-tanita">
-            ⚖️ 2. Tanita MC-580 & Composición
+            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/></svg></span>
+            2. Tanita y composición
         </div>
         <div class="subnav-tab" onclick="switchTab('tab-metabolism')" id="tab-btn-metabolism">
-            ⚡ 3. Necesidades Fisiológicas (Cunningham)
+            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            3. Gasto y macros
         </div>
         <div class="subnav-tab" onclick="switchTab('tab-diet')" id="tab-btn-diet">
-            🥗 4. Preparación de Patrones (Dietowin)
+            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+            4. Menú semanal
         </div>
         <div class="subnav-tab" onclick="switchTab('tab-labs')" id="tab-btn-labs">
-            🩸 5. Revisión de Analíticas & Biomarcadores
+            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+            5. Analíticas
         </div>
     </nav>
 
@@ -571,21 +641,21 @@
                 <!-- Columna Izquierda: Perfil Deportivo y Antecedentes -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">🏃 Perfil del Atleta & Antecedentes Médicos</h2>
-                        <button type="button" class="btn-anyd" onclick="saveAthleteProfile()">💾 Guardar Ficha</button>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> Perfil deportivo e historial</h2>
+                        <button type="button" class="btn-anyd" onclick="saveAthleteProfile()"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span> Guardar ficha</button>
                     </div>
 
                     <div class="grid-2" style="margin-bottom:12px;">
                         <div class="form-group">
-                            <label>Disciplina Deportiva</label>
-                            <input type="text" id="prof-sport" class="form-control" placeholder="Ej. Triatlón, Ciclismo, Trail...">
+                            <label>Deporte</label>
+                            <input type="text" id="prof-sport" class="form-control" placeholder="Ej. Triatlón, ciclismo, trail...">
                         </div>
                         <div class="form-group">
-                            <label>Nivel Competitivo</label>
+                            <label>Nivel</label>
                             <select id="prof-level" class="form-control">
-                                <option value="Aficionado / Popular">Aficionado / Popular</option>
-                                <option value="Competitivo / Federado">Competitivo / Federado</option>
-                                <option value="Alto Rendimiento / Élite">Alto Rendimiento / Élite</option>
+                                <option value="Aficionado / Popular">Popular / Aficionado</option>
+                                <option value="Competitivo / Federado">Federado / Competitivo</option>
+                                <option value="Alto Rendimiento / Élite">Élite</option>
                                 <option value="Salud / Recomposición">Salud / Recomposición</option>
                             </select>
                         </div>
@@ -593,42 +663,42 @@
 
                     <div class="grid-3" style="margin-bottom:12px;">
                         <div class="form-group">
-                            <label>Días Entreno / Sem</label>
+                            <label>Días entreno / semana</label>
                             <input type="number" id="prof-days" class="form-control" min="1" max="7" value="4">
                         </div>
                         <div class="form-group">
-                            <label>Horas Semanales</label>
+                            <label>Horas / semana</label>
                             <input type="number" id="prof-hours" class="form-control" step="0.5" value="6.0">
                         </div>
                         <div class="form-group">
-                            <label>Próxima Competición</label>
+                            <label>Próxima competición</label>
                             <input type="date" id="prof-comp-date" class="form-control">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Objetivo Principal</label>
-                        <input type="text" id="prof-goal" class="form-control" placeholder="Ej. Aumento de potencia en umbral y bajar grasa al 10%">
+                        <label>Objetivo principal</label>
+                        <input type="text" id="prof-goal" class="form-control" placeholder="Ej. Mejorar marca en media maratón y bajar grasa al 10 %">
                     </div>
 
                     <div class="form-group">
-                        <label>⚠️ Alergias e Intolerancias Alimentarias</label>
+                        <label>Alergias e intolerancias</label>
                         <input type="text" id="prof-allergies" class="form-control" placeholder="Ej. Intolerancia a la lactosa, alergia a frutos secos...">
                     </div>
 
                     <div class="form-group">
-                        <label>🩺 Patologías Médicas / Digestivas (SIBO, SII, Reflujo)</label>
-                        <input type="text" id="prof-pathologies" class="form-control" placeholder="Ej. Tendencia a gases y molestias post-entreno, SIBO tratado en 2024">
+                        <label>Problemas médicos o digestivos</label>
+                        <input type="text" id="prof-pathologies" class="form-control" placeholder="Ej. Gases, reflujo, SIBO tratado en 2024...">
                     </div>
 
                     <div class="form-group">
-                        <label>💊 Medicación & Suplementos Actuales</label>
-                        <input type="text" id="prof-meds" class="form-control" placeholder="Ej. Creatina Creapure 5g, Vitamina D3 4000 UI, Beta-alanina">
+                        <label>Medicación y suplementos actuales</label>
+                        <input type="text" id="prof-meds" class="form-control" placeholder="Ej. Creatina 5 g, vitamina D3 4000 UI, beta-alanina">
                     </div>
 
                     <div class="form-group">
-                        <label>📝 Observaciones Internas</label>
-                        <textarea id="prof-notes" class="form-control" placeholder="Comentarios privados de Román..."></textarea>
+                        <label>Notas privadas</label>
+                        <textarea id="prof-notes" class="form-control" placeholder="Anotaciones internas de Román..."></textarea>
                     </div>
                 </div>
 
@@ -637,55 +707,55 @@
                     <!-- Formulario Nueva Nota SOAP -->
                     <div class="card" style="border-top: 3px solid var(--anyd-blue);">
                         <div class="card-header-flex">
-                            <h2 class="card-title">📝 Registrar Consulta Clínica (Metodología SOAP)</h2>
-                            <button type="button" class="btn-anyd btn-success" onclick="saveSoapNote()">💾 Guardar Consulta</button>
+                            <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> Nueva nota de consulta</h2>
+                            <button type="button" class="btn-anyd btn-success" onclick="saveSoapNote()"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></span> Guardar nota</button>
                         </div>
 
                         <div class="grid-2" style="margin-bottom:10px;">
                             <div class="form-group">
-                                <label>Fecha de la Sesión</label>
+                                <label>Fecha</label>
                                 <input type="date" id="soap-date" class="form-control">
                             </div>
                             <div class="form-group">
-                                <label>Tipo de Sesión</label>
+                                <label>Tipo de consulta</label>
                                 <select id="soap-type" class="form-control">
-                                    <option value="Seguimiento">Seguimiento Regular</option>
-                                    <option value="Primera Consulta">Primera Consulta (Evaluación Inicial)</option>
-                                    <option value="Puesta a Punto Competición">Puesta a Punto Competición (Carga)</option>
-                                    <option value="Revisión Analítica">Revisión de Analítica Sanguínea</option>
+                                    <option value="Seguimiento">Seguimiento</option>
+                                    <option value="Primera Consulta">Primera consulta</option>
+                                    <option value="Puesta a Punto Competición">Puesta a punto competición</option>
+                                    <option value="Revisión Analítica">Revisión de analítica</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label><strong>S (Subjetivo):</strong> Sensaciones, fatiga, apetito, digestiones y adherencia percibida</label>
-                            <textarea id="soap-s" class="form-control" placeholder="El atleta refiere buena energía en las tiradas largas. Sin molestias digestivas..."></textarea>
+                            <label><strong>S (Sensaciones):</strong> Energía, descanso, digestiones y cómo lleva el plan</label>
+                            <textarea id="soap-s" class="form-control" placeholder="Buenas sensaciones en las tiradas largas, sin molestias digestivas..."></textarea>
                         </div>
 
                         <div class="form-group">
-                            <label><strong>O (Objetivo):</strong> Datos medidos (Tanita, analítica, registros de vatios / ritmos)</label>
-                            <textarea id="soap-o" class="form-control" placeholder="Peso: 72.8 kg (-0.7 kg), Grasa: 11.2%, FFM: 64.6 kg (+0.3 kg). Potencia 280W sostenida..."></textarea>
+                            <label><strong>O (Datos):</strong> Peso, Tanita, analítica, ritmos o vatios</label>
+                            <textarea id="soap-o" class="form-control" placeholder="Peso 72,8 kg (-0,7 kg), grasa 11,2 %, masa magra 64,6 kg (+0,3 kg)..."></textarea>
                         </div>
 
                         <div class="form-group">
-                            <label><strong>A (Análisis / Juicio Clínico):</strong> Diagnóstico del nutricionista</label>
-                            <textarea id="soap-a" class="form-control" placeholder="Evolución excelente en recomposición corporal. Preservación óptima de masa magra..."></textarea>
+                            <label><strong>A (Valoración):</strong> Evolución y conclusiones</label>
+                            <textarea id="soap-a" class="form-control" placeholder="Baja grasa manteniendo masa muscular y buena recuperación entre sesiones..."></textarea>
                         </div>
 
                         <div class="form-group">
-                            <label><strong>P (Plan):</strong> Acuerdos, ajustes en el menú, periodización y suplementación</label>
-                            <textarea id="soap-p" class="form-control" placeholder="Aumentar hidratos a 6 g/kg los días de series. Mantener protocolo de recuperación..."></textarea>
+                            <label><strong>P (Siguiente paso):</strong> Ajustes en el menú, cantidades o suplementos</label>
+                            <textarea id="soap-p" class="form-control" placeholder="Subir hidratos los días de series y mantener recuperación postentreno..."></textarea>
                         </div>
                     </div>
 
                     <!-- Timeline de Consultas SOAP Anteriores -->
                     <div class="card">
                         <div class="card-header-flex">
-                            <h2 class="card-title">🗂️ Historial de Consultas Anteriores</h2>
+                            <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span> Consultas anteriores</h2>
                             <span id="soap-count-badge" style="font-size:12px; color:#64748B;">0 consultas</span>
                         </div>
                         <div id="soap-history-list">
-                            <p style="font-size:13px; color:#94A3B8;">No hay notas registradas para este atleta aún.</p>
+                            <p style="font-size:13px; color:#94A3B8;">Todavía no hay notas para este deportista.</p>
                         </div>
                     </div>
                 </div>
@@ -695,24 +765,24 @@
         <!-- ================= PESTAÑA 2: TANITA MC-580 & COMPOSICIÓN ================= -->
         <section id="tab-tanita" class="tab-content">
             <!-- Tiles de Métricas de la Última Medición -->
-            <div class="grid-4" style="margin-bottom:20px;">
+            <div class="grid-4 con-vitals-grid" style="margin-bottom:20px;">
                 <div class="stat-tile">
-                    <div class="stat-label">Peso Total</div>
+                    <div class="stat-label">Peso</div>
                     <div class="stat-val" id="tanita-weight">-- <span style="font-size:14px;">kg</span></div>
                     <div id="tanita-weight-delta" class="stat-delta">--</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="stat-label">% Grasa Corporal</div>
+                    <div class="stat-label">% Grasa</div>
                     <div class="stat-val" id="tanita-fat-pct" style="color:#D97706;">-- <span style="font-size:14px;">%</span></div>
                     <div id="tanita-fat-delta" class="stat-delta">--</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="stat-label">Masa Libre de Grasa (FFM)</div>
+                    <div class="stat-label">Masa magra (FFM)</div>
                     <div class="stat-val" id="tanita-ffm" style="color:#059669;">-- <span style="font-size:14px;">kg</span></div>
                     <div id="tanita-ffm-delta" class="stat-delta">--</div>
                 </div>
                 <div class="stat-tile">
-                    <div class="stat-label">TMB Cunningham</div>
+                    <div class="stat-label">Basal Cunningham</div>
                     <div class="stat-val" id="tanita-bmr" style="color:var(--anyd-blue);">-- <span style="font-size:14px;">kcal</span></div>
                     <div style="font-size:11px; color:#64748B;">500 + 22 × FFM</div>
                 </div>
@@ -722,8 +792,8 @@
                 <!-- Gráfica Evolutiva -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">📈 Curva Evolutiva de Composición Corporal</h2>
-                        <span style="font-size:12px; color:#64748B;">Peso vs FFM vs % Grasa</span>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span> Evolución de composición corporal</h2>
+                        <span style="font-size:12px; color:#64748B;">Peso, masa magra y % grasa</span>
                     </div>
                     <div style="height:320px; position:relative;">
                         <canvas id="tanitaChart"></canvas>
@@ -733,12 +803,12 @@
                 <!-- Formulario de Nueva Medición Tanita -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">⚖️ Registrar Medición Tanita MC-580</h2>
-                        <a href="/tanita" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px;">📡 Abrir Receptor USB</a>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6z"/></svg></span> Añadir pesaje Tanita MC-580</h2>
+                        <a href="/tanita" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px;"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></span> Abrir Tanita USB</a>
                     </div>
 
                     <p style="font-size:12px; color:#64748B; margin-bottom:14px;">
-                        Introduce los datos de la bioimpedancia para recalcular automáticamente la TMB de Cunningham y actualizar la curva evolutiva.
+                        Anota los datos del pesaje para actualizar el cálculo basal y la gráfica de evolución.
                     </p>
 
                     <div class="grid-2">
@@ -747,39 +817,40 @@
                             <input type="number" id="new-tanita-weight" class="form-control" step="0.1" placeholder="72.5" oninput="updateCunninghamPreview()">
                         </div>
                         <div class="form-group">
-                            <label>% Grasa Corporal</label>
+                            <label>% Grasa</label>
                             <input type="number" id="new-tanita-fat" class="form-control" step="0.1" placeholder="12.0" oninput="updateCunninghamPreview()">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
-                            <label>Masa Libre de Grasa FFM (kg)</label>
+                            <label>Masa magra FFM (kg)</label>
                             <input type="number" id="new-tanita-ffm" class="form-control" step="0.1" placeholder="63.8" oninput="updateCunninghamPreview()">
                         </div>
                         <div class="form-group">
-                            <label>Grasa Visceral (1 - 12)</label>
+                            <label>Grasa visceral (1 - 12)</label>
                             <input type="number" id="new-tanita-visceral" class="form-control" step="1" placeholder="3" value="3">
                         </div>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
-                            <label>Agua Corporal Total (%)</label>
+                            <label>% Agua corporal</label>
                             <input type="number" id="new-tanita-water" class="form-control" step="0.1" placeholder="62.5" value="62.0">
                         </div>
                         <div class="form-group">
-                            <label>Fecha del Pesaje</label>
+                            <label>Fecha del pesaje</label>
                             <input type="datetime-local" id="new-tanita-date" class="form-control">
                         </div>
                     </div>
 
                     <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; color:#1E40AF;">
-                        ⚡ <strong>Cunningham Calculado:</strong> <span id="cunningham-preview-val" style="font-weight:800;">-- kcal</span>
+                        <strong>Basal Cunningham:</strong> <span id="cunningham-preview-val" style="font-weight:800;">-- kcal</span>
                     </div>
 
                     <button type="button" class="btn-anyd btn-success" style="width:100%; justify-content:center;" onclick="saveManualTanita()">
-                        💾 Guardar Medición en Ficha del Deportista
+                        <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></span>
+                        Guardar pesaje
                     </button>
                 </div>
             </div>
@@ -791,8 +862,8 @@
                 <!-- Parámetros de Cálculo -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">⚡ Calculadora Metabólica y Periodización ANyD</h2>
-                        <span class="badge-optimal">Gold Standard Cunningham</span>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Cálculo de calorías y macros</h2>
+                        <span class="badge-optimal">Cunningham</span>
                     </div>
 
                     <div class="grid-3" style="margin-bottom:14px;">
@@ -801,7 +872,7 @@
                             <input type="number" id="calc-weight" class="form-control" step="0.1" value="70.0" oninput="runMetabolicCalculation()">
                         </div>
                         <div class="form-group">
-                            <label>FFM Tanita (kg)</label>
+                            <label>Masa magra FFM (kg)</label>
                             <input type="number" id="calc-ffm" class="form-control" step="0.1" value="60.0" oninput="runMetabolicCalculation()">
                         </div>
                         <div class="form-group">
@@ -814,91 +885,92 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Factor de Actividad Física (PAL): <span id="pal-val-display" style="color:var(--anyd-blue); font-weight:800;">1.55</span></label>
+                        <label>Nivel de actividad (PAL): <span id="pal-val-display" style="color:var(--anyd-blue); font-weight:800;">1.55</span></label>
                         <select id="calc-pal" class="form-control" onchange="runMetabolicCalculation()">
-                            <option value="1.2">Sedentario / Descanso Total (1.20)</option>
-                            <option value="1.375">Actividad Ligera / 1-3 días semana (1.375)</option>
-                            <option value="1.55" selected>Moderado / 4-5 entrenamientos semana (1.55)</option>
-                            <option value="1.725">Intenso / 6-7 días entreno alto volumen (1.725)</option>
-                            <option value="1.9">Muy Intenso / Doble sesión o Élite (1.90)</option>
+                            <option value="1.2">Sedentario / Descanso total (1.20)</option>
+                            <option value="1.375">Ligero / 1-3 días semana (1.375)</option>
+                            <option value="1.55" selected>Moderado / 4-5 días semana (1.55)</option>
+                            <option value="1.725">Intenso / 6-7 días alto volumen (1.725)</option>
+                            <option value="1.9">Muy intenso / Doble sesión (1.90)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label>Objetivo Clínico-Deportivo</label>
+                        <label>Objetivo</label>
                         <select id="calc-goal" class="form-control" onchange="runMetabolicCalculation()">
-                            <option value="mantenimiento">Mantenimiento Energético (100% GET)</option>
-                            <option value="definicion">Pérdida de Grasa / Definición (-15% kcal, alta proteína ISSN)</option>
-                            <option value="hipertrofia">Ganancia Muscular / Superávit Limpio (+10% kcal)</option>
-                            <option value="rendimiento">Competición / Rendimiento de Fondo (Alta carga HC)</option>
+                            <option value="mantenimiento">Mantenimiento (100% gasto total)</option>
+                            <option value="definicion">Pérdida de grasa (-15% kcal, proteína alta)</option>
+                            <option value="hipertrofia">Subida muscular (+10% kcal)</option>
+                            <option value="rendimiento">Competición / Fondo (carga alta de hidratos)</option>
                         </select>
                     </div>
 
                     <div class="grid-2">
                         <div class="form-group">
-                            <label>Proteína (g/kg según ISSN)</label>
+                            <label>Proteína (g/kg)</label>
                             <input type="number" id="calc-prot-gkg" class="form-control" step="0.1" value="2.0" oninput="runMetabolicCalculation()">
                         </div>
                         <div class="form-group">
-                            <label>Carbohidratos (g/kg según carga)</label>
+                            <label>Hidratos (g/kg)</label>
                             <input type="number" id="calc-carbs-gkg" class="form-control" step="0.2" value="5.0" oninput="runMetabolicCalculation()">
                         </div>
                     </div>
 
                     <button type="button" class="btn-anyd btn-success" style="width:100%; justify-content:center; margin-top:10px;" onclick="transferToDietPlanner()">
-                        🥗 Enviar estos Requerimientos a Preparación de Patrones
+                        <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        Pasar al menú semanal
                     </button>
                 </div>
 
                 <!-- Resultados y Desglose de Macronutrientes -->
                 <div class="card" style="border-top: 3px solid #059669;">
                     <div class="card-header-flex">
-                        <h2 class="card-title">🎯 Prescripción Energética y Macronutrientes</h2>
-                        <span style="font-size:11.5px; color:#64748B;">Requerimientos diarios recomendados</span>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span> Resumen diario</h2>
+                        <span style="font-size:11.5px; color:#64748B;">Objetivos calculados</span>
                     </div>
 
                     <div class="grid-3" style="margin-bottom:20px;">
                         <div class="stat-tile">
-                            <div class="stat-label">TMB Basal</div>
+                            <div class="stat-label">Metabolismo basal</div>
                             <div class="stat-val" id="res-bmr" style="color:#0284c7;">--</div>
                             <div style="font-size:10.5px; color:#64748B;">kcal / día</div>
                         </div>
                         <div class="stat-tile">
-                            <div class="stat-label">GET (Gasto Total)</div>
+                            <div class="stat-label">Gasto total</div>
                             <div class="stat-val" id="res-tdee" style="color:#D97706;">--</div>
-                            <div style="font-size:10.5px; color:#64748B;">BMR × PAL</div>
+                            <div style="font-size:10.5px; color:#64748B;">Basal × PAL</div>
                         </div>
                         <div class="stat-tile" style="background:#ECFDF5; border-color:#A7F3D0;">
-                            <div class="stat-label" style="color:#047857;">Calorías Objetivo</div>
+                            <div class="stat-label" style="color:#047857;">Calorías del plan</div>
                             <div class="stat-val" id="res-target-kcal" style="color:#059669;">--</div>
-                            <div style="font-size:10.5px; color:#047857;">kcal prescritas</div>
+                            <div style="font-size:10.5px; color:#047857;">kcal / día</div>
                         </div>
                     </div>
 
                     <!-- Macro Cards -->
                     <div style="display:flex; flex-direction:column; gap:12px;">
-                        <div style="background:#EFF6FF; border-left:4px solid #3B82F6; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#EFF6FF; border-left:1px solid #3B82F6; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <strong style="color:#1E40AF;">🥩 Proteínas</strong>
+                                <strong style="color:#1E40AF;">Proteínas</strong>
                                 <div style="font-size:12px; color:#3B82F6;" id="res-prot-info">-- g/kg &bull; --% VCT</div>
                             </div>
-                            <div style="font-family:'Rubik', sans-serif; font-size:22px; font-weight:700; color:#1E40AF;" id="res-prot-val">-- g</div>
+                            <div style="font-family:'Barlow Condensed', 'Barlow', sans-serif; font-size:22px; font-weight:700; color:#1E40AF;" id="res-prot-val">-- g</div>
                         </div>
 
-                        <div style="background:#ECFDF5; border-left:4px solid #10B981; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#ECFDF5; border-left:1px solid #10B981; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <strong style="color:#065F46;">🍚 Carbohidratos (ACSM/IOC)</strong>
+                                <strong style="color:#065F46;">Hidratos de carbono</strong>
                                 <div style="font-size:12px; color:#10B981;" id="res-carbs-info">-- g/kg &bull; --% VCT</div>
                             </div>
-                            <div style="font-family:'Rubik', sans-serif; font-size:22px; font-weight:700; color:#065F46;" id="res-carbs-val">-- g</div>
+                            <div style="font-family:'Barlow Condensed', 'Barlow', sans-serif; font-size:22px; font-weight:700; color:#065F46;" id="res-carbs-val">-- g</div>
                         </div>
 
-                        <div style="background:#FFFBEB; border-left:4px solid #F59E0B; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#FFFBEB; border-left:1px solid #F59E0B; padding:12px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <strong style="color:#92400E;">🥑 Grasas Saludables</strong>
-                                <div style="font-size:12px; color:#D97706;" id="res-fat-info">Saturadas < 7-8% VCT</div>
+                                <strong style="color:#92400E;">Grasas</strong>
+                                <div style="font-size:12px; color:#D97706;" id="res-fat-info">Saturadas < 7-8%</div>
                             </div>
-                            <div style="font-family:'Rubik', sans-serif; font-size:22px; font-weight:700; color:#92400E;" id="res-fat-val">-- g</div>
+                            <div style="font-family:'Barlow Condensed', 'Barlow', sans-serif; font-size:22px; font-weight:700; color:#92400E;" id="res-fat-val">-- g</div>
                         </div>
                     </div>
                 </div>
@@ -910,22 +982,24 @@
             <div class="card">
                 <div class="card-header-flex">
                     <div>
-                        <h2 class="card-title">🥗 Patrón Nutricional Semanal de 7 Días</h2>
-                        <p style="font-size:12px; color:#64748B;">Cumple criterios estrictos ANyD: 4 legumbres, 0 ultraprocesados, recetas express de supermercado.</p>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span> Propuesta de menú semanal (7 días)</h2>
+                        <p style="font-size:12px; color:#64748B;">Criterios ANyD: legumbres 4 veces por semana, sin ultraprocesados y platos rápidos.</p>
                     </div>
-                    <div style="display:flex; gap:10px;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button type="button" class="btn-anyd btn-success" onclick="generateSmartMenuForAthlete()">
-                            ⚡ Generar Menú Inteligente (1 Clic)
+                            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                            Generar menú semanal
                         </button>
                         <a href="/patrones-nutricionales" target="_blank" class="btn-anyd btn-outline">
-                            🥗 Abrir Patrones Nutricionales
+                            <span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+                            Abrir editor completo
                         </a>
                     </div>
                 </div>
 
                 <div id="diet-preview-container" style="background:#F8FAFC; border:1px solid var(--anyd-border); border-radius:8px; padding:18px;">
                     <p style="text-align:center; color:#94A3B8; padding:30px;">
-                        Pulsa en <strong>⚡ Generar Menú Inteligente</strong> para componer un patrón semanal periodizado basado en las 1.340 recetas maestras de Dietowin ajustado a las necesidades energéticas de este atleta.
+                        Pulsa en <strong>Generar menú semanal</strong> para crear una propuesta de 7 días ajustada a las calorías de este deportista.
                     </p>
                 </div>
             </div>
@@ -937,24 +1011,24 @@
                 <!-- Formulario Nueva Analítica -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">🩸 Registrar Analítica Sanguínea</h2>
-                        <button type="button" class="btn-anyd" style="background:#8B5CF6;" onclick="saveLabTest()">💾 Guardar Analítica</button>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span> Añadir analítica</h2>
+                        <button type="button" class="btn-anyd" style="background:#8B5CF6;" onclick="saveLabTest()"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg></span> Guardar analítica</button>
                     </div>
 
                     <div class="grid-2" style="margin-bottom:12px;">
                         <div class="form-group">
-                            <label>Fecha de la Analítica</label>
+                            <label>Fecha</label>
                             <input type="date" id="lab-date" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label>Laboratorio / Origen</label>
+                            <label>Laboratorio</label>
                             <input type="text" id="lab-name" class="form-control" placeholder="Ej. Synlab, Quirón, Echevarne...">
                         </div>
                     </div>
 
                     <!-- Bloque 1: Serie Roja y Hierro -->
                     <div style="font-size:12px; font-weight:800; color:#991B1B; background:#FEE2E2; padding:6px 10px; border-radius:4px; margin-bottom:10px;">
-                        🔴 SERIE ROJA Y METABOLISMO DEL HIERRO
+                        SERIE ROJA Y HIERRO
                     </div>
                     <div class="grid-4" style="margin-bottom:14px;">
                         <div class="form-group">
@@ -977,7 +1051,7 @@
 
                     <!-- Bloque 2: Vitaminas y Metabolismo -->
                     <div style="font-size:12px; font-weight:800; color:#92400E; background:#FEF3C7; padding:6px 10px; border-radius:4px; margin-bottom:10px;">
-                        🟡 VITAMINAS, GLUCOSA Y PERFIL LIPÍDICO
+                        VITAMINAS, GLUCOSA Y LÍPIDOS
                     </div>
                     <div class="grid-4" style="margin-bottom:14px;">
                         <div class="form-group">
@@ -1000,7 +1074,7 @@
 
                     <!-- Bloque 3: Hepático, Renal y Daño Muscular -->
                     <div style="font-size:12px; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:6px 10px; border-radius:4px; margin-bottom:10px;">
-                        🔵 HEPÁTICO, RENAL Y DAÑO MUSCULAR
+                        HÍGADO, RIÑÓN Y CARGA MUSCULAR
                     </div>
                     <div class="grid-4" style="margin-bottom:14px;">
                         <div class="form-group">
@@ -1022,25 +1096,25 @@
                     </div>
 
                     <div class="form-group">
-                        <label>🩺 Conclusiones Clínicas de Román</label>
-                        <textarea id="lab-interpretation" class="form-control" placeholder="Valores de serie roja estables. Ferritina adecuada para carga de volumen..."></textarea>
+                        <label>Valoración</label>
+                        <textarea id="lab-interpretation" class="form-control" placeholder="Serie roja estable. Ferritina correcta para el volumen de entreno actual..."></textarea>
                     </div>
 
                     <div class="form-group">
-                        <label>💊 Pautas de Intervención / Suplementación Derivadas</label>
-                        <textarea id="lab-action" class="form-control" placeholder="Mantener pauta de Vitamina D3 4000 UI semanal. Ingesta de vitamina C con legumbres..."></textarea>
+                        <label>Cambios y suplementación</label>
+                        <textarea id="lab-action" class="form-control" placeholder="Mantener vitamina D3 semanal y acompañar legumbres con vitamina C..."></textarea>
                     </div>
                 </div>
 
                 <!-- Visor de Analíticas Guardadas y Semáforos -->
                 <div class="card">
                     <div class="card-header-flex">
-                        <h2 class="card-title">📊 Evaluación Semafórica de Biomarcadores</h2>
-                        <span style="font-size:12px; color:#64748B;">Rangos específicos para deportistas</span>
+                        <h2 class="card-title"><span class="con-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span> Historial de analíticas</h2>
+                        <span style="font-size:12px; color:#64748B;">Valores de referencia deportivos</span>
                     </div>
 
                     <div id="labs-history-list">
-                        <p style="font-size:13px; color:#94A3B8;">No hay analíticas registradas para este atleta aún.</p>
+                        <p style="font-size:13px; color:#94A3B8;">Todavía no hay analíticas guardadas para este deportista.</p>
                     </div>
                 </div>
             </div>
@@ -1102,12 +1176,12 @@
                 const data = await res.json();
                 const container = document.getElementById('today-appointments-container');
                 if (!data.today || data.today.length === 0) {
-                    container.innerHTML = '<span style="font-size:12px; color:#94A3B8;">Sin citas programadas hoy</span>';
+                    container.innerHTML = '<span style="font-size:12px; color:#94A3B8;">Hoy no hay citas</span>';
                     return;
                 }
                 container.innerHTML = data.today.map(app => `
                     <div class="today-pill" onclick="loadAthlete(${app.client_id})">
-                        <span>⏰ ${app.appointment_time}</span>
+                        <span>${app.appointment_time}</span>
                         <strong>${app.client_name}</strong>
                         <span>(${app.modality || 'Presencial'})</span>
                     </div>
@@ -1131,7 +1205,7 @@
                     const res = await fetch(`/api/clinica/athletes?q=${encodeURIComponent(query)}`);
                     const data = await res.json();
                     if (!data.athletes || data.athletes.length === 0) {
-                        dropdown.innerHTML = '<div style="padding:10px 14px; font-size:12px; color:#94A3B8;">No se encontraron atletas</div>';
+                        dropdown.innerHTML = '<div style="padding:10px 14px; font-size:12px; color:#94A3B8;">No hay deportistas con ese nombre</div>';
                         dropdown.style.display = 'block';
                         return;
                     }
@@ -1139,7 +1213,7 @@
                         <div class="search-result-item" onclick="selectAthlete(${a.id}, '${escapeHtml(a.fullname)}')">
                             <div style="font-weight:700; color:#1E293B;">${a.fullname}</div>
                             <div style="font-size:11.5px; color:#64748B;">
-                                ${a.sport_discipline || 'Deporte no especificado'} &bull; ${a.phone || a.email || 'Sin contacto'} &bull; 
+                                ${a.sport_discipline || 'Sin deporte indicado'} &bull; ${a.phone || a.email || 'Sin teléfono ni correo'} &bull; 
                                 <span style="color:#059669; font-weight:700;">${a.bono_info || 'Sin bono activo'}</span>
                             </div>
                         </div>
@@ -1173,8 +1247,8 @@
                 const initials = data.client.fullname.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
                 document.getElementById('athlete-avatar').innerText = initials || 'AT';
                 document.getElementById('athlete-fullname').innerText = data.client.fullname;
-                document.getElementById('athlete-phone').innerText = '📞 ' + (data.client.phone || 'Sin teléfono');
-                document.getElementById('athlete-email').innerText = '✉️ ' + (data.client.email || 'Sin email');
+                document.getElementById('athlete-phone').innerText = data.client.phone || 'Sin teléfono';
+                document.getElementById('athlete-email').innerText = data.client.email || 'Sin email';
                 document.getElementById('athlete-discipline').innerText = 'Deporte: ' + (data.profile.sport_discipline || 'No fijado');
                 document.getElementById('athlete-goal').innerText = 'Objetivo: ' + (data.profile.main_goal || 'Rendimiento');
 
@@ -1239,10 +1313,10 @@
                 // 5. Tab 5: Analíticas
                 renderLabsHistory(data.lab_tests || []);
 
-                showToast(`Expediente cargado: ${data.client.fullname}`);
+                showToast(`Ficha cargada: ${data.client.fullname}`);
             } catch(e) {
-                console.error("Error al cargar 360 del atleta:", e);
-                alert("Error cargando los datos del atleta.");
+                console.error("Error al cargar ficha del deportista:", e);
+                alert("No se pudo cargar la ficha del deportista.");
             }
         }
 
@@ -1251,13 +1325,13 @@
             const container = document.getElementById('soap-history-list');
             document.getElementById('soap-count-badge').innerText = `${notes.length} consultas`;
             if (notes.length === 0) {
-                container.innerHTML = '<p style="font-size:13px; color:#94A3B8;">No hay notas registradas para este atleta aún.</p>';
+                container.innerHTML = '<p style="font-size:13px; color:#94A3B8;">Todavía no hay notas para este deportista.</p>';
                 return;
             }
             container.innerHTML = notes.map(n => `
                 <div class="soap-entry">
                     <div class="soap-header">
-                        <strong style="color:#0F172A; font-size:13.5px;">📅 ${n.session_date} &bull; <span style="color:var(--anyd-blue);">${n.session_type}</span></strong>
+                        <strong style="color:#0F172A; font-size:13.5px;">${n.session_date} &bull; <span style="color:var(--anyd-blue);">${n.session_type}</span></strong>
                     </div>
                     ${n.subjective ? `<p style="font-size:12.5px; margin-bottom:4px;"><strong>S:</strong> ${n.subjective}</p>` : ''}
                     ${n.objective ? `<p style="font-size:12.5px; margin-bottom:4px;"><strong>O:</strong> ${n.objective}</p>` : ''}
@@ -1269,7 +1343,7 @@
 
         // Guardar Ficha Deportiva
         async function saveAthleteProfile() {
-            if (!currentClientId) return alert("Selecciona primero un atleta.");
+            if (!currentClientId) return alert("Elige primero un deportista.");
             const payload = {
                 sport_discipline: document.getElementById('prof-sport').value,
                 competition_level: document.getElementById('prof-level').value,
@@ -1289,14 +1363,14 @@
             });
             const data = await res.json();
             if (data.success) {
-                showToast("Ficha del deportista guardada correctamente.");
+                showToast("Ficha del deportista guardada.");
                 loadAthlete(currentClientId);
             }
         }
 
         // Guardar Nota SOAP
         async function saveSoapNote() {
-            if (!currentClientId) return alert("Selecciona primero un atleta.");
+            if (!currentClientId) return alert("Elige primero un deportista.");
             const payload = {
                 session_date: document.getElementById('soap-date').value,
                 session_type: document.getElementById('soap-type').value,
@@ -1312,7 +1386,7 @@
             });
             const data = await res.json();
             if (data.success) {
-                showToast("Consulta clínica guardada.");
+                showToast("Nota de consulta guardada.");
                 // Limpiar campos
                 document.getElementById('soap-s').value = '';
                 document.getElementById('soap-o').value = '';
@@ -1406,7 +1480,7 @@
 
         // Guardar Medición Tanita Manual
         async function saveManualTanita() {
-            if (!currentClientId) return alert("Selecciona primero un atleta.");
+            if (!currentClientId) return alert("Elige primero un deportista.");
             const payload = {
                 client_name: document.getElementById('athlete-fullname').innerText,
                 weight: parseFloat(document.getElementById('new-tanita-weight').value || 70),
@@ -1423,7 +1497,7 @@
             });
             const data = await res.json();
             if (data.success) {
-                showToast("Medición de Tanita registrada con éxito.");
+                showToast("Pesaje guardado.");
                 loadAthlete(currentClientId);
             }
         }
@@ -1482,7 +1556,7 @@
         async function generateSmartMenuForAthlete() {
             const targetKcal = parseFloat(document.getElementById('res-target-kcal').innerText) || 2400;
             const container = document.getElementById('diet-preview-container');
-            container.innerHTML = '<p style="text-align:center; padding:30px; font-weight:700; color:var(--anyd-blue);">⏳ Generando menú semanal ANyD con las 1.340 recetas maestras de Dietowin...</p>';
+            container.innerHTML = '<p style="text-align:center; padding:30px; font-weight:700; color:var(--anyd-blue);">Preparando propuesta de menú semanal...</p>';
 
             try {
                 const res = await fetch('/api/diet/generate-smart-week', {
@@ -1497,11 +1571,11 @@
                 if (data.week_plan) {
                     renderWeekPlanPreview(data.week_plan);
                 } else {
-                    container.innerHTML = '<p style="color:#EF4444;">Error al componer el menú semanal.</p>';
+                    container.innerHTML = '<p style="color:#EF4444;">No se pudo generar el menú semanal.</p>';
                 }
             } catch(e) {
                 console.error("Error generando menú:", e);
-                container.innerHTML = '<p style="color:#EF4444;">Error de conexión con el motor Dietowin.</p>';
+                container.innerHTML = '<p style="color:#EF4444;">Error de conexión al generar el menú.</p>';
             }
         }
 
@@ -1523,9 +1597,9 @@
             };
 
             container.innerHTML = `
-                <div style="background:#DEF7EC; border:1px solid #BCF0DA; border-radius:6px; padding:10px 14px; margin-bottom:16px; font-size:12.5px; color:#03543F; display:flex; justify-content:space-between; align-items:center;">
-                    <span>✓ <strong>Menú Periodizado Generado:</strong> Mínimo 4 legumbres semanales, omega-3 y cereales 100% integrales con recetas reales de Dietowin.</span>
-                    <button class="btn-anyd btn-success" style="font-size:11px;" onclick="showToast('Menú guardado en la ficha del atleta.')">💾 Asignar Menú al Atleta</button>
+                <div style="background:#DEF7EC; border:1px solid #BCF0DA; border-radius:6px; padding:10px 14px; margin-bottom:16px; font-size:12.5px; color:#03543F; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span><strong>Menú semanal listo:</strong> con legumbres 4 veces por semana, pescado azul y cereales integrales.</span>
+                    <button class="btn-anyd btn-success" style="font-size:11px;" onclick="showToast('Menú guardado en la ficha del deportista.')">Asignar al deportista</button>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
                     ${days.map(d => {
@@ -1541,12 +1615,12 @@
                                 <div style="font-size:11px; color:#64748B; margin-bottom:8px; background:#F1F5F9; padding:4px 6px; border-radius:4px;">
                                     P: ${sum.proteina_g || 0}g &bull; C: ${sum.carbohidratos_g || 0}g &bull; G: ${sum.grasa_g || 0}g
                                 </div>
-                                ${formatMeal(meals.desayuno, '🌅 Desayuno')}
-                                ${formatMeal(meals.media_manana, '🥪 Media Mañana')}
-                                ${formatMeal(meals.comida_primer_plato, '🍲 Comida (1º Plato)')}
-                                ${formatMeal(meals.comida_segundo_plato, '🍗 Comida (2º Plato)')}
-                                ${formatMeal(meals.merienda, '☕ Merienda')}
-                                ${formatMeal(meals.cena, '🥗 Cena')}
+                                ${formatMeal(meals.desayuno, 'Desayuno')}
+                                ${formatMeal(meals.media_manana, 'Media Mañana')}
+                                ${formatMeal(meals.comida_primer_plato, 'Comida (1º Plato)')}
+                                ${formatMeal(meals.comida_segundo_plato, 'Comida (2º Plato)')}
+                                ${formatMeal(meals.merienda, 'Merienda')}
+                                ${formatMeal(meals.cena, 'Cena')}
                             </div>
                         `;
                     }).join('')}
@@ -1556,7 +1630,7 @@
 
         // Tab 5: Analíticas y Biomarcadores
         async function saveLabTest() {
-            if (!currentClientId) return alert("Selecciona primero un atleta.");
+            if (!currentClientId) return alert("Elige primero un deportista.");
             const payload = {
                 test_date: document.getElementById('lab-date').value,
                 lab_name: document.getElementById('lab-name').value,
@@ -1582,7 +1656,7 @@
             });
             const data = await res.json();
             if (data.success) {
-                showToast("Analítica registrada con éxito.");
+                showToast("Analítica guardada.");
                 loadAthlete(currentClientId);
             }
         }
@@ -1590,7 +1664,7 @@
         function renderLabsHistory(labs) {
             const container = document.getElementById('labs-history-list');
             if (!labs || labs.length === 0) {
-                container.innerHTML = '<p style="font-size:13px; color:#94A3B8;">No hay analíticas registradas para este atleta aún.</p>';
+                container.innerHTML = '<p style="font-size:13px; color:#94A3B8;">Todavía no hay analíticas guardadas para este deportista.</p>';
                 return;
             }
 
@@ -1600,7 +1674,7 @@
                 return `
                     <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:16px; margin-bottom:16px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:8px; margin-bottom:12px;">
-                            <strong style="color:#0F172A; font-size:14px;">📅 Analítica: ${lab.test_date} &bull; <span style="color:#64748B;">${lab.lab_name}</span></strong>
+                            <strong style="color:#0F172A; font-size:14px;">Analítica: ${lab.test_date} &bull; <span style="color:#64748B;">${lab.lab_name}</span></strong>
                             <span style="font-size:11px; color:#64748B;">${bioKeys.length} marcadores evaluados</span>
                         </div>
 
@@ -1628,14 +1702,14 @@
                         </div>
 
                         ${lab.clinical_interpretation ? `
-                            <div style="background:#EFF6FF; border-left:3px solid #3B82F6; padding:8px 12px; font-size:12px; margin-bottom:6px;">
-                                <strong>🩺 Interpretación:</strong> ${lab.clinical_interpretation}
+                            <div style="background:#EFF6FF; border-left:1px solid #3B82F6; padding:8px 12px; font-size:12px; margin-bottom:6px;">
+                                <strong>Interpretación:</strong> ${lab.clinical_interpretation}
                             </div>
                         ` : ''}
 
                         ${lab.action_plan ? `
-                            <div style="background:#ECFDF5; border-left:3px solid #10B981; padding:8px 12px; font-size:12px;">
-                                <strong>💊 Pauta / Suplementación:</strong> ${lab.action_plan}
+                            <div style="background:#ECFDF5; border-left:1px solid #10B981; padding:8px 12px; font-size:12px;">
+                                <strong>Pauta / Suplementación:</strong> ${lab.action_plan}
                             </div>
                         ` : ''}
                     </div>

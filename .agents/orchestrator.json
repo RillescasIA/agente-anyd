@@ -1,0 +1,148 @@
+{
+  "version": "2026.1",
+  "project": "Agente ANyD",
+  "mode_default": "local_sandbox",
+  "shared_truth": {
+    "db": "anyd_booking.db",
+    "design_system": "static/anyd-lovable.css",
+    "css_version": "20261226-m1",
+    "nav_partial": "templates/_lovable_nav.html",
+    "design_doc": "DESIGN_SYSTEM.md",
+    "server_url": "http://127.0.0.1:8000",
+    "python": "C:\\Users\\Roman\\AppData\\Local\\Programs\\Python\\Python315-arm64\\python.exe"
+  },
+  "model_policy": {
+    "flash_lite": ["cli_status", "db_query", "smoke_test", "syntax_check", "playwright_capture"],
+    "flash": ["template_ui", "crud_endpoint", "css_tokens", "docs_update", "single_domain_fix"],
+    "pro": ["cross_domain_contract", "bono_reconciliation", "clinical_rules", "main_py_extraction", "security_auth"]
+  },
+  "guardrails": {
+    "single_table_owner": true,
+    "excel_read_only_default": true,
+    "live_email_default": false,
+    "local_only_default": true,
+    "forbid_git_files": ["*.db", "config.json", "*.xlsx", "backups/"],
+    "protected_templates": ["templates/anamnesis.html", "templates/informe_evolutivo.html"],
+    "max_domains_per_turn": 1,
+    "require_smoke_test_before_close": true,
+    "mobile_qa_gate": {
+      "enabled": true,
+      "viewports": ["1280x800", "390x844", "360x800"],
+      "themes": ["light", "dark"],
+      "require_zero_overflow": true,
+      "require_zero_console_errors": true,
+      "pwa_assets": ["/manifest.json", "/sw.js"]
+    }
+  },
+  "contracts": [
+    {
+      "from": "reservas",
+      "to": "bonos",
+      "via": "bono_sync_engine.consume_session_for_direct_booking / reconcile_appointments_to_bonos",
+      "rule": "No descontar sesion antes de dia+hora (is_appointment_elapsed), salvo Completada."
+    },
+    {
+      "from": "reservas",
+      "to": "clinica",
+      "via": "/api/client-details",
+      "rule": "clients es propiedad exclusiva de clinica."
+    },
+    {
+      "from": "tanita",
+      "to": ["clinica", "patrones"],
+      "via": "tanita_measurements (RO) / /api/diet/latest-tanita/{client}",
+      "rule": "FFM y BMR Cunningham se calculan solo en tanita_receiver.py."
+    },
+    {
+      "from": "clinica",
+      "to": "patrones",
+      "via": "/api/diet/athlete-auto-parameters",
+      "rule": "Perfil deportivo, alergias y objetivo fluyen en solo lectura hacia el generador."
+    },
+    {
+      "from": "copiloto",
+      "to": "all",
+      "via": "read-only APIs/SQL",
+      "rule": "Cero mutaciones sin confirmacion explicita."
+    }
+  ],
+  "agents": {
+    "bonos": {
+      "dir": "gestion_bonos",
+      "doc": "gestion_bonos/AGENTS.md",
+      "cli": "gestion_bonos/bono_cli.py",
+      "smoke": "gestion_bonos/smoke_test.py",
+      "routes": ["701-708", "1944-2261", "2333-2368", "2725-3612", "3675-3762"],
+      "tables_write": ["bonos", "bono_beneficiaries", "imap_processed_orders", "order_notifications", "finance_movements", "nutri_rates", "room_rental_settings"],
+      "modules": ["bono_sync_engine.py", "excel_manager.py", "email_order_scanner.py"],
+      "templates": ["templates/bonos.html"],
+      "default_model": "flash"
+    },
+    "reservas": {
+      "dir": "gestion_reservas",
+      "doc": "gestion_reservas/AGENTS.md",
+      "cli": "gestion_reservas/reservas_cli.py",
+      "smoke": "gestion_reservas/smoke_test.py",
+      "routes": ["671-700", "709-1527", "1781-1943", "2262-2332", "2369-2724", "3792-3818", "4273-4463"],
+      "tables_write": ["appointments", "holidays", "booking_schedules"],
+      "modules": ["schedule_manager.py", "holidays_manager.py", "sync_reservio_feed.py", "email_service.py", "whatsapp_service.py", "scheduler.py"],
+      "templates": ["templates/admin.html", "templates/reservar.html"],
+      "default_model": "flash"
+    },
+    "clinica": {
+      "dir": "gestion_clinica",
+      "doc": "gestion_clinica/AGENTS.md",
+      "cli": "gestion_clinica/clinica_cli.py",
+      "smoke": "gestion_clinica/smoke_test.py",
+      "routes": ["1528-1780", "3819-3899", "4114-4134", "4464-4737", "5255-5361"],
+      "tables_write": ["clients", "athlete_profiles", "clinical_notes", "lab_tests", "rgpd_consents"],
+      "modules": ["clinical_manager.py", "consultation_manager.py", "crm_manager.py", "drive_manager.py"],
+      "templates": ["templates/consulta.html", "templates/nuevo_paciente.html", "templates/evolutivo.html", "templates/anamnesis.html", "templates/informe_evolutivo.html"],
+      "default_model": "flash"
+    },
+    "patrones": {
+      "dir": "gestion_patrones",
+      "doc": "gestion_patrones/AGENTS.md",
+      "cli": "gestion_patrones/patrones_cli.py",
+      "smoke": "gestion_patrones/smoke_test.py",
+      "routes": ["4738-5254"],
+      "tables_write": ["diet_foods", "diet_recipes", "diet_plans"],
+      "modules": ["diet_manager.py", "dossier_pdf_generator.py", "dietowin_scanner.py", "training_parser.py", "auto_dietowin_crawler.py"],
+      "templates": ["templates/dietas.html"],
+      "default_model": "pro"
+    },
+    "tanita": {
+      "dir": "gestion_tanita",
+      "doc": "gestion_tanita/AGENTS.md",
+      "cli": "gestion_tanita/tanita_cli.py",
+      "smoke": "gestion_tanita/smoke_test.py",
+      "routes": ["3900-4113"],
+      "tables_write": ["tanita_measurements"],
+      "modules": ["tanita_receiver.py", "tanita_bridge.py"],
+      "templates": ["templates/tanita.html"],
+      "default_model": "flash"
+    },
+    "copiloto": {
+      "dir": "gestion_copiloto",
+      "doc": "gestion_copiloto/AGENTS.md",
+      "cli": "gestion_copiloto/copiloto_cli.py",
+      "smoke": "gestion_copiloto/smoke_test.py",
+      "routes": ["489-529", "3763-3791", "4135-4272"],
+      "tables_write": [],
+      "modules": ["ai_copilot.py", "sports_assistant.py", "clinical_skills.py", "crm_analytics_agent.py", "analytics_manager.py"],
+      "templates": ["templates/index.html", "templates/agente.html"],
+      "default_model": "flash"
+    },
+    "plataforma": {
+      "dir": "gestion_plataforma",
+      "doc": "gestion_plataforma/AGENTS.md",
+      "cli": "gestion_plataforma/plat_cli.py",
+      "smoke": "gestion_plataforma/smoke_test.py",
+      "routes": ["530-670", "3613-3674"],
+      "tables_write": [],
+      "modules": ["auth_manager.py", "security_shield.py", "run_staging.py", "setup_staging_data.py"],
+      "templates": ["templates/login.html", "templates/_lovable_nav.html", "static/anyd-lovable.css", "DESIGN_SYSTEM.md"],
+      "default_model": "flash"
+    }
+  }
+}

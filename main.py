@@ -101,7 +101,9 @@ PUBLIC_EXACT_PATHS = {
     "/reservar",
     "/calendar.ics",
     "/calendar/sync.ics",
-    "/favicon.ico"
+    "/favicon.ico",
+    "/manifest.json",
+    "/sw.js",
 }
 
 PUBLIC_PREFIXES = (
@@ -522,6 +524,26 @@ def api_dashboard_stats():
         "today_appointments_count": today_appointments,
         "tanita": tanita_status
     }
+
+# ==========================================
+# RUTAS PWA (MANIFEST Y SERVICE WORKER)
+# ==========================================
+
+@app.get("/manifest.json", include_in_schema=False)
+def pwa_manifest():
+    return FileResponse(
+        os.path.join(BASE_DIR, "static", "manifest.json"),
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+@app.get("/sw.js", include_in_schema=False)
+def pwa_service_worker():
+    return FileResponse(
+        os.path.join(BASE_DIR, "static", "sw.js"),
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
 
 # ==========================================
 # RUTAS DE AUTENTICACIÓN Y ACCESO SEGURO
@@ -2555,7 +2577,7 @@ def notify_appointment_client(appt_id: int, req: NotifyAppointmentRequest):
         SELECT a.id, a.client_id, a.client_name,
                COALESCE(NULLIF(TRIM(a.client_email), ''), c.email, '') as client_email,
                COALESCE(NULLIF(TRIM(a.client_phone), ''), c.phone, '') as client_phone,
-               a.appointment_date, a.appointment_time, a.duration_minutes, a.service, a.modality
+               a.appointment_date, a.appointment_time, a.duration_minutes, a.service, a.modality, a.created_at
         FROM appointments a
         LEFT JOIN clients c ON a.client_id = c.id
         WHERE a.id = ?
@@ -2609,6 +2631,7 @@ def notify_appointment_client(appt_id: int, req: NotifyAppointmentRequest):
         action=req.action or "confirm",
         appt_id=appt_id,
         force_live=True,
+        booked_at=row["created_at"] or "",
     )
     if ok:
         return {"success": True, "message": f"Correo enviado a {to_email} (con invite.ics adjunto)."}
@@ -2621,6 +2644,13 @@ class WhatsAppConfigRequest(BaseModel):
     whatsapp_access_token: Optional[str] = None
     whatsapp_template_name: str = "confirmacion_cita_anyd"
     whatsapp_template_lang: str = "es"
+    whatsapp_official_phone: str = "34625541513"
+    whatsapp_test_phone: str = "34616976729"
+
+
+class WhatsAppTestRequest(BaseModel):
+    to_phone: Optional[str] = None
+    use_hello_world: bool = True
 
 
 @app.get("/api/config/whatsapp")
@@ -2635,6 +2665,8 @@ def get_whatsapp_config():
         "token_preview": (tok[:6] + "..." + tok[-4:]) if len(tok) > 12 else ("***" if tok else ""),
         "whatsapp_template_name": cfg.get("whatsapp_template_name") or "confirmacion_cita_anyd",
         "whatsapp_template_lang": cfg.get("whatsapp_template_lang") or "es",
+        "whatsapp_official_phone": cfg.get("whatsapp_official_phone") or "34625541513",
+        "whatsapp_test_phone": cfg.get("whatsapp_test_phone") or "34616976729",
     }
 
 
@@ -2645,6 +2677,8 @@ def update_whatsapp_config(req: WhatsAppConfigRequest):
         "whatsapp_phone_number_id": req.whatsapp_phone_number_id.strip(),
         "whatsapp_template_name": req.whatsapp_template_name.strip() or "confirmacion_cita_anyd",
         "whatsapp_template_lang": req.whatsapp_template_lang.strip() or "es",
+        "whatsapp_official_phone": req.whatsapp_official_phone.strip() or "34625541513",
+        "whatsapp_test_phone": req.whatsapp_test_phone.strip() or "34616976729",
     }
     if req.whatsapp_access_token is not None and req.whatsapp_access_token.strip():
         updates["whatsapp_access_token"] = req.whatsapp_access_token.strip()
@@ -2652,8 +2686,23 @@ def update_whatsapp_config(req: WhatsAppConfigRequest):
     return {
         "success": True,
         "whatsapp_configured": whatsapp_service.is_whatsapp_configured(saved),
+        "whatsapp_official_phone": saved.get("whatsapp_official_phone") or "34625541513",
+        "whatsapp_test_phone": saved.get("whatsapp_test_phone") or "34616976729",
         "message": "Configuración de WhatsApp Cloud API guardada.",
     }
+
+
+@app.post("/api/config/whatsapp/verify")
+def verify_whatsapp_api():
+    return whatsapp_service.verify_whatsapp_connection()
+
+
+@app.post("/api/config/whatsapp/test-send")
+def test_send_whatsapp_api(req: WhatsAppTestRequest):
+    return whatsapp_service.send_whatsapp_test_message(
+        to_phone=req.to_phone,
+        use_hello_world=req.use_hello_world,
+    )
 
 class BulkDurationRequest(BaseModel):
     duration_minutes: int = 30

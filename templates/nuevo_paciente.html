@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nuevo Paciente · Flujo Clínico Dietowin 360° | ANyD Nutricionistas</title>
-    <!-- Tipografías corporativas anyd.es -->
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Alta de deportista | ANyD Nutricionistas</title>
+    <!-- Tipografías corporativas anyd.es -->
     <style>
         :root {
             --anyd-blue: #0086cd;
@@ -29,7 +36,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--anyd-gray-text);
             background-color: var(--anyd-bg-light);
             line-height: 1.5;
@@ -109,7 +116,7 @@
             gap: 16px;
         }
         .flow-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 22px;
             font-weight: 800;
             display: flex;
@@ -222,7 +229,7 @@
             box-shadow: var(--anyd-shadow);
         }
         .card-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 16px;
             font-weight: 800;
             color: var(--anyd-slate);
@@ -258,7 +265,7 @@
             width: 100%;
             padding: 9px 12px;
             font-size: 13.5px;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             border: 1.5px solid #CBD5E1;
             border-radius: 6px;
             background: white;
@@ -365,7 +372,7 @@
             padding: 6px 8px;
             font-size: 11px;
             font-weight: 700;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -434,7 +441,7 @@
             justify-content: center;
             gap: 8px;
             padding: 10px 18px;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 700;
             border-radius: 6px;
@@ -488,7 +495,7 @@
             letter-spacing: 0.5px;
         }
         .metric-value {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 24px;
             font-weight: 800;
             color: var(--anyd-slate);
@@ -544,7 +551,7 @@
             margin-bottom: 8px;
         }
         .meal-slot-name {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 800;
             color: var(--anyd-slate);
@@ -564,7 +571,7 @@
             background: #F8FAFC;
             padding: 8px 10px;
             border-radius: 6px;
-            border-left: 3px solid var(--anyd-blue);
+            border-left: 1px solid var(--anyd-blue);
             line-height: 1.4;
         }
 
@@ -636,7 +643,7 @@
             border-radius: 10px;
         }
         .bono-name {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 800;
             color: #0F172A;
@@ -654,9 +661,137 @@
             line-height: 1.2;
         }
 
+        /* MOBILE-ONLY 4-STEP WIZARD (<=768px; desktop >=1024px untouched) */
+        .np-mob-progress,
+        .np-mob-sticky-bar {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            body.lv-page-alta {
+                padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            body.lv-page-alta canvas {
+                touch-action: none;
+                max-width: 100%;
+            }
+            body.lv-page-alta.np-mob-wizard-on .stepper-container,
+            body.lv-page-alta.np-mob-wizard-on .wizard-footer {
+                display: none !important;
+            }
+            .flow-header {
+                padding: 16px 14px;
+            }
+            .workspace {
+                margin: 14px auto;
+                padding: 0 12px 24px;
+            }
+            .card {
+                padding: 16px 14px;
+                margin-bottom: 14px;
+            }
+            .np-mob-progress {
+                display: block;
+                background: var(--lv-surface, #ffffff);
+                border-bottom: 1px solid var(--lv-border, #e2e8f0);
+                padding: 10px 14px;
+                position: sticky;
+                top: 52px;
+                z-index: 80;
+            }
+            .np-mob-progress.is-hidden {
+                display: none !important;
+            }
+            .np-mob-progress-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 8px;
+                font-size: 12.5px;
+                font-weight: 700;
+                color: var(--lv-ink, #0f172a);
+            }
+            .np-mob-progress-count {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--lv-brand-vivid, #0686cc);
+                white-space: nowrap;
+            }
+            .np-mob-segs {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            .np-mob-seg {
+                height: 4px;
+                border-radius: 2px;
+                background: var(--lv-bento, #e2e8f0);
+                transition: background 0.15s;
+            }
+            .np-mob-seg.done {
+                background: #10b981;
+            }
+            .np-mob-seg.active {
+                background: var(--lv-brand-vivid, #0686cc);
+            }
+            body.lv-page-alta.np-mob-wizard-on .wizard-step:not(#step-content-6) {
+                display: block !important;
+            }
+            body.lv-page-alta.np-mob-wizard-on [data-np-step] {
+                display: none !important;
+            }
+            body.lv-page-alta.np-mob-wizard-on [data-np-step].np-mob-active {
+                display: block !important;
+            }
+            .np-mob-sticky-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+                z-index: 90;
+                background: var(--lv-surface, #ffffff);
+                border-top: 1px solid var(--lv-border-strong, #cbd5e1);
+                padding: 8px 12px;
+            }
+            .np-mob-sticky-bar.is-hidden {
+                display: none !important;
+            }
+            .np-mob-sticky-bar .btn-anyd {
+                min-height: 44px;
+                flex: 1 1 0;
+                justify-content: center;
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            .np-ea-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .np-day-summary {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 8px;
+                padding: 12px 14px !important;
+            }
+            .np-day-macros {
+                flex-wrap: wrap;
+                gap: 8px 14px !important;
+            }
+        }
+
     </style>
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-alta">
+{% set active_nav = 'pacientes' %}
+{% include '_lovable_nav.html' %}
+<div class="lv-subbar"><div class="lv-subbar-title"><h1>Alta de deportista</h1><span class="lv-subbar-meta">Registro guiado ANyD</span></div><div class="lv-subbar-actions"><a href="/consulta" class="lv-subbar-btn">Volver a deportistas</a></div></div>
+
 
     <!-- 1. TOPBAR CORPORATIVA -->
     <header class="topbar">
@@ -670,25 +805,25 @@
             </a>
             <ul class="nav-links">
                 <li class="nav-item">
-                    <a href="/admin">📅 Agenda & Citas</a>
+                    <a href="/admin">Agenda</a>
                 </li>
                 <li class="nav-item active">
-                    <a href="/consulta">👥 Pacientes & Consulta 360°</a>
+                    <a href="/consulta">Deportistas</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/patrones-nutricionales">🥗 Patrones Nutricionales</a>
+                    <a href="/patrones-nutricionales">Menús semanales</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/admin?tab=past">🎟️ Bonos & Finanzas</a>
+                    <a href="/admin?tab=past">Bonos y pagos</a>
                 </li>
             </ul>
         </div>
         <div class="topbar-right">
-            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Ver Portal de Reservas">
-                🌐 Reservas ↗
+            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Abrir web de reservas">
+                Reservas ↗
             </a>
-            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir Agente Copiloto">
-                🤖 Copiloto IA ⧉
+            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir asistente ANyD">
+                Asistente ANyD ⧉
             </a>
             <div class="profile-chip">
                 <div class="avatar-circle">R</div>
@@ -696,8 +831,8 @@
                     <strong>Román Illescas</strong> &bull; <span style="color:#64748B;">Col. MAD00274</span>
                 </div>
             </div>
-            <a href="/logout" title="Cerrar sesión segura" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
-                <span>🚪</span> Salir
+            <a href="/logout" title="Cerrar sesión" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
+                Salir
             </a>
         </div>
     </header>
@@ -707,16 +842,16 @@
         <div class="flow-header-content">
             <div>
                 <h1 class="flow-title">
-                    <span>👤</span> Alta de Nuevo Paciente & Flujo Dietowin 360°
+                    Alta de deportista
                 </h1>
                 <p class="flow-subtitle">
-                    Protocolo oficial ANyD: Anamnesis ➔ Bioimpedancia Tanita MC-580 ➔ Cunningham (1980/1991) ➔ Periodización ACSM/ISSN ➔ Patrón 7 Días ➔ Dossier 20 Páginas en Google Drive.
+                    De la recogida de datos y la Tanita MC-580 hasta el menú de 7 días y el dossier en PDF.
                 </p>
             </div>
             <div style="display:flex; gap:10px; align-items:center;">
-                <span class="flow-badge">⚡ Protocolo Oficial Evidencia Grado I</span>
+                <span class="flow-badge">Criterios clínicos ANyD</span>
                 <button type="button" onclick="loadDemoAthlete()" class="btn-anyd btn-outline" style="font-size:11px; padding:6px 12px; background:rgba(255,255,255,0.1); color:white; border-color:rgba(255,255,255,0.3);">
-                    🧪 Cargar Deportista de Prueba
+                    Rellenar ejemplo
                 </button>
             </div>
         </div>
@@ -727,7 +862,7 @@
         <div class="stepper">
             <div class="step-item active" id="step-btn-1" onclick="goToStep(1)">
                 <div class="step-bubble">1</div>
-                <span class="step-label">1. Compra de Bono</span>
+                <span class="step-label">1. Bono y datos</span>
             </div>
             <div class="step-item" id="step-btn-2" onclick="goToStep(2)">
                 <div class="step-bubble">2</div>
@@ -735,22 +870,36 @@
             </div>
             <div class="step-item" id="step-btn-3" onclick="goToStep(3)">
                 <div class="step-bubble">3</div>
-                <span class="step-label">Cunningham</span>
+                <span class="step-label">Calorías</span>
             </div>
             <div class="step-item" id="step-btn-4" onclick="goToStep(4)">
                 <div class="step-bubble">4</div>
-                <span class="step-label">Macronutrientes</span>
+                <span class="step-label">Macros</span>
             </div>
             <div class="step-item" id="step-btn-5" onclick="goToStep(5)">
                 <div class="step-bubble">5</div>
-                <span class="step-label">Patrón Dietowin</span>
+                <span class="step-label">Menú 7 días</span>
             </div>
             <div class="step-item" id="step-btn-6" onclick="goToStep(6)">
                 <div class="step-bubble">6</div>
-                <span class="step-label">Dossier & Drive</span>
+                <span class="step-label">Dossier y Drive</span>
             </div>
         </div>
     </nav>
+
+    <!-- BARRA DE PROGRESO MÓVIL 4 PASOS (<=768px) -->
+    <div id="np-mob-progress" class="np-mob-progress" aria-label="Progreso de alta">
+        <div class="np-mob-progress-head">
+            <span id="np-mob-step-title">Bono y datos personales</span>
+            <span id="np-mob-step-count" class="np-mob-progress-count">Paso 1 de 4</span>
+        </div>
+        <div class="np-mob-segs">
+            <div class="np-mob-seg active" data-seg="1"></div>
+            <div class="np-mob-seg" data-seg="2"></div>
+            <div class="np-mob-seg" data-seg="3"></div>
+            <div class="np-mob-seg" data-seg="4"></div>
+        </div>
+    </div>
 
     <!-- 4. CONTENIDO INTERACTIVO (WIZARD STEPS) -->
     <main class="workspace">
@@ -759,10 +908,10 @@
         <section id="step-content-1" class="wizard-step">
 
             <!-- FASE 1 CORE: COMPRA Y REGISTRO DE BONO (GÉNESIS DEL EXPEDIENTE EN EXCEL) -->
-            <div class="card" style="background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%); border-left: 5px solid var(--anyd-blue); margin-bottom: 20px;">
+            <div class="card np-mob-active" data-np-step="1" style="background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 100%); border-left: 1px solid var(--anyd-blue); margin-bottom: 20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #BAE6FD; padding-bottom:8px;">
                     <h2 class="card-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0; color:#0369A1; font-size:16px;">
-                        🎟️ Fase 1: Compra y Asignación de Bono · Génesis en Excel
+                        1. Bono y datos iniciales
                     </h2>
                     <span style="font-size:11px; background:#0284C7; color:white; font-weight:700; padding:3px 10px; border-radius:12px;">
                         Bonos activos_claude.xlsx
@@ -770,65 +919,65 @@
                 </div>
                 
                 <p style="font-size:12.5px; color:#475569; margin-bottom:14px; line-height:1.5;">
-                    El alta y seguimiento en ANyD Nutricionistas parte siempre de la <strong>compra de un bono</strong>. Al registrarlo, se genera de forma inmediata la fila del deportista en el archivo maestro <code>Bonos activos_claude.xlsx</code> con sus <strong>celdas de consultas en blanco</strong> listas para su sellado.
+                    El alta parte de la compra o asignación de un bono. Al registrarlo, se crea la fila del deportista en <code>Bonos activos_claude.xlsx</code> con sus <strong>consultas listas</strong> para ir marcándolas.
                 </p>
 
                 <!-- Pestañas de Selección de Modo -->
                 <div style="display:flex; gap:10px; margin-bottom:16px;">
                     <button type="button" id="tab-bono-online" class="btn-bono-tab active" onclick="switchBonoMode('online')">
-                        ⚡ Vincular a Bono Comprado Online (WooCommerce / anyd.es)
+                        Vincular bono comprado en la web
                     </button>
                     <button type="button" id="tab-bono-consulta" class="btn-bono-tab" onclick="switchBonoMode('consulta')">
-                        ➕ Registrar Nueva Compra de Bono en Consulta
+                        Registrar nuevo bono en consulta
                     </button>
                 </div>
 
                 <!-- MODO 1: VINCULAR BONO ONLINE RECIENTE -->
                 <div id="box-bono-online">
-                    <label class="form-label" style="color:#0369A1; font-weight:700;">Selecciona un Bono Reciente Pendiente de Iniciar:</label>
+                    <label class="form-label" style="color:#0369A1; font-weight:700;">Elige un bono reciente sin empezar:</label>
                     <div style="display:flex; gap:10px;">
                         <select id="sel-bonos-recientes" class="form-control" onchange="onSelectRecentBono(this.value)">
-                            <option value="">-- Cargando bonos activos... --</option>
+                            <option value="">-- Cargando bonos... --</option>
                         </select>
-                        <button type="button" class="btn-anyd btn-outline" onclick="loadRecentBonos()" title="Recargar lista">🔄</button>
+                        <button type="button" class="btn-anyd btn-outline" onclick="loadRecentBonos()" title="Actualizar lista">Actualizar</button>
                     </div>
                     <div id="bono-online-preview" style="display:none; margin-top:10px; padding:10px 14px; background:#FFFFFF; border:1px solid #BAE6FD; border-radius:8px; font-size:12px; color:#0F172A;"></div>
                 </div>
 
                 <!-- MODO 2: NUEVA COMPRA EN CONSULTA -->
                 <div id="box-bono-consulta" style="display:none;">
-                    <label class="form-label" style="color:#0369A1; font-weight:700;">Tipo de Bono Adquirido:</label>
+                    <label class="form-label" style="color:#0369A1; font-weight:700;">Tipo de bono:</label>
                     <!-- Selector con Tarjetas Visuales de Bonos Reales de ANyD -->
                     <div class="bono-cards-grid">
                         <div class="bono-card active" onclick="selectBonoCard('Deportiva 3', 159, 3, this)">
-                            <div class="bono-badge">3 Celdas</div>
+                            <div class="bono-badge">3 sesiones</div>
                             <div class="bono-name">Deportiva 3</div>
                             <div class="bono-price">159 €</div>
-                            <div class="bono-desc">3 Consultas · Seguimiento</div>
+                            <div class="bono-desc">3 consultas · Seguimiento</div>
                         </div>
                         <div class="bono-card" onclick="selectBonoCard('COMPETICIÓN', 284, 4, this)">
-                            <div class="bono-badge" style="background:#8B5CF6;">4 Celdas</div>
+                            <div class="bono-badge" style="background:#8B5CF6;">4 sesiones</div>
                             <div class="bono-name">COMPETICIÓN</div>
                             <div class="bono-price">284 €</div>
-                            <div class="bono-desc">4 Consultas · Alta Intensidad</div>
+                            <div class="bono-desc">4 consultas · Alta exigencia</div>
                         </div>
                         <div class="bono-card" onclick="selectBonoCard('Deportiva 5', 249, 5, this)">
-                            <div class="bono-badge">5 Celdas</div>
+                            <div class="bono-badge">5 sesiones</div>
                             <div class="bono-name">Deportiva 5</div>
                             <div class="bono-price">249 €</div>
-                            <div class="bono-desc">5 Consultas · Periodización</div>
+                            <div class="bono-desc">5 consultas · Temporada</div>
                         </div>
                         <div class="bono-card" onclick="selectBonoCard('Bono Clínica 5', 244, 5, this)">
-                            <div class="bono-badge" style="background:#10B981;">5 Celdas</div>
+                            <div class="bono-badge" style="background:#10B981;">5 sesiones</div>
                             <div class="bono-name">Bono Clínica 5</div>
                             <div class="bono-price">244 €</div>
-                            <div class="bono-desc">5 Consultas · Patología / Salud</div>
+                            <div class="bono-desc">5 consultas · Salud y digestivo</div>
                         </div>
                         <div class="bono-card" onclick="selectBonoCard('Consulta Suelta', 65, 1, this)">
-                            <div class="bono-badge" style="background:#64748B;">1 Celda</div>
+                            <div class="bono-badge" style="background:#64748B;">1 sesión</div>
                             <div class="bono-name">Consulta Suelta</div>
                             <div class="bono-price">65 €</div>
-                            <div class="bono-desc">1 Sesión Individual / Revisión</div>
+                            <div class="bono-desc">1 consulta o revisión</div>
                         </div>
                     </div>
 
@@ -839,17 +988,17 @@
                             <input type="number" id="p-bono-price" class="form-control" value="159" step="1">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Forma de Pago</label>
+                            <label class="form-label">Forma de pago</label>
                             <select id="p-bono-payment" class="form-control">
-                                <option value="Transferencia">Transferencia Bancaria</option>
-                                <option value="Efectivo">Efectivo en Consulta</option>
-                                <option value="Tarjeta">Datáfono / Tarjeta</option>
-                                <option value="Bizum">Bizum Profesional</option>
-                                <option value="Online">Online (anyd.es / Stripe)</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta / Datáfono</option>
+                                <option value="Bizum">Bizum</option>
+                                <option value="Online">Web (anyd.es)</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Nº Pedido (Serie Consecutiva)</label>
+                            <label class="form-label">N.º de pedido</label>
                             <input type="text" id="p-bono-order-id" class="form-control" placeholder="Automático (ej. 25784)">
                         </div>
                     </div>
@@ -858,55 +1007,54 @@
                 <!-- PREVISUALIZACIÓN DE IMPACTO EN EXCEL -->
                 <div style="margin-top:14px; padding:12px 14px; background:#FFFFFF; border:1px solid #BAE6FD; border-radius:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <div style="font-size:12px; color:#334155;">
-                        📊 <strong>Impacto en Excel:</strong> Se abrirán <strong id="lbl-bono-cells" style="color:#0284C7; font-size:13px;">3 celdas</strong> (<span id="lbl-bono-cols">Consulta 1, Consulta 2, Consulta 3</span>) en <code>Bonos activos_claude.xlsx</code>.
+                        <strong>En Excel:</strong> se crearán <strong id="lbl-bono-cells" style="color:#0284C7; font-size:13px;">3 consultas</strong> (<span id="lbl-bono-cols">Consulta 1, Consulta 2, Consulta 3</span>) en <code>Bonos activos_claude.xlsx</code>.
                     </div>
                     <button type="button" class="btn-anyd btn-outline" style="font-size:11px; padding:6px 12px; border-color:#0284C7; color:#0284C7;" onclick="registrarBonoDirecto()">
-                        💾 Registrar Bono en Excel Ahora
+                        Guardar bono en Excel
                     </button>
                 </div>
             
                 <!-- NAVEGACIÓN RÁPIDA: AGENDAR O IR A FICHA EXISTENTE -->
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; padding-top:12px; border-top:1px dashed #BAE6FD;">
                     <div style="font-size:12px; color:#475569;">
-                        ⚡ <strong>Ruta Clínica:</strong> Si el deportista ya existe en la clínica, puedes ir directo a su ficha; si acaba de comprar el bono, agenda su cita presencial u online.
+                        Si el deportista ya vino antes, puedes abrir su ficha; si acaba de coger bono, puedes darle cita.
                     </div>
                     <div style="display:flex; gap:8px;">
                         <a href="/admin" target="_blank" class="btn-anyd btn-outline" style="font-size:11px; padding:6px 12px; text-decoration:none;">
-                            📅 Agendar Cita (Presencial / Online)
+                            Dar cita
                         </a>
                         <a href="/consulta" class="btn-anyd btn-outline" style="font-size:11px; padding:6px 12px; color:#0369A1; border-color:#0369A1; text-decoration:none;">
-                            🩺 Buscar Deportista en Ficha Clínica 360°
+                            Ir a ficha de deportistas
                         </a>
                     </div>
                 </div>
             </div>
-            <div class="card">
+            <div class="card np-mob-active" data-np-step="1">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #E2E8F0; padding-bottom:10px;">
                     <h2 class="card-title" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
-                        📋 1. Datos Personales y Administrativos del Deportista
+                        2. Datos personales del deportista
                     </h2>
-                    <span style="font-size:11px; color:#64748B; font-weight:600;">Campos obligatorios (*)</span>
+                    <span style="font-size:11px; color:#64748B; font-weight:600;">Obligatorios (*)</span>
                 </div>
 
                 <!-- BLOQUE INTEGRADO: FOTOGRAFÍA CLÍNICA + DATOS PERSONALES -->
                 <div class="patient-info-layout">
                     
                     <!-- RECUADRO PARA FOTO DEL PACIENTE (CÁMARA / WHATSAPP / DRAG & DROP) -->
-                    <div class="patient-photo-card" id="patient-photo-card" onclick="document.getElementById('patient-photo-file-input').click()" title="Haz clic para tomar foto o elegir archivo">
+                    <div class="patient-photo-card" id="patient-photo-card" onclick="document.getElementById('patient-photo-file-input').click()" title="Pulsa para hacer foto o elegir archivo">
                         <div class="photo-preview-box">
                             <div id="photo-placeholder-view" class="photo-placeholder-view">
-                                <span style="font-size:38px; line-height:1;">👤</span>
-                                <span style="font-size:10px; font-weight:700; color:#64748B; margin-top:4px;">FOTO PACIENTE</span>
+                                <span style="font-size:10px; font-weight:700; color:#64748B;">FOTO DEL DEPORTISTA</span>
                             </div>
-                            <img id="patient-photo-img" src="" alt="Foto Paciente" class="photo-preview-img">
-                            <button type="button" id="btn-delete-avatar" onclick="removePatientPhoto(event)" title="Eliminar foto" class="btn-delete-avatar">✕</button>
+                            <img id="patient-photo-img" src="" alt="Foto del deportista" class="photo-preview-img">
+                            <button type="button" id="btn-delete-avatar" onclick="removePatientPhoto(event)" title="Quitar foto" class="btn-delete-avatar">✕</button>
                         </div>
                         <input type="file" id="patient-photo-file-input" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelected(event)">
                         <button type="button" class="btn-camera-trigger" onclick="event.stopPropagation(); document.getElementById('patient-photo-file-input').click()">
-                            📸 Tomar / Subir
+                            Subir foto
                         </button>
                         <div class="photo-paste-tip">
-                            o pega con <strong>Ctrl + V</strong> desde WhatsApp
+                            o pega con <strong>Ctrl + V</strong>
                         </div>
                     </div>
 
@@ -914,33 +1062,33 @@
                     <div style="flex:1; width:100%;">
                         <div class="grid-3">
                             <div class="form-group">
-                                <label class="form-label">Nombre y Apellidos *</label>
+                                <label class="form-label">Nombre y apellidos *</label>
                                 <input type="text" id="p-fullname" class="form-control" placeholder="Ej. Carlos Méndez Soto" required>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Email de Contacto *</label>
+                                <label class="form-label">Correo electrónico *</label>
                                 <input type="email" id="p-email" class="form-control" placeholder="deportista@correo.com">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Teléfono Móvil / WhatsApp *</label>
+                                <label class="form-label">Teléfono / WhatsApp *</label>
                                 <input type="tel" id="p-phone" class="form-control" placeholder="612345678">
                             </div>
                         </div>
 
                         <div class="grid-4" style="margin-top:10px;">
                             <div class="form-group">
-                                <label class="form-label">Fecha de Nacimiento</label>
+                                <label class="form-label">Fecha de nacimiento</label>
                                 <input type="date" id="p-birthdate" class="form-control" onchange="calculateAgeFromBirthdate()">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Edad Calculada</label>
+                                <label class="form-label">Edad</label>
                                 <input type="number" id="p-age" class="form-control" value="30" min="12" max="99">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Sexo Biológico</label>
+                                <label class="form-label">Sexo</label>
                                 <select id="p-gender" class="form-control" onchange="recalculateMetabolism()">
-                                    <option value="M">Hombre (M)</option>
-                                    <option value="F">Mujer (F)</option>
+                                    <option value="M">Hombre</option>
+                                    <option value="F">Mujer</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -952,65 +1100,65 @@
                 </div>
 
                 <div class="form-group" style="margin-top:4px;">
-                    <label class="form-label">Bono Oficial Seleccionado (Sincronizado con Excel)</label>
+                    <label class="form-label">Bono asignado</label>
                     <select id="p-bono-type" class="form-control" onchange="onBonoSelectChange(this.value)">
-                        <option value="Deportiva 3" selected>Deportiva 3 (3 Consultas · 159 € · 3 Celdas en Excel)</option>
-                        <option value="COMPETICIÓN">COMPETICIÓN (4 Consultas · 284 € · 4 Celdas en Excel)</option>
-                        <option value="Deportiva 5">Deportiva 5 (5 Consultas · 249 € · 5 Celdas en Excel)</option>
-                        <option value="Bono Clínica 5">Bono Clínica 5 (5 Consultas · 244 € · 5 Celdas en Excel)</option>
-                        <option value="Consulta Suelta">Consulta Suelta (1 Consulta · 65 € · 1 Celda en Excel)</option>
+                        <option value="Deportiva 3" selected>Deportiva 3 (3 consultas · 159 €)</option>
+                        <option value="COMPETICIÓN">COMPETICIÓN (4 consultas · 284 €)</option>
+                        <option value="Deportiva 5">Deportiva 5 (5 consultas · 249 €)</option>
+                        <option value="Bono Clínica 5">Bono Clínica 5 (5 consultas · 244 €)</option>
+                        <option value="Consulta Suelta">Consulta Suelta (1 consulta · 65 €)</option>
                     </select>
                 </div>
             </div>
 
-            <div class="card">
-                <h2 class="card-title">🏃 2. Perfil Deportivo, Calendario y Horarios</h2>
+            <div class="card" data-np-step="2">
+                <h2 class="card-title">3. Deporte y horarios</h2>
                 <div class="form-group">
-                    <label class="form-label">Disciplina Deportiva Principal (Selecciona o escribe)</label>
-                    <input type="text" id="p-sport" class="form-control" placeholder="Ej. Running / Asfalto, Maratón, Triatlón..." value="Running / Asfalto">
+                    <label class="form-label">Deporte principal</label>
+                    <input type="text" id="p-sport" class="form-control" placeholder="Ej. Running, maratón, triatlón..." value="Running / Asfalto">
                     <div class="chips-container" style="margin-top:8px;">
-                        <span class="chip active" onclick="selectSportChip(this, 'Running / Asfalto')">🏃 Running / Asfalto</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Trail Running / Montaña')">⛰️ Trail Running</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Ciclismo Carretera / MTB')">🚴 Ciclismo</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Triatlón (70.3 / Olímpico)')">🏊‍♂️ Triatlón</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Fuerza / Hipertrofia / Gimnasio')">🏋️‍♂️ Fuerza / Hipertrofia</span>
-                        <span class="chip" onclick="selectSportChip(this, 'CrossFit / Hyrox')">⚡ CrossFit / Hyrox</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Fútbol / Deportes de Equipo')">⚽ Fútbol</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Pádel / Tenis')">🎾 Pádel</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Natación')">🏊 Natación</span>
-                        <span class="chip" onclick="selectSportChip(this, 'Pilates / Movilidad')">🧘 Pilates Máquina</span>
+                        <span class="chip active" onclick="selectSportChip(this, 'Running / Asfalto')">Running / Asfalto</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Trail Running / Montaña')">Trail Running</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Ciclismo Carretera / MTB')">Ciclismo</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Triatlón (70.3 / Olímpico)')">Triatlón</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Fuerza / Hipertrofia / Gimnasio')">Fuerza / Gimnasio</span>
+                        <span class="chip" onclick="selectSportChip(this, 'CrossFit / Hyrox')">CrossFit / Hyrox</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Fútbol / Deportes de Equipo')">Fútbol</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Pádel / Tenis')">Pádel / Tenis</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Natación')">Natación</span>
+                        <span class="chip" onclick="selectSportChip(this, 'Pilates / Movilidad')">Pilates máquina</span>
                     </div>
                 </div>
 
                 <div class="grid-3" style="margin-top:14px;">
                     <div class="form-group">
-                        <label class="form-label">Nivel Competitivo</label>
+                        <label class="form-label">Nivel</label>
                         <select id="p-level" class="form-control">
                             <option value="Popular / Aficionado">Popular / Aficionado</option>
-                            <option value="Competitivo / Federado" selected>Competitivo / Federado</option>
-                            <option value="Alto Rendimiento / Élite">Alto Rendimiento / Élite</option>
-                            <option value="Salud y Recreación">Salud y Recreación</option>
+                            <option value="Competitivo / Federado" selected>Federado / Competitivo</option>
+                            <option value="Alto Rendimiento / Élite">Élite</option>
+                            <option value="Salud y Recreación">Salud y bienestar</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Días de Entrenamiento Semanal</label>
+                        <label class="form-label">Días de entreno / semana</label>
                         <select id="p-weekly-days" class="form-control">
                             <option value="3">3 días / semana</option>
                             <option value="4">4 días / semana</option>
                             <option value="5" selected>5 días / semana</option>
                             <option value="6">6 días / semana</option>
-                            <option value="7">7 días / semana (Doble sesión)</option>
+                            <option value="7">7 días / semana (doble sesión)</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Horas Semanales Totales</label>
+                        <label class="form-label">Horas / semana</label>
                         <input type="number" id="p-weekly-hours" class="form-control" value="6.5" step="0.5">
                     </div>
                 </div>
 
                 <div class="grid-2" style="margin-top:10px;">
                     <div class="form-group">
-                        <label class="form-label">Horario Habitual de Entrenamiento</label>
+                        <label class="form-label">Horario habitual de entreno</label>
                         <select id="p-schedule" class="form-control">
                             <option value="Tarde (18:00 - 20:00)" selected>Tardes (18:00 - 20:00)</option>
                             <option value="Mañana temprano (07:00 - 09:00)">Mañanas temprano (07:00 - 09:00)</option>
@@ -1019,63 +1167,63 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Objetivo Prioritario</label>
+                        <label class="form-label">Objetivo principal</label>
                         <select id="p-goal" class="form-control" onchange="recalculateMetabolism()">
-                            <option value="perdida_grasa" selected>Pérdida de grasa conservando masa magra (FFM)</option>
-                            <option value="hipertrofia">Aumento de masa muscular / Hipertrofia limpia</option>
-                            <option value="rendimiento">Rendimiento deportivo & Carga glucogénica</option>
-                            <option value="recomposicion">Recomposición corporal (Grasa baja + Músculo)</option>
-                            <option value="mantenimiento">Salud general, energía y mantenimiento</option>
+                            <option value="perdida_grasa" selected>Bajar grasa manteniendo músculo</option>
+                            <option value="hipertrofia">Subir masa muscular</option>
+                            <option value="rendimiento">Rendimiento y carga de hidratos</option>
+                            <option value="recomposicion">Recomposición corporal</option>
+                            <option value="mantenimiento">Salud general y mantenimiento</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="card">
-                <h2 class="card-title">🩺 3. Anamnesis Digestiva, Hábitos y Logística de Cocina</h2>
+            <div class="card" data-np-step="2">
+                <h2 class="card-title">4. Digestión, alergias y cocina</h2>
                 <div class="form-group">
-                    <label class="form-label">Alergias e Intolerancias Diagnosticadas</label>
+                    <label class="form-label">Alergias e intolerancias</label>
                     <div class="chips-container" id="allergies-chips">
-                        <span class="chip" onclick="toggleChip(this)">Sin Gluten / Celiaquía</span>
-                        <span class="chip" onclick="toggleChip(this)">Sin Lactosa</span>
+                        <span class="chip" onclick="toggleChip(this)">Sin gluten / Celiaquía</span>
+                        <span class="chip" onclick="toggleChip(this)">Sin lactosa</span>
                         <span class="chip" onclick="toggleChip(this)">Fructosa / Sorbitol</span>
-                        <span class="chip" onclick="toggleChip(this)">Mariscos / Crustáceos</span>
-                        <span class="chip" onclick="toggleChip(this)">Frutos Secos</span>
+                        <span class="chip" onclick="toggleChip(this)">Marisco</span>
+                        <span class="chip" onclick="toggleChip(this)">Frutos secos</span>
                         <span class="chip" onclick="toggleChip(this)">Huevo</span>
                         <span class="chip" onclick="toggleChip(this)">Legumbres</span>
                         <span class="chip" onclick="toggleChip(this)">Soja</span>
-                        <span class="chip active" onclick="clearChips(this)">Ninguna Alergia</span>
+                        <span class="chip active" onclick="clearChips(this)">Ninguna</span>
                     </div>
                 </div>
 
                 <div class="grid-2" style="margin-top:14px;">
                     <div class="form-group">
-                        <label class="form-label">Supermercado de Compra Frecuente</label>
+                        <label class="form-label">Supermercado habitual</label>
                         <select id="p-supermarket" class="form-control">
-                            <option value="Mercadona" selected>Mercadona (Hacendado / Congelados limpios)</option>
-                            <option value="Lidl">Lidl (Freshona / Ocean Sea)</option>
-                            <option value="Aldi">Aldi (GutBio / Golden Seafood)</option>
+                            <option value="Mercadona" selected>Mercadona</option>
+                            <option value="Lidl">Lidl</option>
+                            <option value="Aldi">Aldi</option>
                             <option value="Carrefour">Carrefour</option>
-                            <option value="Varios / Mercado Tradicional">Varios / Mercado Tradicional</option>
+                            <option value="Varios / Mercado Tradicional">Varios / Mercado tradicional</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Estilo de Cocina & Adherencia</label>
+                        <label class="form-label">Cómo cocina</label>
                         <select id="p-cook-style" class="form-control">
-                            <option value="rapida" selected>Cocina Rápida (10-15 min, microondas, plancha, congelados limpios)</option>
-                            <option value="batch_cooking">Batch Cooking (Cocinar 2-3h el fin de semana para toda la semana)</option>
-                            <option value="tradicional">Cocina Tradicional diaria</option>
+                            <option value="rapida" selected>Cocina rápida (10-15 min, plancha, microondas)</option>
+                            <option value="batch_cooking">Batch cooking (cocinar el fin de semana)</option>
+                            <option value="tradicional">Cocina tradicional diaria</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid-2" style="margin-top:10px;">
                     <div class="form-group">
-                        <label class="form-label">Patologías Digestivas / Molestias en Esfuerzo</label>
-                        <input type="text" id="p-digestive-issues" class="form-control" placeholder="Ej. Reflujo, hinchazón vespertina, flato en carrera...">
+                        <label class="form-label">Molestias digestivas o al entrenar</label>
+                        <input type="text" id="p-digestive-issues" class="form-control" placeholder="Ej. Reflujo, hinchazón por la tarde, flato corriendo...">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Alimentos Descartados / Aversiones</label>
+                        <label class="form-label">Alimentos que no toma</label>
                         <input type="text" id="p-disliked-foods" class="form-control" placeholder="Ej. Hígado, coles de Bruselas, queso azul...">
                     </div>
                 </div>
@@ -1084,77 +1232,75 @@
             <div class="wizard-footer">
                 <div></div>
                 <button type="button" class="btn-anyd btn-primary" onclick="goToStep(2)">
-                    Continuar a Valoración Tanita MC-580 ➔
+                    Siguiente: Tanita y medidas ➔
                 </button>
             </div>
         </section>
 
         <!-- ================= FASE 2: ANTROPOMETRÍA TANITA MC-580 & PLICOMETRÍA ISAK ================= -->
-        <section id="step-content-2" class="wizard-step hidden">
+        <section id="step-content-2" class="wizard-step hidden" data-np-step="3">
 
             <!-- MODULADOR DE CONSULTA: VALORACIÓN FÍSICA VS CONSULTA ONLINE / SEGUIMIENTO -->
             <div class="card" style="background: white; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 12px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 24px;">🩺</span>
                     <div>
-                        <strong style="font-size: 13.5px; color: #0F172A;">Modalidad Antropométrica en esta Sesión</strong>
+                        <strong style="font-size: 13.5px; color: #0F172A;">¿Cómo es la consulta?</strong>
                         <div style="font-size: 11.5px; color: #64748B;">
-                            Presencial (Báscula Tanita MC-580 + 8 Pliegues ISAK) o Consulta Online / Revisión sin medición física.
+                            Presencial (con báscula Tanita MC-580 y pliegues) u online (sin medidas físicas).
                         </div>
                     </div>
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <button type="button" id="btn-antropo-presencial" class="btn-anyd btn-primary" onclick="toggleAntropometria(true)" style="font-size: 11.5px; padding: 7px 14px; font-weight:700;">
-                        ✓ Medición Física Completa (Presencial)
+                        Presencial (con pesaje)
                     </button>
                     <button type="button" id="btn-antropo-online" class="btn-anyd btn-outline" onclick="toggleAntropometria(false)" style="font-size: 11.5px; padding: 7px 14px;">
-                        🌐 Omitir Medición Física (Online / Sensaciones)
+                        Online (sin pesaje)
                     </button>
                 </div>
             </div>
 
             <!-- AVISO DE CONSULTA ONLINE / SIN MEDICIÓN (VISIBLE SOLO CUANDO SE OMITE) -->
             <div id="box-antropo-online-alert" style="display:none; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; font-size: 12.5px; color: #1E40AF;">
-                <strong>🌐 Modo Consulta Online / Revisión de Pauta Activo:</strong> Se omiten las mediciones de báscula física y plicometría en esta sesión. Se mantendrán los valores de peso de referencia (<span id="online-ref-weight">76.5 kg</span>) y FFM previa para recalibrar el metabolismo Cunningham y los macronutrientes.
+                <strong>Consulta online:</strong> no se toman medidas físicas en esta sesión. Se usan el peso de referencia (<span id="online-ref-weight">76.5 kg</span>) y la masa magra previa para calcular calorías y macros.
             </div>
 
             <div id="antropometria-full-content">
             
             <!-- PANEL SUPERIOR: MODOS DE CAPTURA BIOMÉTRICA -->
-            <div class="card" style="background: linear-gradient(135deg, #F8FAFC 0%, #F0F9FF 100%); border-left: 4px solid var(--anyd-blue); margin-bottom: 20px;">
+            <div class="card" style="background: linear-gradient(135deg, #F8FAFC 0%, #F0F9FF 100%); border-left: 1px solid var(--anyd-blue); margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 20px;">⚖️</span>
                             <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: #0F172A;">
-                                Modos de Captura Biométrica: Tanita MC-580 y Manual
+                                Lectura de la Tanita MC-580
                             </h3>
                         </div>
                         <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #64748B;">
-                            Vuelca la lectura de la báscula de bioimpedancia automáticamente (en directo por USB o vía archivo SD/CSV) o introduce los valores a mano.
+                            Pasa los datos desde la báscula por USB, sube un CSV de la tarjeta SD o escríbelos a mano.
                         </p>
                     </div>
 
                     <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                         <!-- Botón 1: Iniciar Pesaje y Enviar Paciente a Tanita -->
-                        <button type="button" id="btn-tanita-live" onclick="iniciarPesajeTanita()" class="btn-anyd btn-primary" style="font-size: 12px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700;" title="Envía automáticamente los datos del paciente (sexo, altura, edad, tara) a la báscula Tanita para encender la pantalla y realizar los cálculos">
-                            <span id="tanita-live-spinner" style="display:none;">⏳</span>
-                            <span>⚡ Iniciar Pesaje en Tanita (Enviar Datos)</span>
+                        <button type="button" id="btn-tanita-live" onclick="iniciarPesajeTanita()" class="btn-anyd btn-primary" style="font-size: 12px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700;" title="Envía sexo, altura, edad y tara a la Tanita para iniciar el pesaje">
+                            <span id="tanita-live-spinner" style="display:none;">...</span>
+                            <span>Iniciar pesaje en Tanita</span>
                         </button>
                         
                         <!-- Botón 2: Importar CSV / Tarjeta SD -->
-                        <button type="button" onclick="triggerTanitaCsvUpload()" class="btn-anyd btn-outline" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; background: white;" title="Cargar exportación CSV de la tarjeta SD de Tanita MC-580 o Suite">
-                            <span>📁 Cargar CSV / SD</span>
+                        <button type="button" onclick="triggerTanitaCsvUpload()" class="btn-anyd btn-outline" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; background: white;" title="Subir archivo CSV de la tarjeta SD de la Tanita">
+                            <span>Subir CSV / SD</span>
                         </button>
 
                         <!-- Botón 3: Cargar Histórico Previo -->
-                        <button type="button" onclick="autoFetchTanitaMeasurement()" class="btn-anyd btn-outline" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; background: white;" title="Buscar último pesaje guardado en base de datos para este paciente">
-                            <span>🔄 Buscar Histórico</span>
+                        <button type="button" onclick="autoFetchTanitaMeasurement()" class="btn-anyd btn-outline" style="font-size: 12px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; background: white;" title="Buscar el último pesaje guardado de este deportista">
+                            <span>Último pesaje</span>
                         </button>
 
                         <!-- Botón 4: Test Demo Simulado -->
-                        <button type="button" onclick="simularTanita()" class="btn-anyd btn-outline" style="font-size: 11px; padding: 7px 10px; background: #F8FAFC; color: #64748B;" title="Simula una pesada real de atleta en consulta para pruebas sin báscula física">
-                            <span>🧪 Test Demo</span>
+                        <button type="button" onclick="simularTanita()" class="btn-anyd btn-outline" style="font-size: 11px; padding: 7px 10px; background: #F8FAFC; color: #64748B;" title="Cargar datos de prueba sin báscula">
+                            <span>Cargar prueba</span>
                         </button>
                     </div>
                 </div>
@@ -1170,51 +1316,51 @@
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--anyd-border); padding-bottom:10px;">
                     <h2 class="card-title" style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
-                        <span>📊</span> Bioimpedancia Multifrecuencia (Tanita MC-580)
+                        Bioimpedancia (Tanita MC-580)
                     </h2>
                     <span class="chip" style="background:#E0F2FE; color:#0369A1; font-weight:700;">
-                        Estándar Clínico ANyD
+                        Tanita MC-580
                     </span>
                 </div>
                 <p style="font-size:12.5px; color:#64748B; margin-bottom:16px;">
-                    La <strong>Masa Libre de Grasa (FFM)</strong> es la clave metabólica que alimenta la fórmula de <strong>Cunningham (1980/1991)</strong>, garantizando un cálculo de gasto energético en reposo exacto y libre de sobreestimaciones.
+                    La <strong>masa libre de grasa (FFM)</strong> se usa directamente en la fórmula de <strong>Cunningham</strong> para calcular el gasto basal sin sobreestimar.
                 </p>
 
                 <div class="grid-4">
                     <div class="form-group">
-                        <label class="form-label">Peso Corporal Total (kg) *</label>
+                        <label class="form-label">Peso total (kg) *</label>
                         <input type="number" id="t-weight" class="form-control" value="76.5" step="0.1" oninput="onTanitaWeightFatChange()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">% Grasa Corporal *</label>
+                        <label class="form-label">% Grasa corporal *</label>
                         <input type="number" id="t-fat-percent" class="form-control" value="13.2" step="0.1" oninput="onTanitaWeightFatChange()">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Masa Libre de Grasa - FFM (kg) *</label>
+                        <label class="form-label">Masa magra - FFM (kg) *</label>
                         <input type="number" id="t-ffm" class="form-control" value="66.4" step="0.1" style="font-weight:800; color:#0369A1; background:#F0F9FF; border-color:#BAE6FD;" oninput="recalculateMetabolism()">
-                        <div class="form-hint">Cálculo: Peso × (1 - %Grasa/100)</div>
+                        <div class="form-hint">Peso × (1 - %Grasa/100)</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Masa Muscular Esquelética (kg)</label>
+                        <label class="form-label">Masa muscular (kg)</label>
                         <input type="number" id="t-muscle" class="form-control" value="63.1" step="0.1">
                     </div>
                 </div>
 
                 <div class="grid-4" style="margin-top:10px;">
                     <div class="form-group">
-                        <label class="form-label">Agua Corporal Total (%)</label>
+                        <label class="form-label">% Agua corporal</label>
                         <input type="number" id="t-water" class="form-control" value="62.5" step="0.1">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Grasa Visceral (Nivel 1 - 12)</label>
+                        <label class="form-label">Grasa visceral (1 - 12)</label>
                         <input type="number" id="t-visceral" class="form-control" value="3" min="1" max="15">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Masa Ósea Estimada (kg)</label>
+                        <label class="form-label">Masa ósea (kg)</label>
                         <input type="number" id="t-bone" class="form-control" value="3.3" step="0.1">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">IMC Calculado (kg/m²)</label>
+                        <label class="form-label">IMC (kg/m²)</label>
                         <input type="number" id="t-bmi" class="form-control" value="24.1" step="0.1" readonly style="background:#F1F5F9; font-weight:700;">
                     </div>
                 </div>
@@ -1225,10 +1371,10 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--anyd-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h2 class="card-title" style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
-                            <span>📐</span> Plicometría ISAK (Pliegues Cutáneos en mm)
+                            Pliegues cutáneos ISAK (mm)
                         </h2>
                         <div style="font-size:12px; color:#64748B; margin-top:2px;">
-                            Medición de panículo adiposo con plicómetro / caliper para estimar suma de pliegues y masa grasa subcutánea.
+                            Medición con plicómetro para el sumatorio de pliegues y la grasa subcutánea.
                         </div>
                     </div>
                     <!-- Badges dinámicos de sumatorios -->
@@ -1301,39 +1447,39 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--anyd-border); padding-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h2 class="card-title" style="margin:0; border:none; padding:0; display:flex; align-items:center; gap:8px;">
-                            <span>📏</span> Perímetros Corporales (cm) e Índice Cintura / Cadera
+                            Perímetros corporales (cm) e índice cintura / cadera
                         </h2>
                         <div style="font-size:12px; color:#64748B; margin-top:2px;">
-                            Circunferencias corporales para control de hipertrofia muscular y estratificación de riesgo según la OMS.
+                            Circunferencias para seguir la evolución muscular y el reparto de grasa.
                         </div>
                     </div>
                     <!-- Indicador ICC -->
                     <div style="display:flex; gap:8px; align-items:center;">
                         <span style="font-size:12px; color:#475569; font-weight:700;">ICC: <strong id="res-icc-val" style="color:#0F172A; font-size:14px;">0.81</strong></span>
                         <span id="res-icc-badge" class="chip" style="background:#DCFCE7; color:#166534; font-size:11px; padding:4px 8px;">
-                            Riesgo Bajo / Androide Deportivo 🟢
+                            Riesgo bajo
                         </span>
                     </div>
                 </div>
 
                 <div class="grid-4">
                     <div class="form-group">
-                        <label class="form-label">Cintura Mínima (cm) *</label>
+                        <label class="form-label">Cintura mínima (cm) *</label>
                         <input type="number" id="per-waist" class="form-control" value="78.5" step="0.5" oninput="onPerimetersChange()">
                         <div class="form-hint">Punto más estrecho del torso</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Cadera Máxima / Glúteo (cm) *</label>
+                        <label class="form-label">Cadera máxima (cm) *</label>
                         <input type="number" id="per-hip" class="form-control" value="97.0" step="0.5" oninput="onPerimetersChange()">
-                        <div class="form-hint">Prominencia glútea máxima</div>
+                        <div class="form-hint">Contorno máximo de glúteo</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Brazo Relajado (cm)</label>
+                        <label class="form-label">Brazo relajado (cm)</label>
                         <input type="number" id="per-arm-rel" class="form-control" value="32.0" step="0.5" oninput="onPerimetersChange()">
-                        <div class="form-hint">Punto medio acromio-radial</div>
+                        <div class="form-hint">Punto medio del brazo</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Brazo en Flexión (cm)</label>
+                        <label class="form-label">Brazo contraído (cm)</label>
                         <input type="number" id="per-arm-flex" class="form-control" value="34.8" step="0.5" oninput="onPerimetersChange()">
                         <div class="form-hint" id="res-arm-delta">+2.8 cm flexión</div>
                     </div>
@@ -1341,19 +1487,19 @@
 
                 <div class="grid-3" style="margin-top:10px;">
                     <div class="form-group">
-                        <label class="form-label">Muslo Medial (cm)</label>
+                        <label class="form-label">Muslo medio (cm)</label>
                         <input type="number" id="per-thigh" class="form-control" value="56.0" step="0.5" oninput="onPerimetersChange()">
-                        <div class="form-hint">Punto medio trocánter-tibial</div>
+                        <div class="form-hint">Punto medio del muslo</div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Pantorrilla Máxima (cm)</label>
+                        <label class="form-label">Gemelo (cm)</label>
                         <input type="number" id="per-calf" class="form-control" value="38.0" step="0.5" oninput="onPerimetersChange()">
-                        <div class="form-hint">Circunferencia máxima del gemelo</div>
+                        <div class="form-hint">Contorno máximo del gemelo</div>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Pecho / Tórax (cm)</label>
                         <input type="number" id="per-chest" class="form-control" value="99.0" step="0.5" oninput="onPerimetersChange()">
-                        <div class="form-hint">Nivel mesoesternal en reposo</div>
+                        <div class="form-hint">En reposo</div>
                     </div>
                 </div>
             </div>
@@ -1361,29 +1507,29 @@
             <!-- TARJETA 4: DIAGNÓSTICO CLÍNICO INTEGRADO -->
             <div class="card" style="background:#F0FDF4; border-color:#BBF7D0;">
                 <h3 style="font-size:14px; font-weight:800; color:#166534; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-                    ✅ Diagnóstico Clínico de Composición Corporal Integrada
+                    Resumen de composición corporal
                 </h3>
                 <div id="tanita-diagnostic-text" style="font-size:12.5px; color:#14532D; line-height:1.5;">
-                    Deportista con <strong>76.5 kg</strong> y <strong>13.2% de grasa corporal</strong> (Bioimpedancia Tanita MC-580). Su Masa Libre de Grasa (FFM) es de <strong>66.4 kg</strong>, garantizando una excelente base metabólica y requerimientos proteicos estables | &sum; 6 Pliegues ISAK: <strong>62.9 mm</strong> | Índice Cintura/Cadera (ICC): <strong>0.81</strong>.
+                    Deportista con <strong>76.5 kg</strong> y <strong>13.2% de grasa corporal</strong> (Tanita MC-580). Su masa magra (FFM) es de <strong>66.4 kg</strong> | &sum; 6 Pliegues ISAK: <strong>62.9 mm</strong> | Índice Cintura/Cadera (ICC): <strong>0.81</strong>.
                 </div>
             </div>
 
             <div class="wizard-footer">
                 <button type="button" class="btn-anyd btn-outline" onclick="goToStep(1)">
-                    ⬅ Volver a Anamnesis
+                    ⬅ Anterior
                 </button>
                 <button type="button" class="btn-anyd btn-primary" onclick="goToStep(3)">
-                    Calcular Fisiología con Cunningham ➔
+                    Siguiente: Cálculo de calorías ➔
                 </button>
             </div>
         </section>
 
         <!-- ================= FASE 3: MOTOR METABÓLICO CUNNINGHAM ================= -->
-        <section id="step-content-3" class="wizard-step hidden">
+        <section id="step-content-3" class="wizard-step hidden" data-np-step="3">
             <div class="card">
-                <h2 class="card-title">⚡ 3. Motor Fisiológico Automático: Fórmula de Cunningham (1980/1991)</h2>
+                <h2 class="card-title">Cálculo basal (Cunningham 1980/1991)</h2>
                 <p style="font-size:12.5px; color:#64748B; margin-bottom:16px;">
-                    En deportistas, el tejido metabólicamente activo determinante en reposo es la <strong>Masa Libre de Grasa (FFM)</strong>. Aplicamos de forma estricta el estándar de oro ANyD eliminando la sobreestimación de Harris-Benedict.
+                    En deportistas, el gasto en reposo depende sobre todo de la <strong>masa libre de grasa (FFM)</strong>. Usamos Cunningham para ajustar el basal sin sobreestimar.
                 </p>
 
                 <!-- DESGLOSE MATEMÁTICO DIDÁCTICO -->
@@ -1394,80 +1540,80 @@
 
                 <div class="grid-4" style="margin-bottom:20px;">
                     <div class="metric-card" style="border-top: 4px solid var(--anyd-blue);">
-                        <div class="metric-title">Metabolismo Basal (BMR)</div>
+                        <div class="metric-title">Metabolismo basal</div>
                         <div class="metric-value" id="res-bmr">1.961</div>
                         <div class="metric-sub">kcal / día (Cunningham)</div>
                     </div>
                     <div class="metric-card" style="border-top: 4px solid #8B5CF6;">
-                        <div class="metric-title">🛋️ Día Descanso (PAL 1.25)</div>
+                        <div class="metric-title">Día de descanso (PAL 1.25)</div>
                         <div class="metric-value" id="res-tdee-rest">2.451</div>
-                        <div class="metric-sub">kcal requeridas</div>
+                        <div class="metric-sub">kcal / día</div>
                     </div>
                     <div class="metric-card" style="border-top: 4px solid #059669;">
-                        <div class="metric-title">🏃 Día Moderado (PAL 1.40)</div>
+                        <div class="metric-title">Día moderado (PAL 1.40)</div>
                         <div class="metric-value" id="res-tdee-mod">2.745</div>
-                        <div class="metric-sub">kcal requeridas</div>
+                        <div class="metric-sub">kcal / día</div>
                     </div>
                     <div class="metric-card" style="border-top: 4px solid #EF4444;">
-                        <div class="metric-title">⚡ Día Intenso (PAL 1.60)</div>
+                        <div class="metric-title">Día intenso (PAL 1.60)</div>
                         <div class="metric-value" id="res-tdee-intense">3.138</div>
-                        <div class="metric-sub">kcal requeridas</div>
+                        <div class="metric-sub">kcal / día</div>
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
+                <div class="np-ea-grid" style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
                     <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:14px;">
                         <h4 style="font-size:13px; font-weight:800; color:#1E40AF; margin-bottom:6px;">
-                            🛡️ Disponibilidad Energética (Energy Availability - EA)
+                            Disponibilidad energética (EA)
                         </h4>
                         <p style="font-size:12px; color:#1E3A8A; line-height:1.4;">
-                            Rango calibrado: <strong>38.5 kcal / kg FFM / día</strong>. Zona fisiológica segura y óptima según el Comité Olímpico Internacional (COI), previniendo el síndrome REDs y la alteración neuroendocrina.
+                            Rango calibrado: <strong>38.5 kcal / kg FFM / día</strong>. Margen seguro para evitar déficits excesivos y cuidar la recuperación.
                         </p>
                     </div>
                     <div style="background:#F1F5F9; border:1px solid #CBD5E1; border-radius:8px; padding:14px; text-align:center;">
-                        <div style="font-size:11px; font-weight:700; color:#64748B;">Comparativa Mifflin-St Jeor</div>
+                        <div style="font-size:11px; font-weight:700; color:#64748B;">Referencia Mifflin-St Jeor</div>
                         <div style="font-size:18px; font-weight:800; color:#475569; margin:4px 0;" id="res-mifflin">1.755 kcal</div>
-                        <div style="font-size:11px; color:#64748B;">(Diferencia: +206 kcal por FFM)</div>
+                        <div style="font-size:11px; color:#64748B;">(Diferencia por FFM)</div>
                     </div>
                 </div>
             </div>
 
             <div class="wizard-footer">
                 <button type="button" class="btn-anyd btn-outline" onclick="goToStep(2)">
-                    ⬅ Volver a Tanita
+                    ⬅ Anterior
                 </button>
                 <button type="button" class="btn-anyd btn-primary" onclick="goToStep(4)">
-                    Configurar Macronutrientes & Periodización ➔
+                    Siguiente: Macronutrientes ➔
                 </button>
             </div>
         </section>
 
         <!-- ================= FASE 4: MACRONUTRIENTES Y PERIODIZACIÓN ================= -->
-        <section id="step-content-4" class="wizard-step hidden">
+        <section id="step-content-4" class="wizard-step hidden" data-np-step="4">
             <div class="card">
-                <h2 class="card-title">🎯 4. Prescripción de Macronutrientes y Periodización (ACSM / ISSN)</h2>
+                <h2 class="card-title">Reparto de macronutrientes</h2>
                 
                 <!-- PROTEÍNA ISSN -->
                 <div style="background:white; border:1.5px solid #E2E8F0; border-radius:8px; padding:18px; margin-bottom:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                         <div>
-                            <h3 style="font-size:14px; font-weight:800; color:#0F172A;">🥩 Ingesta Proteica (Criterios Oficiales ISSN)</h3>
-                            <div style="font-size:11.5px; color:#64748B;">Fraccionamiento cada 3-4 horas para saturar mTORC1 (Umbral de leucina: 2.5 - 3.0 g)</div>
+                            <h3 style="font-size:14px; font-weight:800; color:#0F172A;">Proteínas (ISSN)</h3>
+                            <div style="font-size:11.5px; color:#64748B;">Reparto cada 3-4 horas para cubrir el umbral de leucina (2,5 - 3 g por toma)</div>
                         </div>
                         <span id="badge-protein-total" style="background:#FEF3C7; color:#92400E; font-size:13px; font-weight:800; padding:4px 10px; border-radius:12px;">153 g / día (2.0 g/kg)</span>
                     </div>
 
                     <div class="grid-3">
                         <div class="form-group">
-                            <label class="form-label">Ratio de Proteína (g/kg peso)</label>
+                            <label class="form-label">Proteína (g/kg peso)</label>
                             <input type="number" id="macro-prot-ratio" class="form-control" value="2.0" step="0.1" min="1.4" max="3.0" oninput="updateMacroCalculations()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Dosis por Toma Principal (4-5 tomas)</label>
+                            <label class="form-label">Por toma principal (4-5 tomas)</label>
                             <input type="text" id="macro-prot-per-meal" class="form-control" value="30 - 38 g / toma" readonly style="background:#F8FAFC; font-weight:700;">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Proteína Pre-Sueño (Digestión Lenta)</label>
+                            <label class="form-label">Antes de dormir</label>
                             <input type="text" id="macro-prot-presleep" class="form-control" value="30 g (Queso fresco batido / Caseína)" readonly style="background:#F8FAFC;">
                         </div>
                     </div>
@@ -1477,50 +1623,50 @@
                 <div style="background:white; border:1.5px solid #E2E8F0; border-radius:8px; padding:18px; margin-bottom:16px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                         <div>
-                            <h3 style="font-size:14px; font-weight:800; color:#0F172A;">🍚 Carbohidratos Periodizados (ACSM / IOC)</h3>
-                            <div style="font-size:11.5px; color:#64748B;">Regla de oro ANyD: Raciones estables fijas (variación máxima ±10 g)</div>
+                            <h3 style="font-size:14px; font-weight:800; color:#0F172A;">Hidratos de carbono según carga</h3>
+                            <div style="font-size:11.5px; color:#64748B;">Raciones estables durante la semana (variación máxima ±10 g)</div>
                         </div>
-                        <span style="background:#DEF7EC; color:#03543F; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:10px;">Regla ±10g Activa</span>
+                        <span style="background:#DEF7EC; color:#03543F; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:10px;">Raciones ±10 g</span>
                     </div>
 
                     <div class="grid-3" style="margin-bottom:14px;">
                         <div class="form-group">
-                            <label class="form-label">Días de Descanso (3 - 4 g/kg)</label>
+                            <label class="form-label">Días de descanso (3 - 4 g/kg)</label>
                             <input type="number" id="macro-cho-rest" class="form-control" value="260" step="10" oninput="updateMacroCalculations()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Días Moderados (5 - 6 g/kg)</label>
+                            <label class="form-label">Días moderados (5 - 6 g/kg)</label>
                             <input type="number" id="macro-cho-mod" class="form-control" value="380" step="10" oninput="updateMacroCalculations()">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Días Intensos (7 - 9 g/kg)</label>
+                            <label class="form-label">Días intensos (7 - 9 g/kg)</label>
                             <input type="number" id="macro-cho-intense" class="form-control" value="500" step="10" oninput="updateMacroCalculations()">
                         </div>
                     </div>
 
                     <!-- ESTÁNDAR VISUAL DE RACIONES ANyD -->
                     <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px; padding:10px 14px; font-size:11.5px; color:#475569;">
-                        <strong>Tabla Maestra de Raciones:</strong> 
-                        Arroz/Pasta en seco: <strong>70 g</strong> (60-80g) · Patata/Legumbre cocida: <strong>250 g</strong> (240-260g) · Pan 100% integral: <strong>60 g</strong> (50-70g) · Copos avena: <strong>50 g</strong> (40-60g).
+                        <strong>Raciones base:</strong> 
+                        Arroz/Pasta en seco: <strong>70 g</strong> (60-80 g) · Patata/Legumbre cocida: <strong>250 g</strong> (240-260 g) · Pan 100% integral: <strong>60 g</strong> (50-70 g) · Copos avena: <strong>50 g</strong> (40-60 g).
                     </div>
                 </div>
 
                 <!-- GRASAS OMS Y SUPLEMENTACIÓN -->
                 <div class="grid-2">
                     <div style="background:white; border:1.5px solid #E2E8F0; border-radius:8px; padding:16px;">
-                        <h4 style="font-size:13px; font-weight:800; color:#0F172A; margin-bottom:8px;">🫒 Grasas Cardioprotectoras (Criterio OMS)</h4>
+                        <h4 style="font-size:13px; font-weight:800; color:#0F172A; margin-bottom:8px;">Grasas (criterio OMS)</h4>
                         <ul style="font-size:12px; color:#475569; padding-left:18px; line-height:1.5;">
-                            <li>Grasas saturadas estrictamente <strong>&lt; 7-8% del VCT</strong>.</li>
-                            <li>Aceite de Oliva Virgen Extra (AOVE) en crudo: <strong>2-3 cucharadas soperas (10g c/u)</strong>.</li>
-                            <li>Omega-3 marino (EPA/DHA): 2 tomas/sem pescado azul.</li>
+                            <li>Grasas saturadas por debajo del <strong>7-8 % del total</strong>.</li>
+                            <li>Aceite de oliva virgen extra en crudo: <strong>2-3 cucharadas al día</strong>.</li>
+                            <li>Pescado azul 2 veces por semana.</li>
                         </ul>
                     </div>
                     <div style="background:white; border:1.5px solid #E2E8F0; border-radius:8px; padding:16px;">
-                        <h4 style="font-size:13px; font-weight:800; color:#0F172A; margin-bottom:8px;">💊 Suplementación Ergonutricional (AIS Grupo A)</h4>
+                        <h4 style="font-size:13px; font-weight:800; color:#0F172A; margin-bottom:8px;">Suplementación (AIS Grupo A)</h4>
                         <ul style="font-size:12px; color:#475569; padding-left:18px; line-height:1.5;">
-                            <li><strong>Creatina Monohidrato Creapure:</strong> 3 a 5 g/día continua.</li>
-                            <li><strong>Cafeína anhidra:</strong> 3 a 6 mg/kg pre-esfuerzo intenso.</li>
-                            <li><strong>Electrólitos (Sodio 500-700 mg/h):</strong> En sesiones &gt; 60 min.</li>
+                            <li><strong>Creatina monohidrato Creapure:</strong> 3 a 5 g/día.</li>
+                            <li><strong>Cafeína:</strong> 3 a 6 mg/kg antes de sesiones intensas.</li>
+                            <li><strong>Sodio (500-700 mg/h):</strong> En entrenos de más de 60 min.</li>
                         </ul>
                     </div>
                 </div>
@@ -1528,39 +1674,39 @@
 
             <div class="wizard-footer">
                 <button type="button" class="btn-anyd btn-outline" onclick="goToStep(3)">
-                    ⬅ Volver a Cunningham
+                    ⬅ Anterior
                 </button>
                 <button type="button" class="btn-anyd btn-primary" onclick="generatePatternAndGoToStep5()">
-                    ⚡ Confeccionar Patrón Nutricional en Dietowin ➔
+                    Generar menú semanal ➔
                 </button>
             </div>
         </section>
 
         <!-- ================= FASE 5: PATRÓN NUTRICIONAL DIETOWIN (7 DÍAS) ================= -->
-        <section id="step-content-5" class="wizard-step hidden">
+        <section id="step-content-5" class="wizard-step hidden" data-np-step="4">
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--anyd-border); padding-bottom:10px;">
                     <div>
                         <h2 class="card-title" style="margin:0; border:none; padding:0;">
-                            🥗 5. Patrón Nutricional Semanal de 7 Días (Catálogo Dietowin 2.0)
+                            Menú semanal de 7 días
                         </h2>
                         <div style="font-size:12px; color:#64748B; margin-top:3px;">
-                            Selección de las 1.340 recetas maestras: ≥4 legumbres, pescado 3-4x, carne roja reducida, 0% ultraprocesados y preparaciones en 10-15 min.
+                            Mínimo 4 tomas de legumbres, pescado 3-4 veces, poca carne roja, sin ultraprocesados y platos de 10-15 min.
                         </div>
                     </div>
                     <button type="button" onclick="regenerateWeeklyPattern()" class="btn-anyd btn-outline" style="font-size:12px; padding:6px 12px;">
-                        🔄 Regenerar Menú Inteligente
+                        Generar otra propuesta
                     </button>
                 </div>
 
                 <!-- SELECTOR DE DÍAS (PESTAÑAS LUNES A DOMINGO) -->
                 <div class="week-tabs">
                     <button type="button" class="week-tab-btn active" onclick="switchDayTab(0)">Lunes (Descanso)</button>
-                    <button type="button" class="week-tab-btn" onclick="switchDayTab(1)">Martes (Entreno Mod)</button>
-                    <button type="button" class="week-tab-btn" onclick="switchDayTab(2)">Miércoles (Series/Intenso)</button>
+                    <button type="button" class="week-tab-btn" onclick="switchDayTab(1)">Martes (Moderado)</button>
+                    <button type="button" class="week-tab-btn" onclick="switchDayTab(2)">Miércoles (Series)</button>
                     <button type="button" class="week-tab-btn" onclick="switchDayTab(3)">Jueves (Fuerza)</button>
                     <button type="button" class="week-tab-btn" onclick="switchDayTab(4)">Viernes (Descanso)</button>
-                    <button type="button" class="week-tab-btn" onclick="switchDayTab(5)">Sábado (Tirada Larga)</button>
+                    <button type="button" class="week-tab-btn" onclick="switchDayTab(5)">Sábado (Tirada larga)</button>
                     <button type="button" class="week-tab-btn" onclick="switchDayTab(6)">Domingo (Recuperación)</button>
                 </div>
 
@@ -1570,25 +1716,25 @@
                 </div>
 
                 <!-- RESUMEN NUTRICIONAL DEL DÍA -->
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:12px 18px; margin-top:16px;">
+                <div class="np-day-summary" style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:12px 18px; margin-top:16px;">
                     <div style="font-size:12.5px; font-weight:700; color:#1E293B;">
-                        📊 Totales del Día: <span id="day-total-kcal" style="color:var(--anyd-blue); font-size:15px; margin-left:6px;">2.480 kcal</span>
+                        Totales del día: <span id="day-total-kcal" style="color:var(--anyd-blue); font-size:15px; margin-left:6px;">2.480 kcal</span>
                     </div>
-                    <div style="font-size:12px; color:#475569; display:flex; gap:16px;">
-                        <span>🥩 Proteínas: <b id="day-total-prot">155 g</b></span>
-                        <span>🍚 Carbohidratos: <b id="day-total-carbs">330 g</b></span>
-                        <span>🫒 Grasas: <b id="day-total-fat">60 g</b></span>
-                        <span>🌾 Fibra: <b id="day-total-fiber" style="color:#059669;">29 g</b></span>
+                    <div class="np-day-macros" style="font-size:12px; color:#475569; display:flex; gap:16px;">
+                        <span>Proteínas: <b id="day-total-prot">155 g</b></span>
+                        <span>Hidratos: <b id="day-total-carbs">330 g</b></span>
+                        <span>Grasas: <b id="day-total-fat">60 g</b></span>
+                        <span>Fibra: <b id="day-total-fiber" style="color:#059669;">29 g</b></span>
                     </div>
                 </div>
             </div>
 
             <div class="wizard-footer">
                 <button type="button" class="btn-anyd btn-outline" onclick="goToStep(4)">
-                    ⬅ Volver a Macronutrientes
+                    ⬅ Anterior
                 </button>
                 <button type="button" class="btn-anyd btn-success" style="font-size:14px; padding:12px 24px;" onclick="completeAndGenerateDossier()">
-                    💾 Guardar Alta & Compilar Dossier Oficial (20 Páginas) ➔
+                    Guardar alta y crear dossier (20 páginas) ➔
                 </button>
             </div>
         </section>
@@ -1599,44 +1745,51 @@
                 <div style="width:70px; height:70px; border-radius:50%; background:#DEF7EC; color:#03543F; font-size:36px; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto;">
                     ✓
                 </div>
-                <h2 style="font-family:'Montserrat', sans-serif; font-size:22px; font-weight:800; color:#065F46; margin-bottom:8px;">
-                    ¡Alta de Paciente y Patrón Nutricional Completados con Éxito!
+                <h2 style="font-family:'Barlow', sans-serif; font-size:22px; font-weight:800; color:#065F46; margin-bottom:8px;">
+                    ¡Deportista dado de alta y plan listo!
                 </h2>
                 <p style="font-size:13.5px; color:#475569; max-width:650px; margin:0 auto 24px auto;">
-                    El paciente ha sido registrado en la base de datos oficial de ANyD, su medición Tanita MC-580 ha sido archivada y se ha generado su <strong>Dossier Oficial de 20 páginas con la Hoja de la Nevera A4 y la Lista de la Compra</strong> en Google Drive.
+                    El deportista ya está guardado con su pesaje Tanita MC-580 y se ha generado su <strong>dossier de 20 páginas con la hoja de la nevera y la lista de la compra</strong> en Google Drive.
                 </p>
                 <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:12px 18px; max-width:650px; margin:0 auto 24px auto; text-align:left; font-size:12.5px; color:#166534;">
-                    📊 <strong>Excel Sincronizado (<code>Bonos activos_claude.xlsx</code>):</strong> Se ha sellado automáticamente la <strong>Consulta 1</strong> con la firma de Román Illescas y la fecha de hoy. El saldo del bono se ha actualizado con rigor contable.
+                    <strong>Excel actualizado (<code>Bonos activos_claude.xlsx</code>):</strong> se ha marcado la <strong>Consulta 1</strong> con la fecha de hoy.
                 </div>
 
                 <!-- BOTONERA DE ACCIÓN FINAL DIRECTA -->
                 <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
                     <a id="btn-download-pdf" href="#" target="_blank" class="btn-anyd btn-primary" style="padding:12px 22px; font-size:13px;">
-                        📄 Descargar PDF Oficial (20 Páginas)
+                        Descargar PDF (20 páginas)
                     </a>
                     <a id="btn-view-html" href="#" target="_blank" class="btn-anyd btn-outline" style="padding:12px 20px; font-size:13px;">
-                        🌐 Ver Dossier en Navegador
+                        Ver dossier en navegador
                     </a>
                     <a id="btn-open-drive" href="#" target="_blank" class="btn-anyd btn-outline" style="padding:12px 20px; font-size:13px; color:#059669; border-color:#059669;">
-                        📁 Abrir Carpeta en Google Drive
+                        Abrir carpeta en Drive
                     </a>
                     <button type="button" id="btn-whatsapp-welcome" onclick="sendWelcomeWhatsApp()" class="btn-anyd" style="background:#25D366; color:white; padding:12px 20px; font-size:13px;">
-                        💬 Enviar WhatsApp al Atleta
+                        Enviar WhatsApp al deportista
                     </button>
                 </div>
 
                 <div style="border-top:1px solid var(--anyd-border); padding-top:20px; margin-top:20px; display:flex; justify-content:center; gap:14px;">
                     <a href="/admin" class="btn-anyd btn-outline" style="font-size:12px;">
-                        📅 Ir al Calendario / Agenda
+                        Ir a la agenda
                     </a>
                     <a href="/nuevo-paciente" class="btn-anyd btn-outline" style="font-size:12px;">
-                        ➕ Dar de Alta Otro Paciente
+                        Dar de alta a otro deportista
                     </a>
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- BARRA STICKY MÓVIL ANTERIOR / SIGUIENTE / GUARDAR (<=768px) -->
+    <div id="np-mob-sticky-bar" class="np-mob-sticky-bar" aria-label="Navegación de pasos">
+        <button type="button" id="np-mob-prev" class="btn-anyd btn-outline" onclick="npMobPrev()" disabled>Anterior</button>
+        <button type="button" id="np-mob-next" class="btn-anyd btn-primary" onclick="npMobNext()">Siguiente</button>
+        <button type="button" id="np-mob-save" class="btn-anyd btn-success" onclick="completeAndGenerateDossier()" style="display:none;">Guardar</button>
+    </div>
 
     <script>
 
@@ -1742,7 +1895,7 @@
         function updateExcelPreview(name, sessions) {
             const lblCells = document.getElementById('lbl-bono-cells');
             const lblCols = document.getElementById('lbl-bono-cols');
-            if (lblCells) lblCells.innerText = `${sessions} celdas`;
+            if (lblCells) lblCells.innerText = `${sessions} consultas`;
 
             if (lblCols) {
                 const colNames = [];
@@ -1756,7 +1909,7 @@
         async function loadRecentBonos() {
             const sel = document.getElementById('sel-bonos-recientes');
             if (!sel) return;
-            sel.innerHTML = '<option value="">-- Cargando bonos activos... --</option>';
+            sel.innerHTML = '<option value="">-- Cargando bonos... --</option>';
 
             try {
                 const res = await fetch('/api/bonos/activos-recientes');
@@ -1764,20 +1917,20 @@
                 recentBonosCache = data.bonos || [];
 
                 if (recentBonosCache.length === 0) {
-                    sel.innerHTML = '<option value="">Sin bonos pendientes detectados en la tienda</option>';
+                    sel.innerHTML = '<option value="">Sin bonos pendientes en la tienda</option>';
                     return;
                 }
 
-                sel.innerHTML = '<option value="">-- Selecciona un deportista o pedido reciente (' + recentBonosCache.length + ' activos) --</option>';
+                sel.innerHTML = '<option value="">-- Elige un deportista o pedido reciente (' + recentBonosCache.length + ' activos) --</option>';
                 recentBonosCache.forEach(b => {
                     const opt = document.createElement('option');
                     opt.value = b.order_id || b.id;
                     const rem = (b.total_sessions || 3) - (b.used_sessions || 0);
-                    opt.textContent = `${b.client_name} · ${b.tipo_bono} (Pedido #${b.order_id}) [${rem}/${b.total_sessions || 3} sesiones disponibles]`;
+                    opt.textContent = `${b.client_name} · ${b.tipo_bono} (Pedido #${b.order_id}) [${rem}/${b.total_sessions || 3} sesiones]`;
                     sel.appendChild(opt);
                 });
             } catch (e) {
-                sel.innerHTML = '<option value="">Error al consultar bonos recientes</option>';
+                sel.innerHTML = '<option value="">No se pudieron cargar los bonos</option>';
             }
         }
 
@@ -1814,14 +1967,14 @@
             if (prev) {
                 prev.style.display = 'block';
                 const rem = (bono.total_sessions || 3) - (bono.used_sessions || 0);
-                prev.innerHTML = `✅ <strong>Bono Vinculado:</strong> Pedido #${bono.order_id} | <strong>${bono.client_name}</strong> | ${bono.tipo_bono} | Saldo: <strong>${rem} de ${bono.total_sessions} sesiones disponibles</strong>.`;
+                prev.innerHTML = `<strong>Bono vinculado:</strong> Pedido #${bono.order_id} · <strong>${bono.client_name}</strong> · ${bono.tipo_bono} · Quedan <strong>${rem} de ${bono.total_sessions} sesiones</strong>.`;
             }
         }
 
         async function registrarBonoDirecto() {
             const name = document.getElementById('p-fullname').value.trim();
             if (!name) {
-                alert("Por favor indica al menos el Nombre y Apellidos del deportista.");
+                alert("Escribe al menos el nombre y apellidos del deportista.");
                 document.getElementById('p-fullname').focus();
                 return;
             }
@@ -1852,14 +2005,12 @@
                     if (data.order_id) {
                         document.getElementById('p-bono-order-id').value = data.order_id;
                     }
-                    alert(`✅ ¡Bono registrado con éxito!
-
-Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude.xlsx' para ${data.client_name} (Pedido #${data.order_id}).`);
+                    alert(`Bono guardado.\n\nSe han añadido ${data.cells_created} consultas en 'Bonos activos_claude.xlsx' para ${data.client_name} (Pedido #${data.order_id}).`);
                 } else {
-                    alert("Aviso: " + (data.message || "Error al registrar el bono."));
+                    alert("Aviso: " + (data.message || "No se pudo guardar el bono."));
                 }
             } catch (e) {
-                alert("Error de conexión al registrar el bono en Excel.");
+                alert("No se pudo conectar para guardar el bono en Excel.");
             }
         }
 
@@ -1953,7 +2104,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
             if (currentStep === 1 && stepNumber > 1) {
                 const name = document.getElementById('p-fullname').value.trim();
                 if (!name) {
-                    alert("Por favor, introduce al menos el Nombre y Apellidos del paciente.");
+                    alert("Escribe al menos el nombre y apellidos del deportista.");
                     document.getElementById('p-fullname').focus();
                     return;
                 }
@@ -2100,7 +2251,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
                 statusEl.style.display = 'block';
                 statusEl.style.background = '#EFF6FF';
                 statusEl.style.color = '#1E40AF';
-                statusEl.innerHTML = '⚡ Preparando datos del paciente para la báscula Tanita MC-580...';
+                statusEl.innerHTML = 'Preparando datos del deportista para la báscula Tanita MC-580...';
             }
 
             // 1. Extraer datos del paciente desde el Paso 1
@@ -2136,7 +2287,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
                     let port = ports.length > 0 ? ports[0] : null;
 
                     if (!port) {
-                        statusEl.innerHTML = '👆 <strong>Selecciona la báscula:</strong> En la ventana de arriba a la izquierda, elige <em>"Prolific PL2303GT (COM3)"</em> y pulsa <strong>Conectar</strong>.';
+                        statusEl.innerHTML = '<strong>Elige la báscula:</strong> en la ventana de arriba a la izquierda, selecciona <em>"Prolific PL2303GT (COM3)"</em> y pulsa <strong>Conectar</strong>.';
                         port = await navigator.serial.requestPort();
                     }
 
@@ -2155,7 +2306,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
 
                         statusEl.style.background = '#ECFDF5';
                         statusEl.style.color = '#065F46';
-                        statusEl.innerHTML = `🟢 <strong>¡Datos enviados a la Tanita MC-580!</strong><br>Sexo: <strong>${genderCode === 1 ? 'Hombre' : 'Mujer'}</strong> | Altura: <strong>${heightVal} cm</strong> | Edad: <strong>${ageVal} años</strong> | Tara: <strong>${tareVal} kg</strong>.<br>✨ <em>La pantalla de la báscula se ha encendido. Sube al deportista a la plataforma...</em>`;
+                        statusEl.innerHTML = `<strong>Datos enviados a la Tanita MC-580:</strong> ${genderCode === 1 ? 'Hombre' : 'Mujer'} · ${heightVal} cm · ${ageVal} años · Tara ${tareVal} kg.<br><em>La báscula ya está lista. Sube al deportista.</em>`;
 
                         readSerialStream(port, statusEl, spinner);
                         return;
@@ -2168,7 +2319,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
             // 4. Si se utiliza el puente local (tanita_bridge.py / iniciar_tanita_local.bat)
             statusEl.style.background = '#EFF6FF';
             statusEl.style.color = '#1E40AF';
-            statusEl.innerHTML = `⏳ <strong>Orden enviada a la báscula Tanita:</strong> Sexo: ${genderCode === 1 ? 'Hombre' : 'Mujer'}, Altura: ${heightVal} cm, Edad: ${ageVal} años.<br>Si tienes <code>iniciar_tanita_local.bat</code> en ejecución, la báscula se encenderá automáticamente. Esperando pesaje del paciente...`;
+            statusEl.innerHTML = `<strong>Orden enviada a la Tanita:</strong> ${genderCode === 1 ? 'Hombre' : 'Mujer'}, ${heightVal} cm, ${ageVal} años.<br>Si tienes <code>iniciar_tanita_local.bat</code> abierto, la báscula se encenderá sola. Esperando el pesaje...`;
 
             // Iniciar sondeo a /api/tanita/live
             if (tanitaLivePollInterval) clearInterval(tanitaLivePollInterval);
@@ -2188,7 +2339,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
                         populateTanitaFields(data.latest_measurement);
                         statusEl.style.background = '#ECFDF5';
                         statusEl.style.color = '#065F46';
-                        statusEl.innerHTML = `✅ <strong>¡Pesaje completado con éxito!</strong> ${data.latest_measurement.weight} kg | ${data.latest_measurement.fat_percent}% grasa | FFM: ${data.latest_measurement.ffm} kg.`;
+                        statusEl.innerHTML = `<strong>Pesaje recibido:</strong> ${data.latest_measurement.weight} kg · ${data.latest_measurement.fat_percent}% grasa · FFM ${data.latest_measurement.ffm} kg.`;
                         if (spinner) spinner.style.display = 'none';
                     }
                 } catch (e) {}
@@ -2491,7 +2642,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
             const targetProt = Math.round(weight * protRatio);
 
             const container = document.getElementById('day-meals-container');
-            container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748B;">⚡ Confeccionando menú semanal con las 1.340 recetas maestras de Dietowin...</div>';
+            container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748B;">Preparando menú de 7 días...</div>';
 
             try {
                 const res = await fetch('/api/diet/generate-smart-week', {
@@ -2506,7 +2657,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
                 generatedWeeklyPlan = data.week || {};
                 renderDayMeals(0); // Renderizar Lunes por defecto
             } catch (e) {
-                container.innerHTML = '<div style="color:#EF4444; padding:20px;">Error al conectar con el catálogo de recetas Dietowin.</div>';
+                container.innerHTML = '<div style="color:#EF4444; padding:20px;">No se pudo generar el menú semanal.</div>';
             }
         }
 
@@ -2642,7 +2793,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
 
             const btn = document.querySelector('#step-content-5 .btn-success');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '⏳ Guardando y Compilando Dossier Oficial (20 Páginas)...';
+            btn.innerHTML = 'Guardando y creando dossier (20 páginas)...';
             btn.disabled = true;
 
             try {
@@ -2686,7 +2837,7 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
                 targetPhone = '34' + targetPhone;
             }
 
-            const msg = `¡Hola ${name}! Te escribe Román Illescas de ANyD Nutricionistas. Ya he terminado de confeccionar y periodizar tu Patrón Nutricional oficial de 7 días adaptado a tu composición corporal Tanita y objetivos. Tienes el dossier completo en tu expediente. ¡A por todas!`;
+            const msg = `¡Hola ${name}! Soy Román Illescas de ANyD Nutricionistas. Ya tengo listo tu plan nutricional de 7 días adaptado a tu pesaje Tanita y a tus entrenos. Tienes el dossier completo en tu ficha. ¡Vamos a por ello!`;
             window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
@@ -2808,6 +2959,108 @@ Se han creado ${data.cells_created} celdas de consultas en 'Bonos activos_claude
             window.open(url, 'AgenteANyD_Exclusivo', `width=${w},height=${h},top=50,left=${left},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`);
         }
         document.addEventListener("DOMContentLoaded", () => { loadRecentBonos(); });
+
+        // ================= WIZARD MÓVIL NO DESTRUCTIVO (<=768px) =================
+        (function() {
+            const npMobMQ = window.matchMedia('(max-width: 768px)');
+            const NP_TITLES = {
+                1: 'Bono y datos personales',
+                2: 'Deporte y hábitos',
+                3: 'Tanita y calorías',
+                4: 'Macros y menú'
+            };
+            let npMobStep = 1;
+
+            function syncMobileWizardState() {
+                const progressEl = document.getElementById('np-mob-progress');
+                const barEl = document.getElementById('np-mob-sticky-bar');
+                const step6 = document.getElementById('step-content-6');
+                const completed = step6 && !step6.classList.contains('hidden');
+
+                if (!npMobMQ.matches || completed) {
+                    document.body.classList.remove('np-mob-wizard-on');
+                    if (progressEl) progressEl.classList.add('is-hidden');
+                    if (barEl) barEl.classList.add('is-hidden');
+                    return;
+                }
+
+                document.body.classList.add('np-mob-wizard-on');
+                if (progressEl) progressEl.classList.remove('is-hidden');
+                if (barEl) barEl.classList.remove('is-hidden');
+
+                document.querySelectorAll('[data-np-step]').forEach(el => {
+                    const s = parseInt(el.getAttribute('data-np-step'), 10);
+                    el.classList.toggle('np-mob-active', s === npMobStep);
+                });
+
+                const titleEl = document.getElementById('np-mob-step-title');
+                const countEl = document.getElementById('np-mob-step-count');
+                if (titleEl) titleEl.textContent = NP_TITLES[npMobStep] || '';
+                if (countEl) countEl.textContent = `Paso ${npMobStep} de 4`;
+
+                document.querySelectorAll('.np-mob-seg').forEach(seg => {
+                    const n = parseInt(seg.getAttribute('data-seg'), 10);
+                    seg.classList.toggle('active', n === npMobStep);
+                    seg.classList.toggle('done', n < npMobStep);
+                });
+
+                const prevBtn = document.getElementById('np-mob-prev');
+                const nextBtn = document.getElementById('np-mob-next');
+                const saveBtn = document.getElementById('np-mob-save');
+                if (prevBtn) prevBtn.disabled = npMobStep <= 1;
+                if (nextBtn) nextBtn.style.display = npMobStep < 4 ? 'inline-flex' : 'none';
+                if (saveBtn) saveBtn.style.display = npMobStep === 4 ? 'inline-flex' : 'none';
+            }
+
+            function goMobileStep(nextStep) {
+                if (!npMobMQ.matches) return;
+                if (nextStep < 1 || nextStep > 4) return;
+                if (npMobStep === 1 && nextStep > 1) {
+                    const nameInput = document.getElementById('p-fullname');
+                    if (nameInput && !nameInput.value.trim()) {
+                        alert("Escribe al menos el nombre y apellidos del deportista.");
+                        nameInput.focus();
+                        return;
+                    }
+                }
+                npMobStep = nextStep;
+                syncMobileWizardState();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (npMobStep === 3 && typeof recalculateMetabolism === 'function') {
+                    recalculateMetabolism();
+                }
+                if (npMobStep === 4) {
+                    if (typeof updateMacroCalculations === 'function') updateMacroCalculations();
+                    if (typeof generatedWeeklyPlan !== 'undefined' && !generatedWeeklyPlan && typeof regenerateWeeklyPattern === 'function') {
+                        regenerateWeeklyPattern();
+                    }
+                }
+            }
+
+            window.npMobPrev = function() { goMobileStep(npMobStep - 1); };
+            window.npMobNext = function() { goMobileStep(npMobStep + 1); };
+
+            const origGoToStep = window.goToStep;
+            if (typeof origGoToStep === 'function') {
+                window.goToStep = function(stepNumber) {
+                    origGoToStep(stepNumber);
+                    if (npMobMQ.matches) {
+                        if (stepNumber === 6) syncMobileWizardState();
+                        else {
+                            if (stepNumber === 1) npMobStep = 1;
+                            else if (stepNumber === 2 || stepNumber === 3) npMobStep = 3;
+                            else if (stepNumber === 4 || stepNumber === 5) npMobStep = 4;
+                            syncMobileWizardState();
+                        }
+                    }
+                };
+            }
+
+            if (npMobMQ.addEventListener) {
+                npMobMQ.addEventListener('change', syncMobileWizardState);
+            }
+            document.addEventListener('DOMContentLoaded', syncMobileWizardState);
+        })();
     </script>
 </body>
 </html>

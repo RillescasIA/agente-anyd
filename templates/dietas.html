@@ -1,13 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elaboración de Patrones Nutricionales | ANyD Nutricionistas</title>
-    <!-- Fuentes oficiales de anyd.es -->
+    <link rel="icon" type="image/svg+xml" href="/static/branding/anyd-isotipo-solo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#071B26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/branding/icon-192.png">
+    <title>Planes semanales | ANyD Nutricionistas</title>
+    <!-- Fuentes oficiales de anyd.es -->
     <style>
         :root {
             --anyd-blue: #0086cd;
@@ -26,7 +33,7 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Lato', sans-serif; background: var(--anyd-bg-light); color: var(--anyd-gray-text); line-height: 1.5; padding-bottom: 50px; }
+        body { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--anyd-bg-light); color: var(--anyd-gray-text); line-height: 1.5; padding-bottom: 50px; }
 
         /* HEADER / TOPBAR */
         .topbar { background: var(--anyd-white); border-bottom: 1px solid var(--anyd-border); padding: 12px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: var(--anyd-shadow); }
@@ -42,7 +49,7 @@
 
         /* SUBHEADER NAVEGACIÓN DE PESTAÑAS DIETOWIN */
         .subnav-bar { background: white; border-bottom: 1px solid var(--anyd-border); padding: 0 28px; display: flex; gap: 4px; overflow-x: auto; }
-        .subnav-tab { padding: 14px 20px; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700; color: #64748B; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+        .subnav-tab { padding: 14px 20px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-weight: 700; color: #64748B; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
         .subnav-tab:hover { color: var(--anyd-dark); }
         .subnav-tab.active { color: #059669; border-bottom-color: #059669; }
 
@@ -50,7 +57,7 @@
         .main-container { max-width: 1720px; width: 100%; margin: 20px auto; padding: 0 20px; box-sizing: border-box; }
 
         /* BOTONES COMUNES */
-        .btn-anyd { background: var(--anyd-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12.5px; font-weight: 700; font-family: 'Montserrat', sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+        .btn-anyd { background: var(--anyd-blue); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 12.5px; font-weight: 700; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
         .btn-anyd:hover { background: var(--anyd-blue-hover); transform: translateY(-1px); }
         .btn-success { background: #059669; color: white; }
         .btn-success:hover { background: #047857; }
@@ -62,19 +69,19 @@
         /* TARJETAS */
         .card { background: white; border: 1px solid var(--anyd-border); border-radius: 10px; padding: 20px; box-shadow: var(--anyd-shadow); margin-bottom: 20px; }
         .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; padding-bottom: 12px; }
-        .card-title { font-family: 'Montserrat', sans-serif; font-size: 16px; font-weight: 800; color: var(--anyd-dark); display: flex; align-items: center; gap: 8px; }
+        .card-title { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 16px; font-weight: 800; color: var(--anyd-dark); display: flex; align-items: center; gap: 8px; }
 
         /* FORMULARIOS Y CONTROLES */
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
         .form-group label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
-        .form-control { width: 100%; padding: 8px 12px; border: 1.5px solid #CBD5E1; border-radius: 6px; font-size: 13px; font-family: 'Lato', sans-serif; color: #1E293B; background: white; }
+        .form-control { width: 100%; padding: 8px 12px; border: 1.5px solid #CBD5E1; border-radius: 6px; font-size: 13px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; color: #1E293B; background: white; }
         .form-control:focus { outline: none; border-color: var(--anyd-blue); box-shadow: 0 0 0 3px rgba(0, 134, 205, 0.15); }
 
         /* BARRA DE RESUMEN METABÓLICO EN VIVO */
         .metabolism-bar { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: white; border-radius: 10px; padding: 18px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(15,23,42,0.15); }
         .meta-stat { display: flex; flex-direction: column; }
         .meta-label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: #94A3B8; letter-spacing: 0.5px; }
-        .meta-value { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; color: #38BDF8; margin-top: 2px; }
+        .meta-value { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 22px; font-weight: 800; color: #38BDF8; margin-top: 2px; }
         .meta-sub { font-size: 11px; color: #CBD5E1; }
 
         /* CUADRANTE MATRICIAL DIETOWIN 2.0 (FILA DE TOMAS A LA IZQUIERDA Y DÍAS EN COLUMNAS) */
@@ -111,7 +118,7 @@
             background: #F1F5F9;
             border-bottom: 2px solid #CBD5E1 !important;
             text-align: center;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 11px;
             font-weight: 800;
             color: #475569;
@@ -129,7 +136,7 @@
             box-sizing: border-box;
         }
         .matrix-toma-name {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 12.5px;
             font-weight: 800;
             color: #1E293B;
@@ -248,7 +255,7 @@
             margin-bottom: 6px;
         }
         .matrix-day-name {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13px;
             font-weight: 800;
             color: #0F172A;
@@ -333,7 +340,7 @@
         .day-col { background: white; border: 1.5px solid var(--anyd-border); border-radius: 9px; display: flex; flex-direction: column; min-width: 200px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); transition: border-color 0.2s; }
         .day-col:hover { border-color: #94A3B8; }
         
-        .day-header { background: #F8FAFC; border-bottom: 1px solid var(--anyd-border); padding: 10px 12px; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; color: var(--anyd-dark); display: flex; justify-content: space-between; align-items: center; }
+        .day-header { background: #F8FAFC; border-bottom: 1px solid var(--anyd-border); padding: 10px 12px; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-weight: 800; color: var(--anyd-dark); display: flex; justify-content: space-between; align-items: center; }
         .day-header-actions { display: flex; gap: 4px; }
         .btn-day-action { background: white; border: 1px solid #CBD5E1; border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer; color: #475569; }
         .btn-day-action:hover { background: #F1F5F9; color: var(--anyd-dark); }
@@ -398,7 +405,7 @@
         .recipe-card { background: white; border: 1.5px solid var(--anyd-border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
         .recipe-card:hover { transform: translateY(-3px); border-color: var(--anyd-blue); box-shadow: 0 8px 15px rgba(0,134,205,0.08); }
         .recipe-group-tag { font-size: 10.5px; font-weight: 700; color: #0284C7; background: #E0F2FE; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-bottom: 6px; }
-        .recipe-title { font-family: 'Montserrat', sans-serif; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 6px; line-height: 1.35; }
+        .recipe-title { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 6px; line-height: 1.35; }
         .recipe-ingredients { font-size: 11px; color: #475569; margin-bottom: 8px; max-height: 55px; overflow: hidden; text-overflow: ellipsis; }
         .recipe-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1F5F9; padding-top: 8px; margin-top: auto; }
 
@@ -412,7 +419,7 @@
         /* MODAL LISTA DE LA COMPRA */
         .shopping-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
         .shopping-dept-card { background: #F8FAFC; border: 1px solid var(--anyd-border); border-radius: 8px; padding: 14px; }
-        .shopping-dept-title { font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; color: var(--anyd-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; }
+        .shopping-dept-title { font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13px; font-weight: 800; color: var(--anyd-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; }
         .shopping-item-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; color: #334155; }
         .shopping-item-row input[type="checkbox"] { accent-color: #059669; cursor: pointer; }
 
@@ -429,7 +436,7 @@
             border: none;
             border-radius: 50px;
             padding: 12px 22px;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-size: 13.5px;
             font-weight: 800;
             cursor: pointer;
@@ -487,7 +494,7 @@
             align-items: center;
         }
         .copilot-title {
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
             font-weight: 800;
             font-size: 14px;
             display: flex;
@@ -537,7 +544,7 @@
             color: #334155;
             cursor: pointer;
             transition: all 0.15s;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .copilot-chip:hover {
             background: #e0f2fe;
@@ -587,7 +594,7 @@
             border-radius: 8px;
             font-size: 12.5px;
             outline: none;
-            font-family: 'Lato', sans-serif;
+            font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .copilot-input:focus { border-color: #0284c7; }
         .copilot-send-btn {
@@ -606,36 +613,41 @@
         .copilot-send-btn:hover { background: #0369a1; }
     </style>
     
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
 </head>
-<body>
+<body class="lv-body lv-page-dietas">
+{% set active_nav = 'patrones' %}
+{% include '_lovable_nav.html' %}
+<div class="lv-subbar"><div class="lv-subbar-title"><h1>Planes nutricionales</h1><span class="lv-subbar-meta">BEDCA · Dietowin · Dossier PDF</span></div><div class="lv-subbar-actions"><a href="/consulta" class="lv-subbar-btn">Consulta</a><a href="/tanita" class="lv-subbar-btn">Tanita MC-580</a></div></div>
+
 
     <!-- BARRA SUPERIOR (TOPBAR OFICIAL) -->
     <header class="topbar">
         <div class="topbar-left">
-            <a href="/" title="Menú Principal">
+            <a href="/" title="Inicio">
                 <img src="/static/logo.png" alt="ANyD Nutricionistas" class="logo-img" onerror="this.src='/static/logo_sin_fondo.png'">
             </a>
             <ul class="nav-links">
                 <li class="nav-item">
-                    <a href="/admin">📅 Agenda & Citas</a>
+                    <a href="/admin">📅 Agenda y citas</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/consulta">👥 Pacientes & Consulta 360°</a>
+                    <a href="/consulta">👥 Deportistas y consulta</a>
                 </li>
                 <li class="nav-item active">
-                    <a href="/patrones-nutricionales">🥗 Patrones Nutricionales</a>
+                    <a href="/patrones-nutricionales">🥗 Planes nutricionales</a>
                 </li>
                 <li class="nav-item">
-                    <a href="/admin?tab=past">🎟️ Bonos & Finanzas</a>
+                    <a href="/admin?tab=past">🎟️ Bonos y pagos</a>
                 </li>
             </ul>
         </div>
         <div class="topbar-right">
-            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Ver Portal de Reservas">
+            <a href="/reservar" target="_blank" class="btn-anyd btn-outline" style="font-size:11.5px; padding:6px 10px; text-decoration:none;" title="Ver página de reservas">
                 🌐 Reservas ↗
             </a>
-            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir Agente Copiloto">
-                🤖 Copiloto IA ⧉
+            <a href="javascript:void(0)" onclick="openAgentExclusiveWindow()" class="btn-anyd" style="background:#4F46E5; font-size:11.5px; padding:6px 12px; text-decoration:none; font-weight:700;" title="Abrir asistente">
+                🤖 Asistente ⧉
             </a>
             <div class="profile-chip">
                 <div class="avatar-circle">R</div>
@@ -643,7 +655,7 @@
                     <strong>Román Illescas</strong> &bull; <span style="color:#64748B;">Col. MAD00274</span>
                 </div>
             </div>
-            <a href="/logout" title="Cerrar sesión segura" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
+            <a href="/logout" title="Cerrar sesión" style="margin-left:4px; color:#DC2626; text-decoration:none; font-size:11.5px; font-weight:700; padding:6px 10px; border-radius:8px; background:#FEF2F2; border:1px solid #FECACA; display:flex; align-items:center; gap:4px;">
                 <span>🚪</span> Salir
             </a>
         </div>
@@ -652,16 +664,16 @@
     <!-- SUBNAVEGACIÓN PATRONES NUTRICIONALES -->
     <div class="subnav-bar">
         <div class="subnav-tab active" onclick="switchDietTab('planner')" id="tab-btn-planner">
-            <span>📅</span> 1. Planificador de Patrón Semanal (7 Días)
+            <span>📅</span> 1. Plan semanal (7 días)
         </div>
         <div class="subnav-tab" onclick="switchDietTab('recipes')" id="tab-btn-recipes">
-            <span>📖</span> 2. Recetario Maestro ANyD ({{ total_recipes }} Recetas)
+            <span>📖</span> 2. Recetas ANyD ({{ total_recipes }})
         </div>
         <div class="subnav-tab" onclick="switchDietTab('foods')" id="tab-btn-foods">
-            <span>🥦</span> 3. Base de Alimentos ({{ total_foods }} Alimentos)
+            <span>🥦</span> 3. Alimentos ({{ total_foods }})
         </div>
         <div class="subnav-tab" onclick="switchDietTab('history')" id="tab-btn-history">
-            <span>📁</span> 4. Patrones Guardados & Expedientes
+            <span>📁</span> 4. Planes guardados
         </div>
     </div>
 
@@ -675,23 +687,23 @@
             <div class="card">
                 <div class="card-header-flex">
                     <div class="card-title">
-                        <span>👤</span> Datos Clínicos y Requerimientos Energéticos (Cunningham / Tanita MC-580)
+                        <span>👤</span> Datos y cálculo de necesidades
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" onclick="openPasteTrainingModal()" class="btn-anyd" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); font-size:12px;" title="Pegar texto de entrenamientos (Copy-Paste) y aplicar al patrón de diseño">
-                            📋 Pegar Entrenamientos (Copy-Paste)
+                        <button type="button" onclick="openPasteTrainingModal()" class="btn-anyd" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%); font-size:12px;" title="Pega el texto de los entrenamientos y aplícalo al plan">
+                            📋 Pegar entrenamientos
                         </button>
-                        <button type="button" onclick="openAthleteDriveTrainingModal()" class="btn-anyd" style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%); font-size:12px;" title="Cargar los diferentes entrenamientos de su carpeta Drive según ACSM">
-                            🏃 Cargar Entrenamientos de su Carpeta (ACSM)
+                        <button type="button" onclick="openAthleteDriveTrainingModal()" class="btn-anyd" style="background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%); font-size:12px;" title="Cargar entrenamientos desde su carpeta en Drive (ACSM)">
+                            🏃 Entrenamientos en Drive
                         </button>
-                        <button type="button" onclick="openDietowinSheetModal()" class="btn-anyd" style="background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); font-size:12px;" title="Entrar a la ficha del cliente en Dietowin y ver su última composición corporal">
-                            📊 Ficha Dietowin & Composición Corporal
+                        <button type="button" onclick="openDietowinSheetModal()" class="btn-anyd" style="background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%); font-size:12px;" title="Abrir ficha de Dietowin y última composición corporal">
+                            📊 Ficha Dietowin y composición
                         </button>
                         <button type="button" onclick="loadLatestTanita()" class="btn-anyd btn-outline" style="font-size:12px;">
                             ⚖️ Cargar Tanita MC-580
                         </button>
                         <button type="button" onclick="openDriveFolderForSelected()" class="btn-anyd btn-outline" style="font-size:12px;">
-                            📁 Carpeta Drive Paciente
+                            📁 Carpeta en Drive
                         </button>
                     </div>
                 </div>
@@ -699,13 +711,13 @@
                 <div class="form-grid">
                     <div class="form-group" style="grid-column: span 2;">
                         <label style="display:flex; justify-content:space-between; align-items:center;">
-                            <span>Deportista / Paciente:</span>
-                            <span style="font-size:11px; color:#0284C7; font-weight:600;">Comprobación Dietowin & CRM</span>
+                            <span>Deportista:</span>
+                            <span style="font-size:11px; color:#0284C7; font-weight:600;">Dietowin y ficha</span>
                         </label>
                         <div style="display:flex; gap:8px;">
-                            <input type="text" id="p-client-name" class="form-control" list="clients-list" placeholder="Selecciona o escribe nombre del deportista..." value="{{ selected_client }}" onchange="onClientSelectChange()" oninput="debounceClientSelect()" style="flex:1;">
-                            <button type="button" onclick="loadOrRegisterActivePatient()" class="btn-anyd btn-success" style="white-space:nowrap; padding:8px 14px; font-weight:700; font-size:12px; display:inline-flex; align-items:center; gap:5px;" title="Comprueba si existe, da de alta y carga el último patrón Dietowin">
-                                <span>🔍</span> Cargar / Alta
+                            <input type="text" id="p-client-name" class="form-control" list="clients-list" placeholder="Escribe o elige el nombre del deportista..." value="{{ selected_client }}" onchange="onClientSelectChange()" oninput="debounceClientSelect()" style="flex:1;">
+                            <button type="button" onclick="loadOrRegisterActivePatient()" class="btn-anyd btn-success" style="white-space:nowrap; padding:8px 14px; font-weight:700; font-size:12px; display:inline-flex; align-items:center; gap:5px;" title="Busca al deportista, lo da de alta si es nuevo y carga su último plan en Dietowin">
+                                <span>🔍</span> Buscar / Cargar
                             </button>
                         </div>
                         <datalist id="clients-list">
@@ -719,36 +731,36 @@
                     </div>
                     <div class="form-group">
                         <label>Peso (kg):</label>
-                        <input type="number" id="p-weight" class="form-control" step="0.1" value="75.0" oninput="recalcMetabolism()">
+                        <input type="number" id="p-weight" class="form-control" step="0.1" inputmode="decimal" value="75.0" oninput="recalcMetabolism()">
                     </div>
                     <div class="form-group">
-                        <label>Masa Magra FFM (kg):</label>
-                        <input type="number" id="p-ffm" class="form-control" step="0.1" value="62.5" oninput="recalcMetabolism()" title="Masa libre de grasa de la Tanita MC-580">
+                        <label>Masa magra FFM (kg):</label>
+                        <input type="number" id="p-ffm" class="form-control" step="0.1" inputmode="decimal" value="62.5" oninput="recalcMetabolism()" title="Masa libre de grasa de la Tanita MC-580">
                     </div>
                     <div class="form-group">
                         <label>Fórmula TMB:</label>
                         <select id="p-formula" class="form-control" onchange="recalcMetabolism()">
-                            <option value="cunningham" selected>Cunningham (1980/1991) - Gold Standard</option>
+                            <option value="cunningham" selected>Cunningham (1980/1991)</option>
                             <option value="mifflin">Mifflin-St Jeor</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Actividad Física (PAL):</label>
+                        <label>Actividad física (PAL):</label>
                         <select id="p-pal" class="form-control" onchange="recalcMetabolism()">
                             <option value="1.2">Sedentario (1.20)</option>
                             <option value="1.375">Ligero (1.375)</option>
-                            <option value="1.55" selected>Deportivo Moderado (1.55)</option>
-                            <option value="1.725">Entrenamiento Intenso (1.725)</option>
-                            <option value="1.9">Élite / Doble sesión (1.90)</option>
+                            <option value="1.55" selected>Deporte moderado (1.55)</option>
+                            <option value="1.725">Entrenamiento intenso (1.725)</option>
+                            <option value="1.9">Alto rendimiento / Doble sesión (1.90)</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Objetivo Clínico:</label>
+                        <label>Objetivo:</label>
                         <select id="p-goal" class="form-control" onchange="recalcMetabolism()">
-                            <option value="mantenimiento">Mantenimiento Energético</option>
-                            <option value="definicion" selected>Definición / Pérdida Grasa (-400 kcal | 2.2g/kg PRO)</option>
-                            <option value="hipertrofia">Ganancia Muscular (+350 kcal | 1.8g/kg PRO)</option>
-                            <option value="rendimiento">Rendimiento Carga Carbohidratos (ACSM/IOC)</option>
+                            <option value="mantenimiento">Mantenimiento</option>
+                            <option value="definicion" selected>Definición / pérdida de grasa (-400 kcal | 2.2g/kg PRO)</option>
+                            <option value="hipertrofia">Ganancia muscular (+350 kcal | 1.8g/kg PRO)</option>
+                            <option value="rendimiento">Rendimiento / carga de hidratos (ACSM/IOC)</option>
                         </select>
                     </div>
                 </div>
@@ -757,32 +769,32 @@
             <!-- BARRA DE RESULTADOS METABÓLICOS EN VIVO -->
             <div class="metabolism-bar" id="meta-display-bar">
                 <div class="meta-stat">
-                    <span class="meta-label">BMR Cunningham</span>
+                    <span class="meta-label">Metabolismo basal</span>
                     <span class="meta-value" id="res-bmr">1.875 kcal</span>
-                    <span class="meta-sub">Gasto Basal Puro</span>
+                    <span class="meta-sub">Cunningham</span>
                 </div>
                 <div class="meta-stat">
-                    <span class="meta-label">Gasto Total (GET)</span>
+                    <span class="meta-label">Gasto total (GET)</span>
                     <span class="meta-value" id="res-tdee">2.906 kcal</span>
                     <span class="meta-sub">Mantenimiento</span>
                 </div>
                 <div class="meta-stat">
-                    <span class="meta-label">Objetivo Calórico</span>
+                    <span class="meta-label">Objetivo diario</span>
                     <span class="meta-value" id="res-target-kcal" style="color:#10B981;">2.506 kcal</span>
-                    <span class="meta-sub">Plan prescrito</span>
+                    <span class="meta-sub">Plan semanal</span>
                 </div>
                 <div class="meta-stat">
-                    <span class="meta-label">Proteína Prescrita</span>
+                    <span class="meta-label">Proteína</span>
                     <span class="meta-value" id="res-target-prot" style="color:#A7F3D0;">165 g</span>
                     <span class="meta-sub" id="res-prot-ratio">2.2 g/kg (ISSN)</span>
                 </div>
                 <div class="meta-stat">
-                    <span class="meta-label">Carbohidratos</span>
+                    <span class="meta-label">Hidratos de carbono</span>
                     <span class="meta-value" id="res-target-carbs" style="color:#BAE6FD;">250 g</span>
                     <span class="meta-sub">40% VCT (ACSM)</span>
                 </div>
                 <div class="meta-stat">
-                    <span class="meta-label">Grasas Saludables</span>
+                    <span class="meta-label">Grasas</span>
                     <span class="meta-value" id="res-target-fat" style="color:#FBCFE8;">89 g</span>
                     <span class="meta-sub">32% VCT (&lt;7% sat)</span>
                 </div>
@@ -792,29 +804,40 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button type="button" onclick="generateSmartPlan()" class="btn-anyd btn-purple" style="padding: 10px 18px; font-size: 13px;">
-                        🤖 Generar Semana Inteligente ANyD (Reglas de Oro)
+                        🤖 Generar propuesta semanal
                     </button>
                     <button type="button" onclick="openTrainingModal()" class="btn-anyd" style="padding: 10px 18px; font-size: 13px; background:#EA580C; color:white;">
-                        🏃 Entrenamientos & Digestibilidad (Excel)
+                        🏃 Entrenamientos y digestión (Excel)
                     </button>
                     <button type="button" onclick="openShoppingListModal()" class="btn-anyd btn-success" style="padding: 10px 18px; font-size: 13px;">
-                        🛒 Lista de la Compra Semanal
+                        🛒 Lista de la compra
                     </button>
                     <button type="button" onclick="saveCurrentPlan()" class="btn-anyd" style="padding: 10px 18px; font-size: 13px; background:#0284c7;">
-                        💾 Guardar Patrón Nutricional
+                        💾 Guardar plan
                     </button>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button type="button" onclick="generateAndSaveOfficialDossierPdf()" class="btn-anyd" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 13px; font-weight:700; box-shadow: 0 2px 4px rgba(2,132,199,0.25);" id="btn-official-pdf">
-                        📄 Generar Patrón 20 Págs (PDF Drive)
+                        📄 Generar PDF (20 págs.)
                     </button>
                     <button type="button" onclick="openDossierModal()" class="btn-anyd btn-outline" style="font-size: 13px;">
-                        🖨️ Ver Dossier Oficial (20 Págs / Imprimir)
+                        🖨️ Vista previa / Imprimir
                     </button>
                     <button type="button" onclick="clearWeekPlan()" class="btn-anyd btn-outline" style="font-size: 13px; color:#DC2626; border-color:#FECACA;">
-                        🗑️ Limpiar Cuadrante
+                        🗑️ Vaciar semana
                     </button>
                 </div>
+            </div>
+
+            <!-- SELECTOR DE DÍA MÓVIL (SOLO <=768px) -->
+            <div id="dieta-mob-day-bar" class="lv-mob-only dieta-mob-day-bar" role="tablist" aria-label="Selector de día">
+                <button type="button" class="dieta-mob-day-btn active" data-day-idx="0" role="tab" aria-selected="true" onclick="selectMobileDietDay(0)">L</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="1" role="tab" aria-selected="false" onclick="selectMobileDietDay(1)">M</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="2" role="tab" aria-selected="false" onclick="selectMobileDietDay(2)">X</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="3" role="tab" aria-selected="false" onclick="selectMobileDietDay(3)">J</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="4" role="tab" aria-selected="false" onclick="selectMobileDietDay(4)">V</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="5" role="tab" aria-selected="false" onclick="selectMobileDietDay(5)">S</button>
+                <button type="button" class="dieta-mob-day-btn" data-day-idx="6" role="tab" aria-selected="false" onclick="selectMobileDietDay(6)">D</button>
             </div>
 
             <!-- CUADRANTE DE 7 DÍAS PATRÓN ANyD -->
@@ -822,20 +845,29 @@
                 <!-- Se rellena dinámicamente con JavaScript -->
             </div>
 
+            <!-- BARRA INTERNA DE MACROS MÓVIL (SOLO WORKSPACE <=768px, NUNCA EN PDF) -->
+            <div id="dieta-mob-macro-bar" class="lv-mob-only dieta-mob-macro-bar" aria-live="polite">
+                <span class="dieta-mob-macro-day" id="mob-macro-day">Lun</span>
+                <span class="dieta-mob-macro-val" id="mob-macro-kcal">0 / 2506 kcal</span>
+                <span class="dieta-mob-macro-pill" id="mob-macro-p">P 0/165g</span>
+                <span class="dieta-mob-macro-pill" id="mob-macro-c">HC 0/250g</span>
+                <span class="dieta-mob-macro-pill" id="mob-macro-g">G 0/89g</span>
+            </div>
+
         </section>
 
-        <!-- ================= PESTAÑA 2: RECETARIO MAESTRO (1.314 RECETAS) ================= -->
+        <!-- ================= PESTAÑA 2: RECETAS (1.314 RECETAS) ================= -->
         <section id="section-recipes" class="hidden">
             <div class="card">
                 <div class="card-header-flex">
                     <div>
-                        <h2 class="card-title">📖 Recetario Maestro ANyD ({{ total_recipes }} Recetas Calibradas)</h2>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Platos con ingredientes al gramo, tiempos de elaboración concisos y macronutrientes.</p>
+                        <h2 class="card-title">📖 Recetas ANyD ({{ total_recipes }})</h2>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Platos con ingredientes al gramo, tiempo de preparación y macros.</p>
                     </div>
                     <div style="display:flex; gap:10px; flex:1; max-width:550px; align-items:center;">
-                        <input type="text" id="recipe-search-input" class="form-control" placeholder="Buscar por plato o ingrediente..." oninput="debounceRecipeSearch()">
+                        <input type="text" id="recipe-search-input" class="form-control" placeholder="Buscar plato o ingrediente..." oninput="debounceRecipeSearch()">
                         <button onclick="openRecipeEditModal(null)" class="btn-anyd btn-primary" style="white-space:nowrap; font-size:12px; padding:9px 14px;">
-                            ➕ Nueva Receta
+                            ➕ Nueva receta
                         </button>
                     </div>
                 </div>
@@ -850,39 +882,39 @@
 
                 <!-- CONTENEDOR DE TARJETAS -->
                 <div class="recipes-grid" id="recipes-catalog-grid">
-                    <p style="color:#64748B; font-size:13px;">Cargando recetas calibradas...</p>
+                    <p style="color:#64748B; font-size:13px;">Cargando recetas...</p>
                 </div>
             </div>
         </section>
 
-        <!-- ================= PESTAÑA 3: BASES CIENTÍFICAS ESPAÑOLAS ================= -->
+        <!-- ================= PESTAÑA 3: TABLAS DE ALIMENTOS ================= -->
         <section id="section-foods" class="hidden">
             <div class="card">
                 <div class="card-header-flex" style="flex-wrap:wrap; gap:12px;">
                     <div>
-                        <h2 class="card-title">🥦 Bases Científicas de Alimentos Españoles</h2>
+                        <h2 class="card-title">🥦 Tablas de alimentos</h2>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">
-                            Bases integradas: 
+                            Fuentes: 
                             <span class="badge" style="background:#EFF6FF; color:#1D4ED8;">BEDCA (AESAN)</span>
-                            <span class="badge" style="background:#FAF5FF; color:#7E22CE;">CESNID (UB) & Moreiras (UCM)</span>
+                            <span class="badge" style="background:#FAF5FF; color:#7E22CE;">CESNID (UB) y Moreiras (UCM)</span>
                             <span class="badge" style="background:#F0FDF4; color:#15803D;">MAPA / FEN (DOP/IGP)</span>
-                            <span class="badge" style="background:#FFFBEB; color:#B45309;">OFF España (Supermercados)</span>
+                            <span class="badge" style="background:#FFFBEB; color:#B45309;">Open Food Facts (Supermercados)</span>
                         </p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                         <select id="food-source-filter" class="form-control" style="max-width:210px; font-size:13px;" onchange="loadFoodsCatalog()">
-                            <option value="all">📚 Todas las Fuentes Españolas</option>
-                            <option value="bedca">🏛️ BEDCA (AESAN / Sanidad)</option>
-                            <option value="cesnid_moreiras">🥘 CESNID & Moreiras (Platos & Raciones)</option>
-                            <option value="mapa_fen">🌾 MAPA / FEN (Alimentos con DOP/IGP)</option>
-                            <option value="off">🛒 OFF España (Mercadona, Lidl, Carrefour...)</option>
+                            <option value="all">📚 Todas las fuentes</option>
+                            <option value="bedca">🏛️ BEDCA (AESAN)</option>
+                            <option value="cesnid_moreiras">🥘 CESNID y Moreiras</option>
+                            <option value="mapa_fen">🌾 MAPA / FEN</option>
+                            <option value="off">🛒 Supermercados (Open Food Facts)</option>
                         </select>
                         <input type="text" id="food-search-input" class="form-control" style="max-width:260px;" placeholder="Buscar alimento, plato o marca..." oninput="debounceFoodSearch()">
                         <button onclick="openOffSearchModal()" class="btn-anyd btn-outline" style="font-size:12px; padding:8px 12px; white-space:nowrap;">
-                            🌐 Buscar en OFF España
+                            🌐 Buscar en supermercados
                         </button>
                         <button onclick="openFoodEditModal(null)" class="btn-anyd btn-primary" style="font-size:12px; padding:8px 12px; white-space:nowrap;">
-                            ➕ Nuevo Alimento / Producto
+                            ➕ Nuevo alimento
                         </button>
                     </div>
                 </div>
@@ -892,11 +924,11 @@
                         <thead>
                             <tr>
                                 <th>Alimento / Plato</th>
-                                <th>Fuente & Marca</th>
-                                <th>Medida Casera</th>
+                                <th>Fuente y marca</th>
+                                <th>Medida casera</th>
                                 <th>Kcal / 100g</th>
                                 <th>Proteína (g)</th>
-                                <th>Carbohidratos (g)</th>
+                                <th>Hidratos (g)</th>
                                 <th>Grasa (g)</th>
                                 <th>Fibra (g)</th>
                                 <th>Calcio (mg)</th>
@@ -905,7 +937,7 @@
                                 <th>Potasio (mg)</th>
                                 <th>Vit D (µg)</th>
                                 <th>Vit C (mg)</th>
-                                <th>Acciones & Mantenimiento</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="foods-table-body">
@@ -920,7 +952,7 @@
         <section id="section-history" class="hidden">
             <div class="card">
                 <div class="card-header-flex">
-                    <h2 class="card-title">📁 Patrones Nutricionales Guardados</h2>
+                    <h2 class="card-title">📁 Planes guardados</h2>
                     <input type="text" id="history-filter-input" class="form-control" style="max-width:300px;" placeholder="Filtrar por deportista..." oninput="loadSavedPlans()">
                 </div>
 
@@ -933,14 +965,14 @@
     </main>
 
     <!-- ================= MODAL UNIFICADO: AÑADIR A LA TOMA (RECETA O ALIMENTO) ================= -->
-    <div id="item-picker-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:850px;">
+    <div id="item-picker-modal" class="modal-overlay hidden lv-mob-sheet-overlay">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:850px;">
             <div class="modal-header">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; color:#0F172A;" id="picker-modal-title">
-                        Añadir a la Toma
+                        Añadir a la toma
                     </h3>
-                    <span id="picker-modal-subtitle" style="font-size:12px; color:#64748B;">Selecciona una receta del recetario o un alimento al gramo</span>
+                    <span id="picker-modal-subtitle" style="font-size:12px; color:#64748B;">Elige una receta o un alimento al gramo</span>
                 </div>
                 <button onclick="closeItemPickerModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
@@ -948,10 +980,10 @@
             <!-- TABS DEL MODAL: RECETAS VS ALIMENTOS -->
             <div style="display:flex; border-bottom:1px solid #E2E8F0; background:#F8FAFC; padding:0 20px;">
                 <button type="button" id="picker-tab-btn-recipes" onclick="switchPickerTab('recipes')" style="padding:12px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#0086cd; border-bottom:3px solid #0086cd;">
-                    📖 1. Recetario ANyD (1.314 Platos)
+                    📖 1. Recetas ANyD
                 </button>
                 <button type="button" id="picker-tab-btn-foods" onclick="switchPickerTab('foods')" style="padding:12px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#64748B; border-bottom:3px solid transparent;">
-                    🥦 2. Alimentos & Ingredientes al Gramo (BEDCA / Moreiras / OFF)
+                    🥦 2. Alimentos al gramo (BEDCA / Moreiras / OFF)
                 </button>
             </div>
 
@@ -1042,21 +1074,21 @@
             <div class="modal-header">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        🛒 Lista de la Compra Semanal Maestra
+                        🛒 Lista de la compra semanal
                     </h3>
-                    <span id="shopping-modal-subtitle" style="font-size:12px; color:#64748B;">Agrupada por departamentos del supermercado según el menú de 7 días prescrito</span>
+                    <span id="shopping-modal-subtitle" style="font-size:12px; color:#64748B;">Agrupada por secciones del supermercado según el menú de los 7 días</span>
                 </div>
                 <button onclick="closeShoppingListModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
             <div class="modal-body" style="padding:20px; max-height:75vh; overflow-y:auto;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; background:#F1F5F9; border-radius:8px; padding:10px 16px;">
                     <div>
-                        <strong id="shopping-total-badge" style="color:#0284C7;">0 ingredientes distintos</strong>
-                        <span style="font-size:12px; color:#64748B; margin-left:6px;">Calculado a partir de las recetas y alimentos de tu cuadrante</span>
+                        <strong id="shopping-total-badge" style="color:#0284C7;">0 ingredientes</strong>
+                        <span style="font-size:12px; color:#64748B; margin-left:6px;">Calculado con las recetas y alimentos del plan</span>
                     </div>
                     <div style="display:flex; gap:8px;">
                         <button type="button" onclick="copyShoppingListToWhatsApp()" class="btn-anyd btn-success" style="font-size:12px; padding:7px 12px;">
-                            📋 Copiar Formato WhatsApp
+                            📋 Copiar para WhatsApp
                         </button>
                         <button type="button" onclick="window.print()" class="btn-anyd btn-outline" style="font-size:12px; padding:7px 12px;">
                             🖨️ Imprimir
@@ -1080,15 +1112,15 @@
             <div class="modal-header">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; color:#0F172A; margin:0;">
-                        📋 Duplicar Día Completo
+                        📋 Copiar día completo
                     </h3>
-                    <span id="copy-day-modal-subtitle" style="font-size:12px; color:#64748B;">Copia todas las tomas a otros días con 1 clic</span>
+                    <span id="copy-day-modal-subtitle" style="font-size:12px; color:#64748B;">Copia todas las tomas a otros días</span>
                 </div>
                 <button onclick="closeCopyDayModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
             <div class="modal-body" style="padding:20px;">
                 <p style="font-size:13px; color:#334155; margin-bottom:14px;">
-                    ¿A qué días deseas copiar la pauta de <strong id="copy-source-day-name" style="color:#0086cd;">Lunes</strong>?
+                    ¿A qué días quieres copiar el menú de <strong id="copy-source-day-name" style="color:#0086cd;">Lunes</strong>?
                 </p>
 
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;" id="copy-day-checkboxes">
@@ -1096,13 +1128,13 @@
                 </div>
 
                 <div style="display:flex; gap:6px; flex-wrap:wrap; border-top:1px solid #E2E8F0; padding-top:12px;">
-                    <button type="button" class="btn-day-action" onclick="selectAllCopyDays(true)">Seleccionar Todos</button>
-                    <button type="button" class="btn-day-action" onclick="selectWeekdaysOnly()">Solo Laborales (L-V)</button>
-                    <button type="button" class="btn-day-action" onclick="selectAllCopyDays(false)">Desmarcar</button>
+                    <button type="button" class="btn-day-action" onclick="selectAllCopyDays(true)">Todos</button>
+                    <button type="button" class="btn-day-action" onclick="selectWeekdaysOnly()">De lunes a viernes</button>
+                    <button type="button" class="btn-day-action" onclick="selectAllCopyDays(false)">Ninguno</button>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" onclick="executeCopyDay()" class="btn-anyd btn-success" style="padding:9px 18px;">⚡ Confirmar y Copiar</button>
+                <button type="button" onclick="executeCopyDay()" class="btn-anyd btn-success" style="padding:9px 18px;">⚡ Copiar días</button>
                 <button type="button" onclick="closeCopyDayModal()" class="btn-anyd btn-outline">Cancelar</button>
             </div>
         </div>
@@ -1114,9 +1146,9 @@
             <div class="modal-header">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        🏃 Horarios de Entrenamientos, Hidratación & Digestibilidad
+                        🏃 Entrenamientos, hidratación y digestibilidad
                     </h3>
-                    <span style="font-size:12px; color:#64748B;">Carga el Excel del deportista o introduce las sesiones para calcular agua, sales y vaciamiento gástrico</span>
+                    <span style="font-size:12px; color:#64748B;">Sube el Excel del deportista o añade las sesiones a mano para calcular líquidos, sales y digestión</span>
                 </div>
                 <button onclick="closeTrainingModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
@@ -1124,13 +1156,13 @@
             <!-- TABS DEL MODAL -->
             <div style="display:flex; border-bottom:1px solid #E2E8F0; background:#F8FAFC; padding:0 20px;">
                 <button type="button" id="train-tab-btn-drive" onclick="switchTrainingTab('drive')" style="padding:12px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#EA580C; border-bottom:3px solid #EA580C;">
-                    📂 1. Documentos en su Carpeta Drive
+                    📂 1. Archivos en Drive
                 </button>
                 <button type="button" id="train-tab-btn-upload" onclick="switchTrainingTab('upload')" style="padding:12px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#64748B; border-bottom:3px solid transparent;">
-                    📄 2. Subir Otro Archivo (.xlsx / .csv)
+                    📄 2. Subir archivo (.xlsx / .csv)
                 </button>
                 <button type="button" id="train-tab-btn-manual" onclick="switchTrainingTab('manual')" style="padding:12px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#64748B; border-bottom:3px solid transparent;">
-                    ✏️ 3. Añadir / Modificar Sesión Manual
+                    ✏️ 3. Añadir sesión a mano
                 </button>
             </div>
 
@@ -1140,22 +1172,22 @@
                 <div id="train-tab-drive">
                     <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
                         <div>
-                            <strong style="color:#0F172A; font-size:13.5px;">Documentos de Entrenamiento Detectados en Google Drive</strong>
-                            <div style="font-size:11.5px; color:#64748B;">Archivos de cuadrantes y planificaciones encontrados en el expediente de <span id="train-drive-client-label" style="font-weight:700; color:#0086cd;">el deportista</span>:</div>
+                            <strong style="color:#0F172A; font-size:13.5px;">Archivos de entrenamiento en Google Drive</strong>
+                            <div style="font-size:11.5px; color:#64748B;">Archivos encontrados en la carpeta de <span id="train-drive-client-label" style="font-weight:700; color:#0086cd;">el deportista</span>:</div>
                         </div>
                         <button type="button" onclick="refreshAthleteTrainingFiles()" class="btn-anyd btn-outline" style="font-size:11px; padding:4px 10px;">
-                            🔄 Actualizar Carpeta
+                            🔄 Actualizar carpeta
                         </button>
                     </div>
 
                     <div id="train-drive-files-container" style="min-height:120px;">
-                        <p style="color:#64748B; font-size:12px;">Cargando archivos de entrenamiento del deportista...</p>
+                        <p style="color:#64748B; font-size:12px;">Buscando archivos de entrenamiento...</p>
                     </div>
 
-                    <div style="background:#FFF7ED; border-left:4px solid #EA580C; padding:12px 16px; border-radius:6px; font-size:12px; color:#9A3412; margin-top:14px;">
-                        <strong>🏛️ Mapeo Oficial según Compendio ACSM (American College of Sports Medicine):</strong>
+                    <div style="background:#FFF7ED; border-left:1px solid #EA580C; padding:12px 16px; border-radius:6px; font-size:12px; color:#9A3412; margin-top:14px;">
+                        <strong>🏛️ Cálculo según compendio ACSM (American College of Sports Medicine):</strong>
                         <p style="margin:4px 0 0; line-height:1.45;">
-                            Al cargar el documento, cada sesión se clasifica automáticamente con su código ACSM de gasto metabólico (METs), determinando con rigor científico las necesidades de carbohidratos pre, intra (geles/isotónico ratio 2:1) y post-esfuerzo, junto con la reposición electrolítica de sodio y líquidos.
+                            Al cargar el archivo, cada sesión se asocia a su código de gasto metabólico (METs) para estimar los hidratos pre, intra (geles o isotónico 2:1) y post-entreno, además del agua y sodio necesarios.
                         </p>
                     </div>
                 </div>
@@ -1165,30 +1197,30 @@
                     <div style="border:2px dashed #CBD5E1; border-radius:10px; padding:30px 20px; text-align:center; background:#FAFAFA; margin-bottom:16px;">
                         <span style="font-size:36px; display:block; margin-bottom:10px;">📊</span>
                         <h4 style="font-family:'Montserrat', sans-serif; font-size:14px; color:#0F172A; margin-bottom:6px;">
-                            Selecciona o arrastra el documento Excel con los entrenamientos
+                            Elige o arrastra el Excel con los entrenamientos
                         </h4>
                         <p style="font-size:12px; color:#64748B; max-width:500px; margin:0 auto 16px;">
-                            Soporta archivos <code>.xlsx</code> o <code>.csv</code> con columnas de Día, Hora de inicio, Deporte/Sesión, Duración (minutos) e Intensidad.
+                            Admite archivos <code>.xlsx</code> o <code>.csv</code> con columnas de Día, Hora de inicio, Deporte/Sesión, Duración (minutos) e Intensidad.
                         </p>
 
                         <div style="display:flex; justify-content:center; gap:10px; align-items:center; flex-wrap:wrap;">
                             <input type="file" id="training-file-input" accept=".xlsx, .xls, .csv" style="display:none;" onchange="handleTrainingFileSelected()">
                             <button type="button" onclick="document.getElementById('training-file-input').click()" class="btn-anyd" style="background:#EA580C; padding:10px 20px;">
-                                📁 Seleccionar Archivo Excel
+                                📁 Elegir archivo Excel
                             </button>
                             <a href="/api/diet/download-training-template" class="btn-anyd btn-outline" style="text-decoration:none; padding:9px 16px;">
-                                📥 Descargar Plantilla Excel ANyD
+                                📥 Descargar plantilla Excel ANyD
                             </a>
                         </div>
                         <div id="training-upload-status" style="margin-top:12px; font-size:12px; font-weight:700; display:none;"></div>
                     </div>
 
-                    <div style="background:#FFF7ED; border-left:4px solid #EA580C; padding:12px 16px; border-radius:6px; font-size:12px; color:#9A3412;">
-                        <strong>Evidencia Científica Peri-Entreno Aplicada:</strong>
+                    <div style="background:#FFF7ED; border-left:1px solid #EA580C; padding:12px 16px; border-radius:6px; font-size:12px; color:#9A3412;">
+                        <strong>Criterios alrededor del entrenamiento:</strong>
                         <ul style="margin-left:18px; margin-top:4px; line-height:1.5;">
-                            <li><strong>Pre-Entreno (2-3h antes):</strong> 5-7 ml/kg fluidos + 300-500mg sodio. 0% legumbres, 0% verduras flatulentas, baja grasa (&lt;5g) para asegurar rápido vaciamiento gástrico.</li>
-                            <li><strong>Intra-Entreno:</strong> 500-750 ml/h fluidos + 400-600 mg/h sodio + 30-60 g/h CHO (según duración e intensidad).</li>
-                            <li><strong>Post-Entreno:</strong> 125-150% del peso perdido en líquidos + 0.3-0.4 g/kg proteína rica en leucina + carbohidratos de resíntesis.</li>
+                            <li><strong>Pre-entreno (2-3 h antes):</strong> 5-7 ml/kg de líquido + 300-500 mg de sodio. Sin legumbres ni verduras flatulentas, poca grasa (&lt;5 g) para facilitar el vaciamiento gástrico.</li>
+                            <li><strong>Intra-entreno:</strong> 500-750 ml/h de líquido + 400-600 mg/h de sodio + 30-60 g/h de hidratos (según duración e intensidad).</li>
+                            <li><strong>Post-entreno:</strong> 125-150 % del peso perdido en líquidos + 0,3-0,4 g/kg de proteína rica en leucina + hidratos de recuperación.</li>
                         </ul>
                     </div>
                 </div>
@@ -1271,7 +1303,7 @@
 
                     <div style="display:flex; justify-content:flex-end;">
                         <button type="button" onclick="saveManualWorkout()" class="btn-anyd btn-success" style="padding:9px 18px;">
-                            ➕ Agregar Sesión al Plan
+                            ➕ Añadir sesión al plan
                         </button>
                     </div>
                 </div>
@@ -1283,13 +1315,13 @@
         </div>
     </div>
 
-    <!-- ================= MODAL: PROTOCOLO CIENTÍFICO PERI-ENTRENO & DIGESTIBILIDAD ================= -->
+    <!-- ================= MODAL: PAUTA ALREDEDOR DEL ENTRENAMIENTO ================= -->
     <div id="peri-protocol-modal" class="modal-overlay hidden">
         <div class="modal-box" style="max-width:780px;">
             <div class="modal-header">
                 <div>
                     <h3 id="peri-modal-title" style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; color:#0F172A; margin:0;">
-                        🔬 Protocolo Peri-Entreno, Hidratación & Digestibilidad
+                        🔬 Pauta alrededor del entrenamiento
                     </h3>
                     <span id="peri-modal-subtitle" style="font-size:12px; color:#64748B;"></span>
                 </div>
@@ -1299,7 +1331,7 @@
                 <!-- Dinámico -->
             </div>
             <div class="modal-footer">
-                <span style="font-size:11px; color:#64748B; margin-right:auto;">Consensos: ACSM (2016), IOC (2018), ISSN (2017) & AIS Grupo A</span>
+                <span style="font-size:11px; color:#64748B; margin-right:auto;">Consensos: ACSM (2016), IOC (2018), ISSN (2017) y AIS Grupo A</span>
                 <button onclick="closePeriProtocolModal()" class="btn-anyd btn-outline">Cerrar</button>
             </div>
         </div>
@@ -1310,7 +1342,7 @@
         <div class="modal-box" style="max-width:960px;">
             <div class="modal-header">
                 <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; color:#0F172A;">
-                    📋 Dossier Oficial ANyD Nutricionistas — Vista Previa
+                    📋 Dossier ANyD — Vista previa
                 </h3>
                 <button onclick="closeDossierModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
@@ -1318,20 +1350,20 @@
                 <!-- Se genera dinámicamente con JS -->
             </div>
             <div class="modal-footer">
-                <button onclick="generateAndSaveOfficialDossierPdf()" class="btn-anyd" style="background:#0284c7; font-weight:700;">📄 Compilar PDF Oficial Vectorial (Edge & Drive)</button>
-                <button onclick="printDossier()" class="btn-anyd btn-success">🖨️ Imprimir Pantalla</button>
+                <button onclick="generateAndSaveOfficialDossierPdf()" class="btn-anyd" style="background:#0284c7; font-weight:700;">📄 Guardar PDF en Drive</button>
+                <button onclick="printDossier()" class="btn-anyd btn-success">🖨️ Imprimir</button>
                 <button onclick="closeDossierModal()" class="btn-anyd btn-outline">Cerrar</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL FICHA TÉCNICA BEDCA DEL ALIMENTO -->
-    <div id="food-detail-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:820px;">
+    <div id="food-detail-modal" class="modal-overlay hidden lv-mob-sheet-overlay">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:820px;">
             <div class="modal-header">
                 <div>
                     <h3 id="food-modal-title" style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        Ficha Nutricional BEDCA
+                        Ficha nutricional
                     </h3>
                     <span id="food-modal-family" style="font-size:12px; color:#64748B;"></span>
                 </div>
@@ -1348,44 +1380,44 @@
     </div>
 
     <!-- MODAL BÚSQUEDA EN VIVO EN OPEN FOOD FACTS ESPAÑA -->
-    <div id="off-search-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:850px;">
+    <div id="off-search-modal" class="modal-overlay hidden lv-mob-sheet-overlay">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:850px;">
             <div class="modal-header">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        🛒 Buscador de Supermercados España (Open Food Facts)
+                        🛒 Buscar productos de supermercado (Open Food Facts)
                     </h3>
-                    <span style="font-size:12px; color:#64748B;">Búsqueda en vivo de productos comerciales de Mercadona (Hacendado), Carrefour, Lidl, Día, etc.</span>
+                    <span style="font-size:12px; color:#64748B;">Busca productos de Mercadona (Hacendado), Carrefour, Lidl, Día, etc.</span>
                 </div>
                 <button onclick="closeOffSearchModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
             <div class="modal-body" style="padding:20px;">
                 <div style="display:flex; gap:10px; margin-bottom:15px;">
                     <input type="text" id="off-live-query" class="form-control" placeholder="Escribe el producto o marca (ej. skyr lidl, tofu mercadona, copos de avena bio)..." onkeydown="if(event.key==='Enter') executeOffSearch()">
-                    <button onclick="executeOffSearch()" class="btn-anyd btn-primary" style="white-space:nowrap;">🔍 Buscar en Vivo</button>
+                    <button onclick="executeOffSearch()" class="btn-anyd btn-primary" style="white-space:nowrap;">🔍 Buscar</button>
                 </div>
                 <div id="off-search-results" style="max-height:450px; overflow-y:auto;">
                     <div style="text-align:center; color:#94A3B8; padding:30px;">
-                        Introduce el nombre de cualquier producto comercial de España para consultar sus macros y agregarlo a tu base con 1 clic.
+                        Escribe el nombre de un producto para consultar sus valores y añadirlo a tu tabla.
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <span style="font-size:11px; color:#94A3B8; margin-right:auto;">Conexión directa a API Open Food Facts España (ODbL)</span>
+                <span style="font-size:11px; color:#94A3B8; margin-right:auto;">Datos de Open Food Facts España (ODbL)</span>
                 <button onclick="closeOffSearchModal()" class="btn-anyd btn-outline">Cerrar</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL CREAR / MODIFICAR RECETA CON CONSTRUCTOR INTERACTIVO -->
-    <div id="recipe-edit-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:880px;">
+    <!-- MODAL CREAR / MODIFICAR RECETA -->
+    <div id="recipe-edit-modal" class="modal-overlay hidden lv-mob-sheet-overlay">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:880px;">
             <div class="modal-header">
                 <div>
                     <h3 id="recipe-modal-title" style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        🍳 Constructor de Recetas & Platos Maestros
+                        🍳 Crear o editar receta
                     </h3>
-                    <span style="font-size:12px; color:#64748B;">Crea platos combinando ingredientes reales de bases españolas con cálculo automático de macronutrientes</span>
+                    <span style="font-size:12px; color:#64748B;">Combina ingredientes de las tablas para calcular los macros del plato automáticamente</span>
                 </div>
                 <button onclick="closeRecipeEditModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
@@ -1393,10 +1425,10 @@
             <!-- TABS DE MODO DE CONSTRUCCIÓN -->
             <div style="display:flex; border-bottom:1px solid #E2E8F0; background:#F8FAFC; padding:0 20px;">
                 <button type="button" id="rec-tab-btn-builder" onclick="switchRecipeEditTab('builder')" style="padding:10px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#0086cd; border-bottom:3px solid #0086cd;">
-                    ⚡ 1. Constructor con Ingredientes (Cálculo Automático)
+                    ⚡ 1. Por ingredientes (cálculo automático)
                 </button>
                 <button type="button" id="rec-tab-btn-manual" onclick="switchRecipeEditTab('manual')" style="padding:10px 18px; font-family:'Montserrat', sans-serif; font-size:12.5px; font-weight:700; border:none; background:none; cursor:pointer; color:#64748B; border-bottom:3px solid transparent;">
-                    📝 2. Modo Manual / Texto Libre
+                    📝 2. Texto libre
                 </button>
             </div>
 
@@ -1583,14 +1615,14 @@
     </div>
 
     <!-- MODAL CREAR / MODIFICAR ALIMENTO O PRODUCTO -->
-    <div id="food-edit-modal" class="modal-overlay hidden">
-        <div class="modal-box" style="max-width:760px;">
+    <div id="food-edit-modal" class="modal-overlay hidden lv-mob-sheet-overlay">
+        <div class="modal-box lv-mob-sheet-card" style="max-width:760px;">
             <div class="modal-header">
                 <div>
                     <h3 id="food-edit-title" style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; color:#0F172A; margin:0;">
-                        ➕ Crear Nuevo Alimento / Producto
+                        ➕ Nuevo alimento
                     </h3>
-                    <span style="font-size:12px; color:#64748B;">Mantenimiento de ingredientes, marcas y alimentos para la base bromatológica</span>
+                    <span style="font-size:12px; color:#64748B;">Añade o edita alimentos y marcas de tu tabla</span>
                 </div>
                 <button onclick="closeFoodEditModal()" style="background:none; border:none; font-size:20px; cursor:pointer; color:#64748B;">&times;</button>
             </div>
@@ -1705,9 +1737,9 @@
             <div class="modal-header" style="background: linear-gradient(135deg, #065F46 0%, #047857 100%); color:white; border-radius:12px 12px 0 0; padding:16px 20px;">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; margin:0; display:flex; align-items:center; gap:8px;">
-                        <span>📋</span> Pegar Planificación de Entrenamientos (Copy-Paste)
+                        <span>📋</span> Pegar entrenamientos
                     </h3>
-                    <span style="font-size:12px; opacity:0.9;">Pega el texto de los entrenamientos (WhatsApp, email, notas o cuadrante del preparador) y aplícalo al patrón de diseño</span>
+                    <span style="font-size:12px; opacity:0.9;">Pega el texto de los entrenamientos (WhatsApp, correo o notas) para pasarlos al plan semanal</span>
                 </div>
                 <button onclick="closePasteTrainingModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:white;">&times;</button>
             </div>
@@ -1739,21 +1771,21 @@ Sábado: Rodaje largo en bici de carretera 120 min por la mañana a las 9am
 Domingo: descanso"></textarea>
                 </div>
 
-                <!-- Opciones de aplicación al patrón de diseño -->
+                <!-- Opciones de aplicación al patrón -->
                 <div style="background:#F0FDF4; border:1.5px solid #BBF7D0; border-radius:8px; padding:12px 16px; margin-bottom:16px;">
-                    <strong style="color:#166534; font-size:12.5px; display:block; margin-bottom:8px;">⚙️ Opciones de Aplicación al Patrón de Diseño ANyD:</strong>
+                    <strong style="color:#166534; font-size:12.5px; display:block; margin-bottom:8px;">⚙️ Cómo aplicarlos al plan:</strong>
                     <div style="display:flex; flex-direction:column; gap:8px; font-size:12px; color:#14532D;">
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
                             <input type="checkbox" id="paste-opt-periodize" checked style="width:16px; height:16px;">
-                            <span><strong>Periodización de carbohidratos ACSM/IOC:</strong> Ajustar automáticamente el requerimiento y objetivo de hidratos de carbono según la carga de cada día (días de descanso ~3.0 g/kg vs días de carga ~5.5-7.0 g/kg).</span>
+                            <span><strong>Ajustar hidratos según la carga (ACSM/IOC):</strong> adaptar el objetivo diario de hidratos según el entreno de cada día (descanso ~3,0 g/kg frente a carga alta ~5,5-7,0 g/kg).</span>
                         </label>
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
                             <input type="checkbox" id="paste-opt-digestibility" checked style="width:16px; height:16px;">
-                            <span><strong>Digestibilidad y vaciamiento gástrico pre/post entreno:</strong> 0% legumbres y 0% crucíferas en las 3h previas, cereales de bajo residuo y ventana de recuperación post-entreno en 2h.</span>
+                            <span><strong>Cuidar digestión pre/post entreno:</strong> sin legumbres ni crucíferas en las 3 h previas, hidratos de fácil digestión y toma de recuperación en las 2 h posteriores.</span>
                         </label>
                         <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
                             <input type="checkbox" id="paste-opt-overwrite" checked style="width:16px; height:16px;">
-                            <span><strong>Reemplazar sesiones existentes:</strong> Sobrescribir los entrenamientos actuales de la semana con los del texto pegado.</span>
+                            <span><strong>Sustituir entrenamientos actuales:</strong> reemplazar las sesiones que ya haya esta semana por las del texto pegado.</span>
                         </label>
                     </div>
                 </div>
@@ -1765,8 +1797,8 @@ Domingo: descanso"></textarea>
             <div class="modal-footer" style="padding:14px 20px; border-top:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border-radius:0 0 12px 12px;">
                 <button type="button" onclick="closePasteTrainingModal()" class="btn-anyd btn-outline" style="padding:8px 16px;">Cancelar</button>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" onclick="previewPasteTraining()" class="btn-anyd btn-outline" style="padding:8px 16px; color:#065F46; border-color:#059669;">🔍 Vista Previa</button>
-                    <button type="button" onclick="submitPasteTraining()" class="btn-anyd" style="background:#059669; color:white; padding:8px 20px; font-weight:700;">🚀 Aplicar al Patrón de Diseño</button>
+                    <button type="button" onclick="previewPasteTraining()" class="btn-anyd btn-outline" style="padding:8px 16px; color:#065F46; border-color:#059669;">🔍 Vista previa</button>
+                    <button type="button" onclick="submitPasteTraining()" class="btn-anyd" style="background:#059669; color:white; padding:8px 20px; font-weight:700;">🚀 Aplicar al plan</button>
                 </div>
             </div>
         </div>
@@ -1778,9 +1810,9 @@ Domingo: descanso"></textarea>
             <div class="modal-header" style="background: linear-gradient(135deg, #3730A3 0%, #4338CA 100%); color:white; border-radius:12px 12px 0 0; padding:16px 20px;">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; margin:0; display:flex; align-items:center; gap:8px;">
-                        <span>📊</span> Expediente Dietowin & Composición Corporal Tanita MC-580
+                        <span>📊</span> Ficha Dietowin y composición corporal
                     </h3>
-                    <span style="font-size:12px; opacity:0.9;">Ficha oficial del paciente sincronizada desde SuiteBiológica 11 / Dietowin, báscula BIA y Google Drive</span>
+                    <span style="font-size:12px; opacity:0.9;">Datos sincronizados desde Dietowin, Tanita MC-580 y Google Drive</span>
                 </div>
                 <button onclick="closeDietowinSheetModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:white;">&times;</button>
             </div>
@@ -1812,31 +1844,31 @@ Domingo: descanso"></textarea>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:16px;">
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#475569;">PESO TOTAL (kg):</label>
-                        <input type="number" step="0.1" id="dw-input-weight" class="form-control" style="font-weight:800; font-size:14px;" oninput="recalcDietowinModalValues()">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-weight" class="form-control" style="font-weight:800; font-size:14px;" oninput="recalcDietowinModalValues()">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#047857;">FFM MASA MAGRA (kg):</label>
-                        <input type="number" step="0.1" id="dw-input-ffm" class="form-control" style="font-weight:800; font-size:14px; color:#065F46;" oninput="recalcDietowinModalValues()">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-ffm" class="form-control" style="font-weight:800; font-size:14px; color:#065F46;" oninput="recalcDietowinModalValues()">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#C2410C;">GRASA (%):</label>
-                        <input type="number" step="0.1" id="dw-input-fat-pct" class="form-control" style="font-weight:800; font-size:14px; color:#C2410C;" oninput="recalcDietowinModalValues()">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-fat-pct" class="form-control" style="font-weight:800; font-size:14px; color:#C2410C;" oninput="recalcDietowinModalValues()">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#9A3412;">MASA GRASA (kg):</label>
-                        <input type="number" step="0.1" id="dw-input-fat-kg" class="form-control" style="font-weight:700; font-size:13px;" readonly>
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-fat-kg" class="form-control" style="font-weight:700; font-size:13px;" readonly>
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#1E40AF;">MASA MUSCULAR (kg):</label>
-                        <input type="number" step="0.1" id="dw-input-muscle" class="form-control" style="font-weight:800; font-size:14px; color:#1E40AF;">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-muscle" class="form-control" style="font-weight:800; font-size:14px; color:#1E40AF;">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#0284C7;">AGUA TOTAL (%):</label>
-                        <input type="number" step="0.1" id="dw-input-water" class="form-control" style="font-weight:700; font-size:13px;">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-water" class="form-control" style="font-weight:700; font-size:13px;">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#475569;">MINERAL ÓSEO (kg):</label>
-                        <input type="number" step="0.1" id="dw-input-bone" class="form-control" style="font-weight:700; font-size:13px;">
+                        <input type="number" step="0.1" inputmode="decimal" id="dw-input-bone" class="form-control" style="font-weight:700; font-size:13px;">
                     </div>
                     <div class="form-group">
                         <label style="font-size:11px; font-weight:700; color:#475569;">GRASA VISCERAL:</label>
@@ -1854,7 +1886,7 @@ Domingo: descanso"></textarea>
 
                 <!-- Historial de versiones y dietas en Dietowin / DietaWeb -->
                 <h4 style="font-family:'Montserrat', sans-serif; font-size:13.5px; color:#0F172A; margin:16px 0 10px 0; display:flex; justify-content:space-between; align-items:center;">
-                    <span>📚 Historial de Patrones Guardados en Dietowin / DietaWeb</span>
+                    <span>📚 Planes guardados en Dietowin / DietaWeb</span>
                     <span id="dw-history-count" style="font-size:11px; color:#64748B; font-weight:normal;"></span>
                 </h4>
                 <div id="dw-sheet-history-container" style="max-height:160px; overflow-y:auto; border:1px solid #E2E8F0; border-radius:8px;">
@@ -1864,7 +1896,7 @@ Domingo: descanso"></textarea>
 
             <div class="modal-footer" style="padding:14px 20px; border-top:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border-radius:0 0 12px 12px;">
                 <button type="button" onclick="closeDietowinSheetModal()" class="btn-anyd btn-outline" style="padding:8px 16px;">Cerrar</button>
-                <button type="button" onclick="saveDietowinSheet()" class="btn-anyd" style="background:#4F46E5; color:white; padding:8px 20px; font-weight:700;">💾 Guardar en Expediente & Aplicar al Planificador</button>
+                <button type="button" onclick="saveDietowinSheet()" class="btn-anyd" style="background:#4F46E5; color:white; padding:8px 20px; font-weight:700;">💾 Guardar y aplicar al plan</button>
             </div>
         </div>
     </div>
@@ -1876,9 +1908,9 @@ Domingo: descanso"></textarea>
             <div class="modal-header" style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); color:white; border-radius:12px 12px 0 0; padding:14px 18px;">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-                        <span>➕</span> Añadir Toma o Hueco Horario al Patrón
+                        <span>➕</span> Añadir toma o franja horaria
                     </h3>
-                    <span style="font-size:11.5px; opacity:0.9;">Crea una nueva fila horaria para comidas, entrenamientos o suplementación</span>
+                    <span style="font-size:11.5px; opacity:0.9;">Crea una nueva fila horaria para comidas, entrenamientos o suplementos</span>
                 </div>
                 <button onclick="closeAddSlotModal()" style="background:none; border:none; font-size:22px; cursor:pointer; color:white;">&times;</button>
             </div>
@@ -1921,7 +1953,7 @@ Domingo: descanso"></textarea>
             </div>
             <div class="modal-footer" style="padding:12px 18px; border-top:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; border-radius:0 0 12px 12px;">
                 <button type="button" onclick="closeAddSlotModal()" class="btn-anyd btn-outline">Cancelar</button>
-                <button type="button" onclick="submitAddNewSlot()" class="btn-anyd btn-success">➕ Añadir al Patrón</button>
+                <button type="button" onclick="submitAddNewSlot()" class="btn-anyd btn-success">➕ Añadir fila</button>
             </div>
         </div>
     </div>
@@ -1932,13 +1964,13 @@ Domingo: descanso"></textarea>
             <div class="modal-header" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color:white; border-radius:12px 12px 0 0; padding:16px 20px; display:flex; justify-content:space-between; align-items:center;">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:17px; font-weight:800; margin:0; display:flex; align-items:center; gap:8px;">
-                        <span>📈</span> <span id="evo-client-title">Evolutivo & Historial de Consultas</span>
+                        <span>📈</span> <span id="evo-client-title">Evolución y consultas</span>
                     </h3>
-                    <span style="font-size:12px; color:#94A3B8;">Historial completo de bioimpedancia Tanita MC-580 y Dietowin con análisis de variaciones</span>
+                    <span style="font-size:12px; color:#94A3B8;">Historial de mediciones Tanita MC-580 y Dietowin con cambios entre consultas</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
                     <button type="button" onclick="openNewConsultationModal()" class="btn-anyd btn-success" style="font-size:11.5px; padding:6px 12px;">
-                        ➕ Nueva Consulta
+                        ➕ Nueva consulta
                     </button>
                     <button onclick="closeEvolutionModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:white;">&times;</button>
                 </div>
@@ -2011,9 +2043,9 @@ Domingo: descanso"></textarea>
             <div class="modal-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color:white; border-radius:12px 12px 0 0; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
                 <div>
                     <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;">
-                        <span>➕</span> Registrar Nueva Consulta / Evolutivo
+                        <span>➕</span> Registrar nueva consulta
                     </h3>
-                    <span style="font-size:11.5px; opacity:0.9;">Añade nuevos valores antropométricos para continuar el historial</span>
+                    <span style="font-size:11.5px; opacity:0.9;">Introduce las nuevas mediciones para añadirlas al historial</span>
                 </div>
                 <button onclick="closeNewConsultationModal()" style="background:none; border:none; font-size:22px; cursor:pointer; color:white;">&times;</button>
             </div>
@@ -2025,37 +2057,37 @@ Domingo: descanso"></textarea>
                     </div>
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Peso Total (kg) *</label>
-                        <input type="number" id="new-meas-weight" class="form-control" step="0.1" placeholder="Ej: 72.5" oninput="autoCalcNewMeasFFM()">
+                        <input type="number" id="new-meas-weight" class="form-control" step="0.1" inputmode="decimal" placeholder="Ej: 72.5" oninput="autoCalcNewMeasFFM()">
                     </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px;">
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">% Grasa</label>
-                        <input type="number" id="new-meas-fat-pct" class="form-control" step="0.1" placeholder="Ej: 18.5" oninput="autoCalcNewMeasFFM()">
+                        <input type="number" id="new-meas-fat-pct" class="form-control" step="0.1" inputmode="decimal" placeholder="Ej: 18.5" oninput="autoCalcNewMeasFFM()">
                     </div>
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#047857; display:block; margin-bottom:4px;">FFM Magra (kg)</label>
-                        <input type="number" id="new-meas-ffm" class="form-control" step="0.1" placeholder="Ej: 58.0" style="font-weight:700; color:#047857;">
+                        <input type="number" id="new-meas-ffm" class="form-control" step="0.1" inputmode="decimal" placeholder="Ej: 58.0" style="font-weight:700; color:#047857;">
                     </div>
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Músculo (kg)</label>
-                        <input type="number" id="new-meas-muscle" class="form-control" step="0.1" placeholder="Ej: 54.5">
+                        <input type="number" id="new-meas-muscle" class="form-control" step="0.1" inputmode="decimal" placeholder="Ej: 54.5">
                     </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px;">
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Agua ACT (%)</label>
-                        <input type="number" id="new-meas-water" class="form-control" step="0.1" placeholder="Ej: 60.5">
+                        <input type="number" id="new-meas-water" class="form-control" step="0.1" inputmode="decimal" placeholder="Ej: 60.5">
                     </div>
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Grasa Visceral</label>
-                        <input type="number" id="new-meas-visceral" class="form-control" step="1" placeholder="Ej: 2">
+                        <input type="number" id="new-meas-visceral" class="form-control" step="1" inputmode="numeric" placeholder="Ej: 2">
                     </div>
                     <div>
                         <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Cintura (cm)</label>
-                        <input type="number" id="new-meas-cintura" class="form-control" step="0.5" placeholder="Ej: 75.0">
+                        <input type="number" id="new-meas-cintura" class="form-control" step="0.5" inputmode="decimal" placeholder="Ej: 75.0">
                     </div>
                 </div>
 
@@ -2375,9 +2407,9 @@ Domingo: descanso"></textarea>
                 }
 
             } catch (err) {
-                console.error("Error al cargar datos del paciente:", err);
+                console.error("Error al cargar datos del deportista:", err);
             } finally {
-                if (btn) btn.innerHTML = "<span>🔍</span> Cargar / Alta";
+                if (btn) btn.innerHTML = "<span>🔍</span> Buscar / Cargar";
             }
         }
 
@@ -2398,7 +2430,7 @@ Domingo: descanso"></textarea>
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; border-bottom:1px solid #E0F2FE; padding-bottom:6px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <span style="font-size:16px;">🧬</span>
-                            <strong style="color:#0369A1; font-size:12.5px;">Composición Corporal & Ficha Clínica (Tanita MC-580 / FFM)</strong>
+                            <strong style="color:#0369A1; font-size:12.5px;">Composición corporal y ficha (Tanita MC-580 / FFM)</strong>
                         </div>
                         <span style="font-size:11px; color:#0284C7; font-weight:700;">
                             ${c.measurement_date ? 'Último pesaje: ' + c.measurement_date : 'Datos de Dietowin'}
@@ -2430,7 +2462,7 @@ Domingo: descanso"></textarea>
 
                     ${consejos.length > 0 ? `
                         <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; padding:8px 12px; font-size:11.5px; color:#92400E; margin-bottom:8px;">
-                            <strong>📝 Notas & Consejos Particulares de Dietowin:</strong>
+                            <strong>📝 Notas y pautas de Dietowin:</strong>
                             <div style="margin-top:4px; max-height:80px; overflow-y:auto; line-height:1.4;">
                                 ${consejos.slice(0, 6).map(cs => '• ' + cs).join('<br>')}
                             </div>
@@ -2445,11 +2477,11 @@ Domingo: descanso"></textarea>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                            <button type="button" onclick="openEvolutionModal()" class="btn-anyd" style="background:#0F172A; font-size:11px; padding:5px 12px; display:inline-flex; align-items:center; gap:4px;" title="Ver evolutivo histórico de consultas, pesajes y gráficos">
-                                📈 Evolutivo & Consultas
+                            <button type="button" onclick="openEvolutionModal()" class="btn-anyd" style="background:#0F172A; font-size:11px; padding:5px 12px; display:inline-flex; align-items:center; gap:4px;" title="Ver evolución de consultas, pesajes y gráficos">
+                                📈 Evolución y consultas
                             </button>
                             <button type="button" onclick="openPasteTrainingModal()" class="btn-anyd" style="background:#10B981; font-size:11px; padding:5px 12px;">
-                                📋 Pegar Entrenamientos
+                                📋 Pegar entrenamientos
                             </button>
                             <button type="button" onclick="openDietowinSheetModal()" class="btn-anyd" style="background:#4F46E5; font-size:11px; padding:5px 12px;">
                                 📊 Ficha Dietowin
@@ -2466,11 +2498,11 @@ Domingo: descanso"></textarea>
         async function openEvolutionModal() {
             const clientName = document.getElementById('p-client-name').value.trim();
             if (!clientName) {
-                alert("Por favor selecciona primero un paciente.");
+                alert("Selecciona primero un deportista.");
                 return;
             }
 
-            document.getElementById('evo-client-title').innerText = `Evolutivo de ${clientName}`;
+            document.getElementById('evo-client-title').innerText = `Evolución de ${clientName}`;
             document.getElementById('evolution-modal').classList.remove('hidden');
 
             try {
@@ -2703,7 +2735,7 @@ Domingo: descanso"></textarea>
                 });
                 const data = await res.json();
                 if (data.success) {
-                    alert("✓ Consulta guardada con éxito en el evolutivo del paciente.");
+                    alert("✓ Consulta guardada en la ficha del deportista.");
                     closeNewConsultationModal();
                     // Refrescar evolutivo
                     const resEvo = await fetch(`/api/diet/athlete-evolution/${encodeURIComponent(clientName)}`);
@@ -2892,14 +2924,8 @@ Domingo: descanso"></textarea>
                 <div class="dietowin-matrix-wrapper">
                     <table class="dietowin-matrix-table">
                         <colgroup>
-                            <col style="width: 140px; min-width: 140px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
-                            <col style="width: calc((100% - 140px) / 7); min-width: 160px;">
+                            <col class="matrix-toma-col" style="width: 140px; min-width: 140px;">
+                            ${DAYS.map((_, dIdx) => `<col data-day-idx="${dIdx}" style="width: calc((100% - 140px) / 7); min-width: 160px;">`).join('')}
                         </colgroup>
                         <thead>
                             <tr>
@@ -2921,7 +2947,7 @@ Domingo: descanso"></textarea>
             DAYS.forEach((day, dIdx) => {
                 const tot = dayTotals[day];
                 html += `
-                    <th class="matrix-day-header-cell">
+                    <th class="matrix-day-header-cell" data-day-idx="${dIdx}">
                         <div class="matrix-day-title-row">
                             <span class="matrix-day-name">Día ${dIdx + 1} (${day.slice(0,3)})</span>
                             <div style="display:flex; align-items:center; gap:3px;">
@@ -2990,7 +3016,7 @@ Domingo: descanso"></textarea>
                 `;
 
                 // Celdas de cada día para esta Toma o Hueco
-                DAYS.forEach(day => {
+                DAYS.forEach((day, dIdx) => {
                     const items = currentWeekState[day][slot.key] || [];
                     
                     // Si es slot de entrenamiento, mapeamos los entrenamientos más cercanos a esta hora
@@ -3070,7 +3096,7 @@ Domingo: descanso"></textarea>
                     });
 
                     html += `
-                        <td class="matrix-cell">
+                        <td class="matrix-cell" data-day-idx="${dIdx}">
                             <div class="matrix-items-list">
                                 ${itemsHtml}
                             </div>
@@ -3096,10 +3122,10 @@ Domingo: descanso"></textarea>
                         </td>
             `;
 
-            DAYS.forEach(day => {
+            DAYS.forEach((day, dIdx) => {
                 const tot = dayTotals[day];
                 html += `
-                    <td class="matrix-footer-cell">
+                    <td class="matrix-footer-cell" data-day-idx="${dIdx}">
                         <strong style="color:#0284C7; font-size:12px;">${Math.round(tot.kcal)} kcal</strong>
                         <div style="font-size:9.5px; color:#64748B; margin-top:2px;">
                             P: ${tot.prot.toFixed(0)}g · C: ${tot.carbs.toFixed(0)}g · G: ${tot.fat.toFixed(0)}g
@@ -3115,13 +3141,83 @@ Domingo: descanso"></textarea>
             </div>
             `;
 
+            lastDayTotals = dayTotals;
             container.innerHTML = html;
+            applyMobileDietDayState();
+        }
+
+        let mobileActiveDayIdx = 0;
+        let lastDayTotals = {};
+        const dietMobileMql = window.matchMedia('(max-width: 768px)');
+
+        function applyMobileDietDayState() {
+            const grid = document.getElementById('week-plan-grid');
+            const bar = document.getElementById('dieta-mob-day-bar');
+            if (!grid) return;
+
+            if (!dietMobileMql.matches) {
+                grid.removeAttribute('data-mob-day');
+                grid.querySelectorAll('.dieta-mob-day-active').forEach(el => el.classList.remove('dieta-mob-day-active'));
+                return;
+            }
+
+            grid.setAttribute('data-mob-day', String(mobileActiveDayIdx));
+            grid.querySelectorAll('[data-day-idx]').forEach(el => {
+                const isAct = el.getAttribute('data-day-idx') === String(mobileActiveDayIdx);
+                el.classList.toggle('dieta-mob-day-active', isAct);
+            });
+            if (bar) {
+                bar.querySelectorAll('.dieta-mob-day-btn').forEach(btn => {
+                    const isAct = btn.getAttribute('data-day-idx') === String(mobileActiveDayIdx);
+                    btn.classList.toggle('active', isAct);
+                    btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+                });
+            }
+            updateMobileMacroBar();
+        }
+
+        function selectMobileDietDay(idx) {
+            if (!dietMobileMql.matches) return;
+            mobileActiveDayIdx = Math.max(0, Math.min(6, Number(idx) || 0));
+            applyMobileDietDayState();
+        }
+
+        function parseMetricNum(id) {
+            const txt = document.getElementById(id)?.innerText || '0';
+            return Math.round(parseFloat(txt.replace(/\.(?=\d{3}\b)/g, '')) || 0);
+        }
+
+        function updateMobileMacroBar() {
+            if (!dietMobileMql.matches) return;
+            const dayName = DAYS[mobileActiveDayIdx] || DAYS[0];
+            const tot = lastDayTotals[dayName] || { kcal: 0, prot: 0, carbs: 0, fat: 0 };
+            const tK = parseMetricNum('res-target-kcal');
+            const tP = parseMetricNum('res-target-prot');
+            const tC = parseMetricNum('res-target-carbs');
+            const tG = parseMetricNum('res-target-fat');
+
+            const elDay = document.getElementById('mob-macro-day');
+            const elK = document.getElementById('mob-macro-kcal');
+            const elP = document.getElementById('mob-macro-p');
+            const elC = document.getElementById('mob-macro-c');
+            const elG = document.getElementById('mob-macro-g');
+            if (elDay) elDay.textContent = dayName.slice(0, 3);
+            if (elK) elK.textContent = `${Math.round(tot.kcal || 0)} / ${tK} kcal`;
+            if (elP) elP.textContent = `P ${Math.round(tot.prot || 0)}/${tP}g`;
+            if (elC) elC.textContent = `HC ${Math.round(tot.carbs || 0)}/${tC}g`;
+            if (elG) elG.textContent = `G ${Math.round(tot.fat || 0)}/${tG}g`;
+        }
+
+        if (typeof dietMobileMql.addEventListener === 'function') {
+            dietMobileMql.addEventListener('change', applyMobileDietDayState);
+        } else if (typeof dietMobileMql.addListener === 'function') {
+            dietMobileMql.addListener(applyMobileDietDayState);
         }
 
         function clearTomaFromWeek(slotKey) {
             const slotObj = activeSlots.find(s => s.key === slotKey || s.id === slotKey);
             const label = slotObj ? slotObj.label : slotKey;
-            if (!confirm(¿Deseas vaciar la fila '' en los 7 días de la semana?)) return;
+            if (!confirm(`¿Deseas vaciar la fila '${label}' en los 7 días de la semana?`)) return;
 
             DAYS.forEach(day => {
                 currentWeekState[day][slotKey] = [];
@@ -3243,7 +3339,7 @@ Domingo: descanso"></textarea>
         }
 
         function clearWeekPlan() {
-            if (confirm("¿Seguro que deseas vaciar todo el cuadrante de los 7 días?")) {
+            if (confirm("¿Seguro que quieres vaciar toda la semana?")) {
                 initEmptyWeek();
                 renderWeekGrid();
             }
@@ -3430,7 +3526,7 @@ Domingo: descanso"></textarea>
                 const n = (recipe.nombre || '').toLowerCase();
                 const forbiddenInBreakfast = ['fajita', 'pizza', 'hamburguesa', 'arroz con', 'lenteja', 'garbanzo', 'alubia', 'paella', 'entrecot', 'estofado', 'pescado al horno'];
                 if (forbiddenInBreakfast.some(w => n.includes(w))) {
-                    if (!confirm(`⚠️ Advertencia Clínica ANyD:\n\nEl plato "${recipe.nombre}" pertenece al grupo de Almuerzo/Cena y no al Desayuno.\n\n¿Estás seguro de que deseas prescribirlo en el desayuno de este paciente?`)) {
+                    if (!confirm(`⚠️ Aviso ANyD:\n\nEl plato "${recipe.nombre}" suele ir en almuerzo o cena, no en desayuno.\n\n¿Seguro que quieres ponerlo en el desayuno de este deportista?`)) {
                         return;
                     }
                 }
@@ -3732,11 +3828,6 @@ Domingo: descanso"></textarea>
                 await loadOrRegisterActivePatient();
                 return;
             }
-                if (statusChip) statusChip.style.display = 'none';
-                if (clinicalBanner) clinicalBanner.style.display = 'none';
-                currentAthleteData = null;
-                return;
-            }
 
             try {
                 const res = await fetch(`/api/diet/athlete-details/${encodeURIComponent(clientName)}`);
@@ -3778,9 +3869,9 @@ Domingo: descanso"></textarea>
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; border-bottom:1px solid #E0F2FE; padding-bottom:6px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <span style="font-size:16px;">🧬</span>
-                                    <strong style="color:#0369A1; font-size:12.5px;">Composición Corporal & Ficha Clínica (Tanita MC-580 / FFM)</strong>
+                                    <strong style="color:#0369A1; font-size:12.5px;">Composición corporal y ficha (Tanita MC-580 / FFM)</strong>
                                 </div>
-                                <span style="font-size:11px; color:#0284C7; font-weight:700;">${t.measurement_date ? 'Último pesaje: ' + t.measurement_date : 'Datos clínicos del deportista'}</span>
+                                <span style="font-size:11px; color:#0284C7; font-weight:700;">${t.measurement_date ? 'Último pesaje: ' + t.measurement_date : 'Datos del deportista'}</span>
                             </div>
 
                             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:6px; margin-bottom:8px;">
@@ -3818,11 +3909,11 @@ Domingo: descanso"></textarea>
 
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                    <button type="button" onclick="openPasteTrainingModal()" class="btn-anyd" style="background:#10B981; font-size:11px; padding:4px 10px;" title="Pegar entrenamientos en texto y aplicar al patrón de diseño">
-                                        📋 Pegar Entrenamientos (Copy-Paste)
+                                    <button type="button" onclick="openPasteTrainingModal()" class="btn-anyd" style="background:#10B981; font-size:11px; padding:4px 10px;" title="Pegar entrenamientos en texto y pasarlos al plan">
+                                        📋 Pegar entrenamientos
                                     </button>
-                                    <button type="button" onclick="openEvolutionModal()" class="btn-anyd" style="background:#0F172A; font-size:11px; padding:4px 10px;" title="Ver evolutivo histórico de consultas, pesajes y gráficos">
-                                        📈 Evolutivo & Consultas
+                                    <button type="button" onclick="openEvolutionModal()" class="btn-anyd" style="background:#0F172A; font-size:11px; padding:4px 10px;" title="Ver evolución de consultas, pesajes y gráficos">
+                                        📈 Evolución y consultas
                                     </button>
                                     <button type="button" onclick="openDietowinSheetModal()" class="btn-anyd" style="background:#4F46E5; font-size:11px; padding:4px 10px;" title="Ver y editar ficha Dietowin y composición corporal">
                                         📊 Ficha Dietowin
@@ -3913,7 +4004,7 @@ Domingo: descanso"></textarea>
             const targetProt = parseFloat(document.getElementById('res-target-prot').innerText) || 160;
 
             const btn = event.target;
-            btn.innerText = "⏳ Calibrando 1.314 recetas ANyD...";
+            btn.innerText = "⏳ Generando propuesta semanal...";
             btn.disabled = true;
 
             try {
@@ -3937,12 +4028,12 @@ Domingo: descanso"></textarea>
                         }
                     });
                     renderWeekGrid();
-                    alert(`¡Patrón semanal generado con éxito!\n✓ ${data.legumbres_count} tomas de legumbres incluidas.\n✓ Carne roja limitada a ${data.red_meat_count} tomas (OMS/IARC).`);
+                    alert(`¡Propuesta semanal generada!\n✓ ${data.legumbres_count} tomas de legumbres incluidas.\n✓ Carne roja limitada a ${data.red_meat_count} tomas (OMS/IARC).`);
                 }
             } catch (e) {
-                alert("Error generando semana inteligente: " + e);
+                alert("No se pudo generar la propuesta semanal: " + e);
             } finally {
-                btn.innerText = "🤖 Generar Semana Inteligente ANyD (Reglas de Oro)";
+                btn.innerText = "🤖 Generar propuesta semanal";
                 btn.disabled = false;
             }
         }
@@ -3953,11 +4044,11 @@ Domingo: descanso"></textarea>
         async function saveCurrentPlan() {
             const clientName = document.getElementById('p-client-name').value.trim();
             if (!clientName) {
-                alert("Introduce el nombre del paciente para guardar el patrón nutricional.");
+                alert("Introduce el nombre del deportista para guardar el plan.");
                 return;
             }
 
-            const planName = prompt("Introduce un título para el patrón nutricional:", `Patrón Nutricional 7 Días - ${clientName}`);
+            const planName = prompt("Ponle un nombre a este plan:", `Plan semanal - ${clientName}`);
             if (!planName) return;
 
             const payload = {
@@ -4011,7 +4102,7 @@ Domingo: descanso"></textarea>
                         </div>
                     </div>
                     <div style="display:flex; gap:8px;">
-                        <button onclick="loadPlanIntoGrid(${p.id})" class="btn-anyd" style="font-size:11px; padding:6px 12px;">Cargar Patrón en Cuadrante</button>
+                        <button onclick="loadPlanIntoGrid(${p.id})" class="btn-anyd" style="font-size:11px; padding:6px 12px;">Cargar plan</button>
                     </div>
                 </div>
             `).join('');
@@ -4651,7 +4742,7 @@ Domingo: descanso"></textarea>
                     if (r.ingredientes) {
                         builderIngredients = [{
                             nombre: r.nombre,
-                            fuente: "Recetario Maestro",
+                            fuente: "Recetas ANyD",
                             grams: 100,
                             kcal_100: k,
                             prot_100: p,
@@ -4967,7 +5058,7 @@ Domingo: descanso"></textarea>
                 let workoutsDossierHtml = '';
                 if (workouts.length > 0) {
                     workoutsDossierHtml = `
-                        <div style="background:#FFF7ED; border-left:4px solid #EA580C; padding:10px 14px; border-radius:6px; margin-bottom:12px;">
+                        <div style="background:#FFF7ED; border-left:1px solid #EA580C; padding:10px 14px; border-radius:6px; margin-bottom:12px;">
                             <strong style="color:#C2410C; font-size:12.5px;">🏃 Sesiones de Entrenamiento & Pauta Peri-Esfuerzo:</strong>
                             ${workouts.map(w => `
                                 <div style="margin-top:6px; font-size:12px; border-top:1px dashed #FDBA74; padding-top:4px;">
@@ -5034,20 +5125,20 @@ Domingo: descanso"></textarea>
                     <div><strong>Prescripción:</strong> ${targetKcal} (${targetProt} P · ${targetCarbs} C · ${targetFat} G)</div>
                 </div>
 
-                <div style="background:#FEF9E7; border-left:4px solid #F39C12; padding:12px 16px; margin-bottom:24px; font-size:12.5px; border-radius:4px;">
-                    <strong>Reglas de Oro Clínicas ANyD:</strong>
+                <div style="background:#FEF9E7; border-left:1px solid #F39C12; padding:12px 16px; margin-bottom:24px; font-size:12.5px; border-radius:4px;">
+                    <strong>Criterios ANyD:</strong>
                     <ul style="margin-left:20px; margin-top:4px;">
-                        <li><strong>Consistencia de Hidratos:</strong> Las raciones de cereales en seco son fijas (70g crudo ±10g).</li>
-                        <li><strong>Vaciamiento gástrico pre-entreno:</strong> Evitar legumbres o verduras flatulentas 2-3h antes de entrenar.</li>
-                        <li><strong>Cocina práctica:</strong> Recetas limpias de 10-15 minutos priorizando plancha, vapor, microondas o airfryer.</li>
+                        <li><strong>Hidratos estables:</strong> Las raciones de cereales en seco se mantienen fijas (70 g en crudo ±10 g).</li>
+                        <li><strong>Digestión pre-entreno:</strong> Evitar legumbres o verduras flatulentas 2-3 h antes de entrenar.</li>
+                        <li><strong>Cocina práctica:</strong> Platos sencillos de 10-15 minutos a la plancha, vapor, microondas o airfryer.</li>
                     </ul>
                 </div>
 
-                <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; color:#0F172A; margin-bottom:12px;">📅 Menú Semanal Periodizado</h3>
+                <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; color:#0F172A; margin-bottom:12px;">📅 Menú semanal</h3>
                 ${daysSummaryHtml}
 
                 <div style="page-break-before:always; margin-top:30px; border-top:2px solid #E2E8F0; padding-top:20px;">
-                    <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; color:#0F172A; margin-bottom:12px;">🛒 Lista de la Compra Maestra Organizada</h3>
+                    <h3 style="font-family:'Montserrat', sans-serif; font-size:16px; color:#0F172A; margin-bottom:12px;">🛒 Lista de la compra</h3>
                     <ul style="list-style:none; font-size:12.5px; columns:2; -webkit-columns:2; column-gap:30px;">
                         ${shoppingListHtml}
                     </ul>
@@ -5105,13 +5196,13 @@ Domingo: descanso"></textarea>
                 if (data.success) {
                     const isPdf = !!data.pdf_url;
                     const destUrl = data.pdf_url || data.html_url;
-                    const modeLabel = isPdf ? 'PDF Oficial compilado' : 'Dossier Vectorial (Listo para imprimir / Guardar como PDF)';
-                    const msg = `✅ ¡Patrón Nutricional Oficial Generado!\n\n` +
+                    const modeLabel = isPdf ? 'PDF generado' : 'Vista lista para imprimir o guardar como PDF';
+                    const msg = `✅ ¡Dossier generado!\n\n` +
                                 `• Deportista: ${data.athlete.name}\n` +
-                                `• Peso: ${data.athlete.weight_kg} kg | Masa Magra (FFM): ${data.athlete.ffm_kg} kg\n` +
-                                `• TMB Cunningham: ${data.athlete.bmr_cunningham} kcal\n` +
+                                `• Peso: ${data.athlete.weight_kg} kg | Masa magra (FFM): ${data.athlete.ffm_kg} kg\n` +
+                                `• Basal Cunningham: ${data.athlete.bmr_cunningham} kcal\n` +
                                 `• Formato: ${modeLabel}\n\n` +
-                                `¿Deseas abrir el Patrón Oficial de 20 páginas ahora?`;
+                                `¿Quieres abrir el dossier de 20 páginas ahora?`;
 
                     if (confirm(msg)) {
                         if (destUrl) {
@@ -5453,7 +5544,7 @@ Domingo: descanso"></textarea>
                 </div>
 
                 <!-- FASE 1: PRE-ENTRENO (2-3H ANTES) -->
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #0086cd; border-radius:8px; padding:14px; margin-bottom:12px;">
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:1px solid #0086cd; border-radius:8px; padding:14px; margin-bottom:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <strong style="color:#0F172A; font-size:13px;">1. Ventana Pre-Entreno (${d.pre_window_timing || '2-3h antes'})</strong>
                         <span class="chip-badge badge-carbs">${n.pre && n.pre.carbs_g ? n.pre.carbs_g : 75}g CHO · ${n.pre && n.pre.water_ml ? n.pre.water_ml : 450}ml Agua</span>
@@ -5470,7 +5561,7 @@ Domingo: descanso"></textarea>
                 </div>
 
                 <!-- FASE 2: PRE-INMEDIATO (30-45 MIN ANTES) -->
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #F59E0B; border-radius:8px; padding:14px; margin-bottom:12px;">
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:1px solid #F59E0B; border-radius:8px; padding:14px; margin-bottom:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <strong style="color:#0F172A; font-size:13px;">2. Pre-Inmediato (${d.pre_immediate_timing || '30-45 min antes'})</strong>
                         <span class="chip-badge badge-kcal">${n.pre_immediate && n.pre_immediate.carbs_g ? n.pre_immediate.carbs_g : 25}g CHO rápidos</span>
@@ -5484,7 +5575,7 @@ Domingo: descanso"></textarea>
                 </div>
 
                 <!-- FASE 3: INTRA-ENTRENO (DURANTE LA SESIÓN) -->
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #EA580C; border-radius:8px; padding:14px; margin-bottom:12px;">
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:1px solid #EA580C; border-radius:8px; padding:14px; margin-bottom:12px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <strong style="color:#0F172A; font-size:13px;">3. Intra-Entreno (${w.start_time} - ${w.end_time})</strong>
                         <span class="chip-badge" style="background:#FFEDD5; color:#9A3412;">${n.intra && n.intra.format ? n.intra.format : 'Fluidos + Electrolitos'}</span>
@@ -5498,7 +5589,7 @@ Domingo: descanso"></textarea>
                 </div>
 
                 <!-- FASE 4: POST-ENTRENO (RECUPERACIÓN) -->
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #10B981; border-radius:8px; padding:14px;">
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-left:1px solid #10B981; border-radius:8px; padding:14px;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <strong style="color:#0F172A; font-size:13px;">4. Ventana Post-Entreno (Primeras 2 horas)</strong>
                         <span class="chip-badge badge-prot">${n.post && n.post.protein_g ? n.post.protein_g : 25}g PRO · ${n.post && n.post.carbs_g ? n.post.carbs_g : 75}g CHO</span>
@@ -5525,25 +5616,25 @@ Domingo: descanso"></textarea>
 
     </script>
 
-    <!-- BOTÓN FLOTANTE COPILOTO IA -->
-    <button class="copilot-fab" onclick="openAgentExclusiveWindow()" title="Abrir Agente Copiloto en Ventana Exclusiva">
+    <!-- BOTÓN FLOTANTE ASISTENTE -->
+    <button class="copilot-fab" onclick="openAgentExclusiveWindow()" title="Abrir asistente en una ventana aparte">
         <span class="copilot-pulse"></span>
-        <span>🤖 Agente Copiloto</span>
+        <span>🤖 Asistente ANyD</span>
     </button>
 
-    <!-- DRAWER DEL COPILOTO IA -->
+    <!-- DRAWER DEL ASISTENTE -->
     <div id="copilot-drawer" class="copilot-drawer hidden">
         <div class="copilot-header">
             <div>
-                <div class="copilot-title">🤖 Copiloto Nutricional & Deportivo</div>
+                <div class="copilot-title">🤖 Asistente ANyD</div>
                 <div style="font-size:11px; opacity:0.85;">ANyD · Román Illescas (Col. MAD00274)</div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;"><button onclick="openAgentExclusiveWindow()" class="btn-anyd btn-outline" style="font-size:11px; padding:3px 7px; color:#4F46E5;" title="Abrir en Ventana Exclusiva">⧉ Exclusiva</button><button class="copilot-close" onclick="toggleCopilot()">&times;</button></div>
+            <div style="display:flex; align-items:center; gap:6px;"><button onclick="openAgentExclusiveWindow()" class="btn-anyd btn-outline" style="font-size:11px; padding:3px 7px; color:#4F46E5;" title="Abrir en ventana aparte">⧉ Ventana aparte</button><button class="copilot-close" onclick="toggleCopilot()">&times;</button></div>
         </div>
 
         <div class="copilot-athlete-badge" id="copilot-active-athlete-badge">
             <span>👤</span>
-            <span id="copilot-active-athlete-text">Deportista: Selección pendiente</span>
+            <span id="copilot-active-athlete-text">Deportista: sin seleccionar</span>
         </div>
 
         <div class="copilot-chips">
@@ -5551,19 +5642,19 @@ Domingo: descanso"></textarea>
             <button class="copilot-chip" onclick="sendCopilotPreset('gasto energetico de 90 min de futbol en este deportista')">⚽ Fútbol 90 min</button>
             <button class="copilot-chip" onclick="sendCopilotPreset('coste energetico de fuerza e hipertrofia 75 min')">🏋️ Fuerza 75m</button>
             <button class="copilot-chip" onclick="sendCopilotPreset('cuanta proteina diaria necesita segun la ISSN')">🥩 Proteína ISSN</button>
-            <button class="copilot-chip" onclick="sendCopilotPreset('pauta de hidratacion y sodio peri-entreno')">⚡ Pauta Sodio</button>
+            <button class="copilot-chip" onclick="sendCopilotPreset('pauta de hidratacion y sodio peri-entreno')">⚡ Hidratación y sodio</button>
         </div>
 
         <div class="copilot-messages" id="copilot-messages">
             <div class="copilot-bubble copilot-bubble-bot">
-                <strong>¡Hola Román!</strong> Soy tu Copiloto Nutricional y Deportivo de ANyD.<br><br>
-                Pregúntame sobre el <strong>coste energético</strong> de cualquier actividad (ej: <em>«dime el coste energético de pilates máquina durante una hora»</em>), requerimientos de hidratación y sodio, o las pautas de proteína según la <strong>ISSN</strong>.<br><br>
-                <em>Estoy sincronizado con el deportista que tengas seleccionado en pantalla.</em>
+                <strong>Hola Román,</strong> puedes consultarme aquí:<br><br>
+                Pregunta por el <strong>gasto calórico</strong> de cualquier sesión (ej.: <em>«coste energético de pilates máquina durante una hora»</em>), hidratación y sodio, o proteína según la <strong>ISSN</strong>.<br><br>
+                <em>Toma automáticamente los datos del deportista que tengas abierto.</em>
             </div>
         </div>
 
         <div class="copilot-footer">
-            <input type="text" id="copilot-input" class="copilot-input" placeholder="Pregunta al agente (ej: coste de pilates máquina 1 hora)..." onkeydown="if(event.key==='Enter') sendCopilotQuery()">
+            <input type="text" id="copilot-input" class="copilot-input" placeholder="Escribe tu consulta (ej. gasto de pilates máquina 1 hora)..." onkeydown="if(event.key==='Enter') sendCopilotQuery()">
             <button class="copilot-send-btn" onclick="sendCopilotQuery()" title="Enviar consulta">➤</button>
         </div>
     </div>
@@ -5811,11 +5902,11 @@ Domingo: Descanso total`,
                     renderWeekGrid();
                     closePasteTrainingModal();
 
-                    let msg = `✓ ¡Éxito! Se han aplicado ${count} sesiones de entrenamiento al patrón de diseño.\n\n`;
-                    msg += `• Mapeo oficial con las 28 disciplinas del Compendio ACSM.\n`;
-                    msg += `• Digestibilidad pre-entreno configurada (0% legumbres, 0% crucíferas, <5g grasa).\n`;
+                    let msg = `✓ Se han añadido ${count} sesiones de entrenamiento al plan.\n\n`;
+                    msg += `• Disciplinas asociadas al Compendio ACSM.\n`;
+                    msg += `• Digestión pre-entreno activada (sin legumbres ni crucíferas, <5 g grasa).\n`;
                     if (autoPeriodize) {
-                        msg += `• Periodización de carbohidratos IOC/ACSM calculada para cada día según carga metabólica.`;
+                        msg += `• Hidratos de carbono ajustados por día según la carga de entrenamiento.`;
                     }
                     alert(msg);
                 } else {
@@ -5885,7 +5976,7 @@ Domingo: Descanso total`,
                 document.getElementById('dw-history-count').innerText = `${hist.length} versiones registradas`;
 
                 if (hist.length === 0) {
-                    document.getElementById('dw-sheet-history-container').innerHTML = '<p style="padding:12px; font-size:12px; color:#64748B;">No se detectaron dietas previas en DietaWeb para este paciente.</p>';
+                    document.getElementById('dw-sheet-history-container').innerHTML = '<p style="padding:12px; font-size:12px; color:#64748B;">No hay planes previos en DietaWeb para este deportista.</p>';
                 } else {
                     let hHtml = '<table style="width:100%; border-collapse:collapse; font-size:11.5px;">';
                     hHtml += '<tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0; color:#475569;"><th style="padding:6px 10px; text-align:left;">Título del Patrón</th><th style="padding:6px 10px; text-align:left;">Tipo / Formato</th><th style="padding:6px 10px; text-align:left;">Archivo</th></tr>';

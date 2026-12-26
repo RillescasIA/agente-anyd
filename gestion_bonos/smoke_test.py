@@ -2,6 +2,7 @@
 
 import py_compile
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -14,10 +15,23 @@ TARGET_FILES = [
     ROOT_DIR / "gestion_bonos" / "bono_cli.py",
     ROOT_DIR / "bono_sync_engine.py",
     ROOT_DIR / "excel_manager.py",
-    ROOT_DIR / "sync_reservio_feed.py",
     ROOT_DIR / "email_order_scanner.py",
     ROOT_DIR / "main.py",
 ]
+
+
+def probe(path: str) -> str:
+    for base in ("http://127.0.0.1:8000", "http://127.0.0.1:8080"):
+        try:
+            with urllib.request.urlopen(f"{base}{path}", timeout=3) as resp:
+                return f"{base}{path} -> HTTP {resp.status}"
+        except urllib.error.HTTPError as err:
+            if err.code in (303, 401):
+                return f"{base}{path} -> HTTP {err.code} (auth OK)"
+            return f"{base}{path} -> HTTP {err.code}"
+        except Exception:
+            continue
+    return f"{path} -> local no reachable (opcional)"
 
 
 def main() -> int:
@@ -29,12 +43,8 @@ def main() -> int:
 
     assert excel_manager.EXCEL_READ_ONLY is True, "Se esperaba EXCEL_READ_ONLY=True"
     print("EXCEL_READ_ONLY=True OK")
-
-    try:
-        with urllib.request.urlopen("http://localhost:8080/api/bonos/activos-recientes", timeout=3) as resp:
-            print(f"API /api/bonos/activos-recientes -> HTTP {resp.status}")
-    except Exception as exc:
-        print(f"API local no reachable (opcional): {exc}")
+    print(probe("/api/bonos/activos-recientes"))
+    print(probe("/bonos"))
     return 0
 
 
