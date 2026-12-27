@@ -18,8 +18,29 @@ from typing import Optional, Dict, Any, Tuple
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
-# Clave secreta rotada para invalidar de inmediato todas las sesiones previas
-SECRET_KEY = os.environ.get("SESSION_SECRET_KEY", "anyd_clinical_vault_locked_mad00274_v4")
+def _load_or_init_secret_key() -> str:
+    """Obtiene SESSION_SECRET_KEY de entorno o config.json; si no existe, genera una clave criptográfica aleatoria."""
+    env_key = os.environ.get("SESSION_SECRET_KEY", "").strip()
+    if len(env_key) >= 32:
+        return env_key
+    if os.path.exists(CONFIG_PATH):
+        try:
+            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            cfg_key = str(cfg.get("session_secret_key") or "").strip()
+            if len(cfg_key) >= 32:
+                return cfg_key
+            generated = secrets.token_hex(32)
+            cfg["session_secret_key"] = generated
+            with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=4, ensure_ascii=False)
+            return generated
+        except Exception:
+            pass
+    return secrets.token_hex(32)
+
+
+SECRET_KEY = _load_or_init_secret_key()
 
 DEFAULT_USERNAME = "admin"
 DEFAULT_PASSWORD = "admin"

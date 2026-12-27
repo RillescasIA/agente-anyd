@@ -2,6 +2,7 @@ services:
   - type: web
     name: agente-anyd
     env: python
+    region: frankfurt
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     plan: starter
@@ -12,5 +13,9 @@ services:
     envVars:
       - key: DB_PATH
         value: /var/data/anyd_booking.db
+      - key: SESSION_SECRET_KEY
+        generateValue: true
+      - key: CALENDAR_FEED_TOKEN
+        generateValue: true
     domains:
       - agente.anyd.es

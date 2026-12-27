@@ -16,6 +16,7 @@ Protocolo Oficial Tanita RS-232 / USB:
 """
 
 import sys
+import os
 import time
 import re
 import json
@@ -30,8 +31,32 @@ except ImportError:
     print("[ERROR] Falta el paquete 'pyserial'. Instálalo con: pip install pyserial")
     sys.exit(1)
 
-FEED_URL = "https://agente.anyd.es/api/tanita/feed"
-PENDING_CMD_URL = "https://agente.anyd.es/api/tanita/pending-command"
+FEED_URL = os.environ.get("TANITA_FEED_URL", "https://agente.anyd.es/api/tanita/feed")
+PENDING_CMD_URL = os.environ.get("TANITA_PENDING_CMD_URL", "https://agente.anyd.es/api/tanita/pending-command")
+
+
+def _load_tanita_bridge_key() -> str:
+    env_k = os.environ.get("TANITA_BRIDGE_KEY", "").strip()
+    if env_k:
+        return env_k
+    cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+    if os.path.exists(cfg_path):
+        try:
+            with open(cfg_path, "r", encoding="utf-8") as f:
+                return str(json.load(f).get("tanita_bridge_key") or "").strip()
+        except Exception:
+            pass
+    return ""
+
+
+def _bridge_headers(extra=None):
+    hdrs = {"User-Agent": "TanitaBridge/1.0"}
+    k = _load_tanita_bridge_key()
+    if k:
+        hdrs["X-Tanita-Key"] = k
+    if extra:
+        hdrs.update(extra)
+    return hdrs
 
 def find_tanita_port():
     """Busca automáticamente el puerto COM de la Tanita MC-580."""
@@ -149,7 +174,7 @@ def send_patient_to_scale(ser, gender=1, body_type=2, height_cm=178.0, age=30, t
 def check_pending_web_command(ser):
     """Consulta si desde la web se ha ordenado un pesaje."""
     try:
-        req = urllib.request.Request(PENDING_CMD_URL, headers={"User-Agent": "TanitaBridge/1.0"})
+        req = urllib.request.Request(PENDING_CMD_URL, headers=_bridge_headers())
         with urllib.request.urlopen(req, timeout=2) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if data.get("has_command") and data.get("command"):
@@ -171,7 +196,7 @@ def send_measurement_to_cloud(measurement):
     req = urllib.request.Request(
         FEED_URL,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "TanitaBridge/1.0"}
+        headers=_bridge_headers({"Content-Type": "application/json"})
     )
     try:
         with urllib.request.urlopen(req, timeout=8) as response:

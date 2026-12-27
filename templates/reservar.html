@@ -380,6 +380,24 @@
                 </p>
             </div>
 
+            <!-- 1ª CAPA INFORMATIVA Y CONSENTIMIENTO EXPLÍCITO RGPD / LOPDGDD -->
+            <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 14px; margin: 14px 0 18px; font-size: 12.5px; color: #334155; line-height: 1.5;">
+                <label for="rgpd-consent-chk" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 500; color: #0F172A;">
+                    <input type="checkbox" id="rgpd-consent-chk" onchange="updateConfirmButtonState()" style="margin-top: 3px; width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--anyd-blue); cursor: pointer;">
+                    <span>He leído la información de protección de datos y acepto la <a href="https://anyd.es/politica-de-privacidad/" target="_blank" rel="noopener noreferrer" style="color: var(--anyd-blue); font-weight: 600; text-decoration: underline;">Política de Privacidad</a>, autorizando el tratamiento de mis datos personales y de salud para la gestión de mi consulta nutricional.</span>
+                </label>
+                <details style="margin-top: 8px; font-size: 11.5px; color: #475569;">
+                    <summary style="cursor: pointer; color: var(--anyd-blue); font-weight: 600; user-select: none;">Ver información básica de Protección de Datos (RGPD / LOPDGDD)</summary>
+                    <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0; display: grid; gap: 4px;">
+                        <div><strong>Responsable:</strong> Román Illescas Quiroga · ANyD Nutricionistas (Col. MAD00274 · Calle Industrias 39, Alcorcón, Madrid · <a href="mailto:info@anyd.es" style="color: var(--anyd-blue);">info@anyd.es</a>).</div>
+                        <div><strong>Finalidad:</strong> Gestión de citas, recordatorios asistenciales y prestación del servicio de nutrición deportiva y clínica.</div>
+                        <div><strong>Legitimación:</strong> Ejecución del servicio contratado (Art. 6.1.b RGPD) y consentimiento explícito / asistencia sanitaria para datos de salud (Art. 9.2.a y 9.2.h RGPD).</div>
+                        <div><strong>Destinatarios y conservación:</strong> No se ceden datos a terceros salvo obligación legal; proveedores tecnológicos bajo acuerdo RGPD. Conservación conforme a la normativa sanitaria vigente (Ley 41/2002).</div>
+                        <div><strong>Derechos:</strong> Acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:info@anyd.es" style="color: var(--anyd-blue);">info@anyd.es</a>, así como reclamación ante la AEPD (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer" style="color: var(--anyd-blue);">aepd.es</a>).</div>
+                    </div>
+                </details>
+            </div>
+
             <button class="btn-anyd btn-success" id="btn-confirm-appt" onclick="confirmAppointment()" disabled>
                 Confirmar reserva
             </button>
@@ -409,12 +427,29 @@
 
     <footer class="site-footer">
         <p>&copy; 2026 ANyD Nutricionistas &bull; Román Illescas Quiroga (Col. MAD00274)</p>
-        <p><a href="https://anyd.es" target="_blank">anyd.es</a> &bull; Rendimiento Deportivo, Competición y Salud Clínica</p>
+        <p><a href="https://anyd.es" target="_blank" rel="noopener noreferrer">anyd.es</a> &bull; <a href="https://anyd.es/politica-de-privacidad/" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> &bull; <a href="https://anyd.es/aviso-legal/" target="_blank" rel="noopener noreferrer">Aviso Legal</a></p>
     </footer>
 
     <script>
         let currentClient = null;
         let selectedTime = null;
+
+        function escHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function updateConfirmButtonState() {
+            const confirmBtn = document.getElementById('btn-confirm-appt');
+            const rgpdChk = document.getElementById('rgpd-consent-chk');
+            if (confirmBtn) {
+                confirmBtn.disabled = !(selectedTime && rgpdChk && rgpdChk.checked);
+            }
+        }
 
         // Establecer fecha mínima hoy
         const today = new Date().toISOString().split('T')[0];
@@ -460,8 +495,8 @@
                 const usedPct = Math.min(100, Math.round(((totalS - remS) / totalS) * 100));
                 box.className = "status-box active";
                 box.innerHTML = `
-                    <strong>¡Hola, ${data.name}!</strong>
-                    <p>Tu bono: <strong>${data.tipo_bono}</strong></p>
+                    <strong>¡Hola, ${escHtml(data.name)}!</strong>
+                    <p>Tu bono: <strong>${escHtml(data.tipo_bono)}</strong></p>
                     <p style="color: #047857; font-weight: 600;">Te quedan <strong>${remS} de ${totalS} sesiones</strong> disponibles.</p>
                     <div style="margin-top:8px; height:7px; background:#D1FAE5; border-radius:999px; overflow:hidden;">
                         <div style="height:100%; width:${usedPct}%; background:${remS <= 1 ? '#F59E0B' : '#059669'}; border-radius:999px; transition:width .3s;"></div>
@@ -501,12 +536,12 @@
                         container.innerHTML = `
                             <div style="grid-column: 1 / -1; background:#FEF2F2; border:1.5px solid #F87171; border-radius:10px; padding:18px; text-align:center;">
                                 <div style="font-weight:700; color:#991B1B; font-size:15px; margin-bottom:4px;">Cerrado por festivo</div>
-                                <div style="font-weight:600; color:#B91C1C; font-size:13.5px; margin-bottom:8px;">${data.holiday_name} (${data.scope})</div>
+                                <div style="font-weight:600; color:#B91C1C; font-size:13.5px; margin-bottom:8px;">${escHtml(data.holiday_name)} (${escHtml(data.scope)})</div>
                                 <div style="font-size:12px; color:#7F1D1D; line-height:1.5;">Ese día no pasamos consulta por festivo.<br>Elige otro día en el calendario para ver las horas libres.</div>
                             </div>
                         `;
                     } else {
-                        container.innerHTML = `<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">${data.message || 'No quedan horas libres este día. Prueba con otro día de lunes a viernes.'}</p>`;
+                        container.innerHTML = `<p style="color: #94A3B8; font-size: 13px; grid-column: 1 / -1;">${escHtml(data.message || 'No quedan horas libres este día. Prueba con otro día de lunes a viernes.')}</p>`;
                     }
                     return;
                 }
@@ -524,7 +559,7 @@
                         document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
                         btn.classList.add('selected');
                         selectedTime = time;
-                        confirmBtn.disabled = false;
+                        updateConfirmButtonState();
                     };
                     container.appendChild(btn);
                 });
@@ -534,7 +569,12 @@
         }
 
         async function confirmAppointment() {
+            const rgpdChk = document.getElementById('rgpd-consent-chk');
             if (!currentClient || !selectedTime) return;
+            if (!rgpdChk || !rgpdChk.checked) {
+                alert('Debes aceptar la Política de Privacidad y el tratamiento de datos para confirmar tu reserva.');
+                return;
+            }
 
             const date = document.getElementById('appt-date').value;
             const modality = document.getElementById('modality').value;
@@ -548,14 +588,12 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        bono_id: currentClient.bono_id,
-                        client_id: currentClient.client_id,
-                        client_name: currentClient.name,
                         client_email: currentClient.email,
                         date: date,
                         time: selectedTime,
                         duration_minutes: 30,
-                        modality: modality
+                        modality: modality,
+                        rgpd_consent: true
                     })
                 });
 
@@ -567,12 +605,12 @@
                     const successCard = document.getElementById('success-card');
                     
                     document.getElementById('success-details').innerHTML = `
-                        <p><strong>Deportista:</strong> ${currentClient.name}</p>
-                        <p><strong>Fecha y hora:</strong> ${data.date} a las ${data.time}</p>
-                        <p><strong>Duración:</strong> ${data.duration_minutes || 30} minutos</p>
-                        <p><strong>Modalidad:</strong> ${data.modality}</p>
+                        <p><strong>Deportista:</strong> ${escHtml(data.name || currentClient.name)}</p>
+                        <p><strong>Fecha y hora:</strong> ${escHtml(data.date)} a las ${escHtml(data.time)}</p>
+                        <p><strong>Duración:</strong> ${escHtml(data.duration_minutes || 30)} minutos</p>
+                        <p><strong>Modalidad:</strong> ${escHtml(data.modality)}</p>
                         <p style="margin-top: 8px; color: var(--anyd-blue); font-weight: 600;">
-                            Sesiones que te quedan: ${data.remaining_sessions}
+                            Sesiones que te quedan: ${escHtml(data.remaining_sessions)}
                         </p>
                     `;
 

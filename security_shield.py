@@ -113,6 +113,20 @@ def check_rate_limit(ip: str, is_login: bool = False) -> bool:
         _request_counts[key] = valid_ts
     return True
 
+def check_endpoint_rate_limit(ip: str, bucket: str, limit_per_minute: int = 10) -> bool:
+    """Rate limiter estricto por IP y endpoint sensible (p. ej. /api/check-client, /api/book-appointment)."""
+    now = time.time()
+    key = f"{ip}:ep:{bucket}"
+    with _lock:
+        timestamps = _request_counts.get(key, [])
+        valid_ts = [t for t in timestamps if now - t < 60.0]
+        if len(valid_ts) >= limit_per_minute:
+            _request_counts[key] = valid_ts
+            return False
+        valid_ts.append(now)
+        _request_counts[key] = valid_ts
+    return True
+
 def sanitize_xss(text: str) -> str:
     """Sanitiza cadenas de texto para evitar inyecciones XSS."""
     if not text:

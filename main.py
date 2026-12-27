@@ -106,21 +106,34 @@ PUBLIC_EXACT_PATHS = {
     "/sw.js",
 }
 
+# Solo lo imprescindible es público. Los endpoints marcados (*) validan su propia clave en el handler.
 PUBLIC_PREFIXES = (
     "/static/",
     "/api/available-slots",
     "/api/book-appointment",
     "/api/check-client",
-    "/api/webhook/woocommerce",
-    "/api/tanita/",
-    "/api/bonos/",
-    "/api/imap/",
-    "/api/analytics/",
-    "/api/whatsapp/",
-    "/api/orders/",
-    "/api/appointments/",
-    "/api/complete-appointment"
+    "/api/webhook/woocommerce",   # (*) firma HMAC
+    "/api/tanita/feed",           # (*) TANITA_BRIDGE_KEY
+    "/api/tanita/pending-command" # (*) TANITA_BRIDGE_KEY
 )
+
+# Rutas estáticas que contienen datos personales: exigen sesión aunque estén bajo /static/
+PROTECTED_STATIC_PREFIXES = ("/static/uploads/",)
+
+def _require_service_key(request: Request, env_name: str, header_name: str):
+    """Valida una clave de servicio (cabecera) en endpoints públicos máquina-a-máquina."""
+    import hmac as _hmac
+    expected = os.environ.get(env_name, "").strip()
+    provided = (request.headers.get(header_name) or "").strip()
+    if not expected or not provided or not _hmac.compare_digest(expected, provided):
+        raise HTTPException(status_code=401, detail="Clave de servicio no válida.")
+
+def _safe_next_url(next_url: Optional[str]) -> str:
+    """Evita open redirect: solo rutas internas relativas."""
+    n = (next_url or "/").strip()
+    if not n.startswith("/") or n.startswith("//") or "\\" in n or "://" in n:
+        return "/"
+    return n
 
 @app.middleware("http")
 async def security_and_https_middleware(request: Request, call_next):
@@ -152,13 +165,22 @@ async def security_and_https_middleware(request: Request, call_next):
 
     response: Response = await call_next(request)
 
-    # 4. Inyección de Cabeceras Estrictas de Seguridad y HSTS (RFC 6797 / OWASP)
+    # 4. Inyección de Cabeceras Estrictas de Seguridad, CSP y HSTS (RFC 6797 / OWASP)
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; "
+        "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; "
+        "img-src 'self' data: blob: https:; "
+        "connect-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; "
+        "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    )
 
     return response
 
@@ -166,19 +188,23 @@ async def security_and_https_middleware(request: Request, call_next):
 async def auth_middleware(request: Request, call_next):
     path = request.url.path
 
-    # Rutas públicas sin autenticación
-    if path in PUBLIC_EXACT_PATHS or path.startswith(PUBLIC_PREFIXES):
+    # Rutas públicas sin autenticación (salvo estáticos con datos personales)
+    is_protected_static = path.startswith(PROTECTED_STATIC_PREFIXES)
+    if not is_protected_static and (path in PUBLIC_EXACT_PATHS or path.startswith(PUBLIC_PREFIXES)):
         return await call_next(request)
 
     if request.method == "OPTIONS":
         return await call_next(request)
 
     # Comprobar token en cookie o header Authorization
-    session_token = request.cookies.get("anyd_session")
+    cookie_token = request.cookies.get("anyd_session")
+    used_bearer = False
+    session_token = cookie_token
     if not session_token:
         auth_header = request.headers.get("Authorization")
         if auth_header and auth_header.startswith("Bearer "):
             session_token = auth_header[7:].strip()
+            used_bearer = True
 
     user = auth_manager.verify_session_token(session_token)
 
@@ -191,8 +217,19 @@ async def auth_middleware(request: Request, call_next):
                 content={"detail": "No autenticado. Por favor, inicia sesión en /login"}
             )
         # Si es una página web, redirigir a /login
-        next_param = path if path not in ["/login", "/logout", "/bloquear"] else "/"
+        next_param = _safe_next_url(path if path not in ["/login", "/logout", "/bloquear"] else "/")
         return RedirectResponse(url=f"/login?next={next_param}", status_code=303)
+
+    # Protección CSRF por verificación de Origin en mutaciones autenticadas por cookie
+    if not used_bearer and request.method in ("POST", "PUT", "DELETE", "PATCH"):
+        origin = (request.headers.get("origin") or "").strip()
+        req_host = (request.headers.get("host") or "").strip().lower()
+        if origin and req_host:
+            from urllib.parse import urlparse as _urlparse
+            origin_host = (_urlparse(origin).netloc or "").strip().lower()
+            if origin_host and origin_host != req_host:
+                security_shield.log_security_alert("CSRF_ORIGIN_MISMATCH", security_shield.get_client_ip(request), f"Origin={origin} Host={req_host}")
+                return JSONResponse(status_code=403, content={"detail": "Petición cruzada bloqueada por protección CSRF."})
 
     request.state.user = user
     return await call_next(request)
@@ -377,9 +414,27 @@ def init_db():
         processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )""")
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS rgpd_consents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        client_id INTEGER,
+        client_name TEXT,
+        phone TEXT,
+        channel TEXT,
+        consent_type TEXT,
+        status TEXT,
+        patient_reply TEXT,
+        timestamp TEXT,
+        FOREIGN KEY (client_id) REFERENCES clients (id)
+    )""")
+
     for col_def in [
         ("clients", "photo_url", "TEXT"),
         ("clients", "active_bono_id", "INTEGER"),
+        ("clients", "rgpd_accepted", "INTEGER DEFAULT 0"),
+        ("clients", "rgpd_date", "TEXT"),
+        ("clients", "rgpd_channel", "TEXT"),
+        ("clients", "rgpd_evidence", "TEXT"),
         ("bonos", "buyer_name", "TEXT"),
         ("bonos", "client_phone", "TEXT"),
         ("bonos", "product_raw", "TEXT"),
@@ -461,15 +516,15 @@ def get_db():
     return conn
 
 class BookingRequest(BaseModel):
-    bono_id: int
+    bono_id: Optional[int] = None
     client_id: Optional[int] = None
-    client_id: Optional[int] = None
-    client_name: str
+    client_name: Optional[str] = ""
     client_email: str
     date: str
     time: str
     duration_minutes: Optional[int] = 30
     modality: str = "Presencial"
+    rgpd_consent: bool = False
 
 def _fetch_clients_ordered_by_bono(cursor):
     """Lista clientes ordenados por fecha de compra de bono más reciente (y fecha de alta si no tienen bono)."""
@@ -557,24 +612,24 @@ def pwa_service_worker():
 
 @app.get("/login", response_class=HTMLResponse)
 def page_login(request: Request, next: Optional[str] = "/", error: Optional[str] = None, locked: Optional[int] = 0):
+    safe_next = _safe_next_url(next)
     # Si ya tiene sesión activa válida y no se solicitó bloqueo explícito, redirigir directamente
     session_token = request.cookies.get("anyd_session")
     if not locked and auth_manager.verify_session_token(session_token):
-        return RedirectResponse(url=next or "/", status_code=303)
+        return RedirectResponse(url=safe_next, status_code=303)
 
     logo_b64 = dossier_pdf_generator.get_logo_base64()
-    stored_user, _ = auth_manager.get_stored_credentials()
     info_msg = "Estación de trabajo bloqueada por seguridad. Introduce tu contraseña para reanudar la consulta." if locked else None
 
     return templates.TemplateResponse(
         request=request,
         name="login.html",
         context={
-            "next_url": next or "/",
+            "next_url": safe_next,
             "error": error,
             "info_message": info_msg,
             "logo_base64": logo_b64,
-            "default_username": stored_user
+            "default_username": ""
         }
     )
 
@@ -617,7 +672,7 @@ async def handle_login(request: Request):
     form_data = await request.form()
     username = str(form_data.get("username", "")).strip()
     password = str(form_data.get("password", "")).strip()
-    next_url = str(form_data.get("next", "/") or "/")
+    next_url = _safe_next_url(str(form_data.get("next", "/") or "/"))
 
     stored_user, stored_hash = auth_manager.get_stored_credentials()
 
@@ -1494,11 +1549,17 @@ def get_calendar_events(start: Optional[str] = None, end: Optional[str] = None):
 @app.get("/calendar.ics")
 @app.get("/calendar/sync.ics")
 @app.get("/api/calendar/export.ics")
-def export_calendar_ics():
+def export_calendar_ics(request: Request, token: Optional[str] = None):
     """
-    Feed oficial iCalendar (.ics) para sincronización automática con Google Calendar en el móvil de Román.
-    Sustituye por completo al feed de Reservio con coste 0€.
+    Feed iCalendar (.ics) para Google Calendar. Requiere sesión o ?token=CALENDAR_FEED_TOKEN.
+    No incluye email ni notas clínicas (minimización RGPD).
     """
+    import hmac as _hmac
+    feed_token = os.environ.get("CALENDAR_FEED_TOKEN", "").strip()
+    token_ok = bool(feed_token and token and _hmac.compare_digest(feed_token, token))
+    session_ok = bool(auth_manager.verify_session_token(request.cookies.get("anyd_session")))
+    if not (token_ok or session_ok):
+        raise HTTPException(status_code=401, detail="Feed protegido: token no válido.")
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("""
@@ -1561,7 +1622,7 @@ def export_calendar_ics():
             modality_label = r["modality"] or "Presencial"
             summary = f"{r['client_name']} - {service_label} ({modality_label})"
             location = "ANyD Nutricionistas (Alcorcón)" if modality_label.lower() == "presencial" else "Online / Videollamada"
-            desc = f"Paciente: {r['client_name']}\\nServicio: {service_label}\\nModalidad: {modality_label}\\nTeléfono: {r['client_phone'] or 'N/A'}\\nEmail: {r['client_email'] or 'N/A'}\\nNotas: {r['notes'] or ''}"
+            desc = f"Deportista: {r['client_name']}\\nServicio: {service_label}\\nModalidad: {modality_label}"
 
             lines.append("BEGIN:VEVENT")
             lines.append(f"UID:anyd-appt-{r['id']}@anyd.es")
@@ -1829,46 +1890,62 @@ def get_client_details(name: str):
         "bonos_total_count": bonos_total_count,
     }
 
+def _resolve_active_bono_by_email(cursor, email_clean: str):
+    """Resuelve en servidor el deportista y su bono activo con sesiones disponibles a partir del email."""
+    if not email_clean or "@" not in email_clean:
+        return None, None
+    cursor.execute("SELECT id, fullname, phone, active_bono_id FROM clients WHERE LOWER(email) = ? LIMIT 1", (email_clean,))
+    client = cursor.fetchone()
+    bono = None
+    if client and client["active_bono_id"]:
+        cursor.execute("""
+            SELECT id, order_id, client_id, client_name, client_email, tipo_bono, total_sessions, used_sessions
+            FROM bonos
+            WHERE id = ? AND status = 'Activo' AND used_sessions < total_sessions
+        """, (client["active_bono_id"],))
+        bono = cursor.fetchone()
+    if not bono:
+        cursor.execute("""
+            SELECT id, order_id, client_id, client_name, client_email, tipo_bono, total_sessions, used_sessions
+            FROM bonos
+            WHERE LOWER(client_email) = ? AND status = 'Activo' AND used_sessions < total_sessions
+            ORDER BY COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC, id DESC LIMIT 1
+        """, (email_clean,))
+        bono = cursor.fetchone()
+    if not bono and client:
+        cursor.execute("""
+            SELECT DISTINCT b.id, b.order_id, b.client_id, b.client_name, b.client_email, b.tipo_bono, b.total_sessions, b.used_sessions, b.purchase_date
+            FROM bonos b
+            LEFT JOIN bono_beneficiaries bb ON bb.bono_id = b.id
+            WHERE (b.client_id = ? OR bb.client_id = ? OR LOWER(b.client_name) = ?)
+              AND b.status = 'Activo' AND b.used_sessions < b.total_sessions
+            ORDER BY COALESCE(NULLIF(b.purchase_date, ''), '1970-01-01') DESC, b.id DESC LIMIT 1
+        """, (client["id"], client["id"], (client["fullname"] or "").strip().lower()))
+        bono = cursor.fetchone()
+    return client, bono
+
+
 @app.get("/api/check-client")
-def check_client(email: str):
-    email_clean = email.strip().lower()
+def check_client(email: str, request: Request):
+    client_ip = security_shield.get_client_ip(request)
+    if not security_shield.check_endpoint_rate_limit(client_ip, "check_client", limit_per_minute=10):
+        raise HTTPException(status_code=429, detail="Demasiadas comprobaciones. Espera un minuto e inténtalo de nuevo.")
+
+    email_clean = (email or "").strip().lower()
     conn = get_db()
     cursor = conn.cursor()
-
-    # Buscar bono activo por email
-    cursor.execute("""
-    SELECT id, client_id, client_name, client_email, tipo_bono, total_sessions, used_sessions
-    FROM bonos
-    WHERE LOWER(client_email) = ? AND status = 'Activo' AND used_sessions < total_sessions
-    ORDER BY id DESC LIMIT 1
-    """, (email_clean,))
-    bono = cursor.fetchone()
-
-    # Si no tiene bono asociado directamente al email, buscar cliente por email y ver sus bonos
-    if not bono:
-        cursor.execute("SELECT id, fullname FROM clients WHERE LOWER(email) = ?", (email_clean,))
-        client = cursor.fetchone()
-        if client:
-            cursor.execute("""
-            SELECT id, client_id, client_name, client_email, tipo_bono, total_sessions, used_sessions
-            FROM bonos
-            WHERE (client_id = ? OR LOWER(client_name) LIKE ?) AND status = 'Activo' AND used_sessions < total_sessions
-            ORDER BY id DESC LIMIT 1
-            """, (client["id"], f"%{client['fullname'].lower()}%"))
-            bono = cursor.fetchone()
-
+    client, bono = _resolve_active_bono_by_email(cursor, email_clean)
     conn.close()
 
     if not bono:
         return {"found": False, "has_active_bono": False}
 
     remaining = bono["total_sessions"] - bono["used_sessions"]
+    display_name = (client["fullname"] if client and client["fullname"] else bono["client_name"]) or "Deportista"
     return {
         "found": True,
         "has_active_bono": True,
-        "bono_id": bono["id"],
-        "client_id": bono["client_id"],
-        "name": bono["client_name"],
+        "name": display_name,
         "email": email_clean,
         "tipo_bono": bono["tipo_bono"],
         "total_sessions": bono["total_sessions"],
@@ -1959,7 +2036,21 @@ def get_available_slots(date: str):
     return {"slots": available, "closed": False}
 
 @app.post("/api/book-appointment")
-def book_appointment(req: BookingRequest):
+def book_appointment(req: BookingRequest, request: Request):
+    client_ip = security_shield.get_client_ip(request)
+    if not security_shield.check_endpoint_rate_limit(client_ip, "book_appointment", limit_per_minute=6):
+        raise HTTPException(status_code=429, detail="Demasiados intentos de reserva. Espera un minuto.")
+
+    if not req.rgpd_consent:
+        return {
+            "success": False,
+            "message": "Debes aceptar la Política de Privacidad y el tratamiento de datos de salud (RGPD) para confirmar tu cita."
+        }
+
+    email_clean = (req.client_email or "").strip().lower()
+    if not email_clean or "@" not in email_clean:
+        return {"success": False, "message": "Introduce un correo electrónico válido."}
+
     # 1. Comprobar festivos cerrados
     is_h, h_info = holidays_manager.is_holiday(req.date)
     if is_h:
@@ -1971,56 +2062,81 @@ def book_appointment(req: BookingRequest):
     conn = get_db()
     cursor = conn.cursor()
 
-    dur = req.duration_minutes or 30
+    # 2. Resolver bono y cliente EXCLUSIVAMENTE en servidor por email (anti-IDOR)
+    client_row, bono = _resolve_active_bono_by_email(cursor, email_clean)
+    if not bono:
+        conn.close()
+        return {
+            "success": False,
+            "message": "No encontramos ningún bono activo con sesiones disponibles asociado a este correo."
+        }
+
+    resolved_bono_id = bono["id"]
+    resolved_client_id = (client_row["id"] if client_row else bono["client_id"])
+    resolved_name = ((client_row["fullname"] if client_row and client_row["fullname"] else bono["client_name"]) or "Deportista").strip()
+    phone = (client_row["phone"] if client_row and client_row["phone"] else "") or ""
+    dur = 30
 
     # Comprobar que no esté ocupada la hora
     cursor.execute("""
     SELECT id FROM appointments
-    WHERE appointment_date = ? AND appointment_time = ? AND status = 'Agendada'
+    WHERE appointment_date = ? AND appointment_time = ? AND status != 'Cancelada'
     """, (req.date, req.time))
     if cursor.fetchone():
         conn.close()
         return {"success": False, "message": "Esa franja horaria ya ha sido reservada. Por favor selecciona otra."}
 
-    # Obtener teléfono y datos del cliente si existen
-    cursor.execute("SELECT phone FROM clients WHERE id = ? OR LOWER(email) = ?", (req.client_id, req.client_email.lower()))
-    client_row = cursor.fetchone()
-    phone = client_row["phone"] if client_row and client_row["phone"] else ""
+    bono_order_id = bono["order_id"] if bono["order_id"] else None
+    booking_notes = f"Bono #{bono_order_id}" if bono_order_id else None
 
-    # Insertar cita con duración de 30 min por defecto (o personalizada)
-    bono_order_id = None
-    booking_notes = None
-    if req.bono_id:
-        cursor.execute("SELECT order_id FROM bonos WHERE id = ?", (req.bono_id,))
-        b_ord_row = cursor.fetchone()
-        if b_ord_row and b_ord_row["order_id"]:
-            bono_order_id = b_ord_row["order_id"]
-            booking_notes = f"Bono #{bono_order_id}"
     cursor.execute("""
     INSERT INTO appointments (bono_id, client_id, client_name, client_email, client_phone, appointment_date, appointment_time, duration_minutes, modality, status, reminder_sent, notes)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Agendada', 0, ?)
-    """, (req.bono_id, req.client_id, req.client_name, req.client_email, phone, req.date, req.time, dur, req.modality, booking_notes))
+    """, (resolved_bono_id, resolved_client_id, resolved_name, email_clean, phone, req.date, req.time, dur, req.modality, booking_notes))
 
-    # Regla ANyD: La reserva de consulta se contabiliza de inmediato en el saldo del bono y en Excel
+    # Registrar trazabilidad inmutable de consentimiento RGPD (Art. 7 y 9.2 RGPD)
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        cursor.execute("""
+            INSERT INTO rgpd_consents (client_id, client_name, phone, channel, consent_type, status, patient_reply, timestamp)
+            VALUES (?, ?, ?, 'Web /reservar', 'Política de Privacidad y Datos de Salud (Art. 9.2 RGPD)', 'Aceptado', 'Casilla explícita aceptada al reservar cita', ?)
+        """, (resolved_client_id, resolved_name, phone, now_str))
+        if resolved_client_id:
+            cursor.execute("""
+                UPDATE clients
+                SET rgpd_accepted = 1,
+                    rgpd_date = COALESCE(NULLIF(rgpd_date, ''), ?),
+                    rgpd_channel = COALESCE(NULLIF(rgpd_channel, ''), 'Web /reservar'),
+                    rgpd_evidence = COALESCE(NULLIF(rgpd_evidence, ''), 'Consentimiento explícito en portal /reservar')
+                WHERE id = ?
+            """, (now_str, resolved_client_id))
+    except Exception as _rgpd_err:
+        print(f"[RGPD LOG WARNING] {_rgpd_err}")
+
+    # Regla ANyD: La reserva de consulta se contabiliza de inmediato en el saldo del bono
     remaining = None
-    if req.bono_id:
-        res_b = bono_sync_engine.consume_session_for_direct_booking(
-            conn=conn,
-            bono_id=req.bono_id,
-            appointment_date=req.date,
-            nutri="Román",
-            sync_to_excel=False
-        )
-        if res_b:
-            remaining = res_b["remaining_sessions"]
+    res_b = bono_sync_engine.consume_session_for_direct_booking(
+        conn=conn,
+        bono_id=resolved_bono_id,
+        appointment_date=req.date,
+        nutri="Román",
+        sync_to_excel=False
+    )
+    if res_b:
+        remaining = res_b["remaining_sessions"]
+    if resolved_client_id:
+        try:
+            crm_manager.sync_client_active_bono(conn, resolved_client_id)
+        except Exception:
+            pass
 
     conn.commit()
     conn.close()
 
     # Enviar email de confirmación instantánea con duración de 30 min
     email_service.send_booking_confirmation(
-        to_email=req.client_email,
-        client_name=req.client_name,
+        to_email=email_clean,
+        client_name=resolved_name,
         appointment_date=req.date,
         appointment_time=req.time,
         modality=req.modality,
@@ -2030,6 +2146,7 @@ def book_appointment(req: BookingRequest):
 
     return {
         "success": True,
+        "name": resolved_name,
         "date": req.date,
         "time": req.time,
         "duration_minutes": dur,
@@ -2860,8 +2977,18 @@ async def woocommerce_webhook(request: Request):
     """
     Endpoint para recibir pedidos completados de WooCommerce desde anyd.es
     """
+    import hmac as _hmac, hashlib as _hashlib, base64 as _b64
+    wc_secret = os.environ.get("WC_WEBHOOK_SECRET", "").strip()
+    if not wc_secret:
+        raise HTTPException(status_code=503, detail="Webhook desactivado (falta WC_WEBHOOK_SECRET).")
+    raw_body = await request.body()
+    expected_sig = _b64.b64encode(_hmac.new(wc_secret.encode("utf-8"), raw_body, _hashlib.sha256).digest()).decode()
+    provided_sig = (request.headers.get("x-wc-webhook-signature") or "").strip()
+    if not provided_sig or not _hmac.compare_digest(expected_sig, provided_sig):
+        security_shield.log_security_alert("WEBHOOK_BAD_SIGNATURE", security_shield.get_client_ip(request), "WooCommerce")
+        raise HTTPException(status_code=401, detail="Firma no válida")
     try:
-        payload = await request.json()
+        payload = json.loads(raw_body.decode("utf-8"))
     except Exception as e:
         raise HTTPException(status_code=400, detail="Payload inválido")
 
@@ -3835,7 +3962,13 @@ def api_admin_db_backup():
         dst.close()
         src.close()
     fname = f"anyd_booking_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
-    return FileResponse(tmp_path, media_type="application/octet-stream", filename=fname)
+    from starlette.background import BackgroundTask
+    return FileResponse(
+        tmp_path,
+        media_type="application/octet-stream",
+        filename=fname,
+        background=BackgroundTask(lambda p=tmp_path: os.path.exists(p) and os.unlink(p)),
+    )
 
 
 @app.post("/api/admin/db-restore")
@@ -4036,7 +4169,7 @@ def api_record_rgpd_consent(req: RecordRgpdConsentRequest):
 
     client_id = req.client_id
     if not client_id and req.phone:
-        clean_p = whatsapp_service.clean_phone(req.phone)
+        clean_p = whatsapp_service.normalize_es_phone(req.phone)
         c.execute("SELECT id, fullname FROM clients WHERE phone LIKE ? OR phone LIKE ?", (f"%{req.phone[-9:]}%", f"%{clean_p}%"))
         row = c.fetchone()
         if row:
@@ -4091,6 +4224,77 @@ def api_get_rgpd_status(client_id: int):
         "rgpd_channel": row["rgpd_channel"],
         "audit_trail": audit_trail
     }
+
+
+@app.get("/api/rgpd/export/{client_id}")
+def api_rgpd_export_client(client_id: int):
+    """Derecho de acceso y portabilidad (Art. 15 y 20 RGPD): exporta en JSON estructurado toda la ficha del deportista."""
+    data_360 = clinical_manager.get_athlete_360(client_id)
+    if not data_360 or not data_360.get("client"):
+        raise HTTPException(status_code=404, detail="Deportista no encontrado")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM rgpd_consents WHERE client_id = ? ORDER BY id DESC", (client_id,))
+    consents = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return {
+        "exported_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "controller": "Román Illescas Quiroga · ANyD Nutricionistas (Col. MAD00274)",
+        "regulation": "RGPD (UE) 2016/679 Art. 15 y 20 · LOPDGDD 3/2018",
+        "rgpd_consents": consents,
+        "athlete_record": data_360,
+    }
+
+
+class RgpdAnonymizeRequest(BaseModel):
+    confirm: bool = False
+    reason: Optional[str] = "Solicitud de supresión/bloqueo del interesado (Art. 17 RGPD)"
+
+
+@app.post("/api/rgpd/anonymize/{client_id}")
+def api_rgpd_anonymize_client(client_id: int, req: RgpdAnonymizeRequest):
+    """
+    Derecho de supresión y bloqueo (Art. 17 RGPD + Art. 32 LOPDGDD + Ley 41/2002):
+    Anonimiza identificadores directos de contacto y elimina foto asociada conservando integridad estadística/clínica bloqueada.
+    """
+    if not req.confirm:
+        raise HTTPException(status_code=400, detail="Se requiere confirmación explícita (confirm=true).")
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT id, fullname, photo_url FROM clients WHERE id = ?", (client_id,))
+    row = c.fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Deportista no encontrado")
+
+    anon_tag = f"ANONIMIZADO_RGPD_{client_id}"
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    old_photo = row["photo_url"] or ""
+    if old_photo.startswith("/static/uploads/"):
+        abs_photo = os.path.join(BASE_DIR, old_photo.lstrip("/").replace("/", os.sep))
+        if os.path.exists(abs_photo):
+            try:
+                os.unlink(abs_photo)
+            except Exception:
+                pass
+
+    c.execute("""
+        UPDATE clients
+        SET firstname = 'Anonimizado', lastname = ?, fullname = ?,
+            email = NULL, phone = NULL, address = NULL, photo_url = NULL,
+            note = ?
+        WHERE id = ?
+    """, (f"#{client_id}", anon_tag, f"Bloqueado/anonimizado RGPD el {now_str}. Motivo: {req.reason}", client_id))
+    c.execute("UPDATE appointments SET client_name = ?, client_email = NULL, client_phone = NULL WHERE client_id = ?", (anon_tag, client_id))
+    c.execute("UPDATE bonos SET client_name = ?, client_email = NULL, client_phone = NULL, buyer_name = NULL WHERE client_id = ?", (anon_tag, client_id))
+    c.execute("UPDATE tanita_measurements SET client_name = ? WHERE client_id = ?", (anon_tag, client_id))
+    c.execute("""
+        INSERT INTO rgpd_consents (client_id, client_name, phone, channel, consent_type, status, patient_reply, timestamp)
+        VALUES (?, ?, '', 'Admin RGPD', 'Supresión / Anonimización (Art. 17 RGPD · Ley 41/2002)', 'Ejecutado', ?, ?)
+    """, (client_id, anon_tag, req.reason or "", now_str))
+    conn.commit()
+    conn.close()
+    return {"success": True, "client_id": client_id, "anonymized_as": anon_tag, "timestamp": now_str}
 
 
 # --- ENDPOINTS TANITA MC-580 ---
@@ -4158,11 +4362,14 @@ class TanitaFeedRequest(BaseModel):
     measurement: dict
 
 @app.post("/api/tanita/feed")
-def feed_tanita_measurement(req: TanitaFeedRequest):
+def feed_tanita_measurement(req: TanitaFeedRequest, request: Request):
     """
     Recibe una medición desde el puente local Tanita o Web Serial y la almacena en memoria
     para que esté disponible inmediatamente en /api/tanita/live.
+    Acceso: sesión válida o cabecera X-Tanita-Key (TANITA_BRIDGE_KEY).
     """
+    if not auth_manager.verify_session_token(request.cookies.get("anyd_session")):
+        _require_service_key(request, "TANITA_BRIDGE_KEY", "X-Tanita-Key")
     tanita_receiver.tanita_instance.latest_measurement = req.measurement
     tanita_receiver.tanita_instance.is_listening = True
     tanita_receiver.tanita_instance.active_port = "USB/COM Directo"
@@ -4220,11 +4427,14 @@ def api_tanita_send_patient(req: TanitaSendCommandRequest):
     return {"success": True, "message": "Datos de paciente encolados para la báscula Tanita.", "command": pending_tanita_command}
 
 @app.get("/api/tanita/pending-command")
-def api_tanita_get_pending_command():
+def api_tanita_get_pending_command(request: Request):
     """
     Consultado por tanita_bridge.py en el PC de consulta.
     Si hay una orden pendiente reciente (<90 seg), la devuelve y la limpia.
+    Acceso: sesión válida o cabecera X-Tanita-Key (TANITA_BRIDGE_KEY).
     """
+    if not auth_manager.verify_session_token(request.cookies.get("anyd_session")):
+        _require_service_key(request, "TANITA_BRIDGE_KEY", "X-Tanita-Key")
     global pending_tanita_command
     if pending_tanita_command and (time.time() - pending_tanita_command.get("timestamp", 0) < 90):
         cmd = pending_tanita_command
@@ -4929,12 +5139,28 @@ def api_upload_patient_photo(req: PatientPhotoUploadRequest):
 
     import base64
     import re
-    img_b64 = req.photo_base64
+    img_b64 = req.photo_base64 or ""
     if "," in img_b64:
         img_b64 = img_b64.split(",", 1)[1]
-    decoded = base64.b64decode(img_b64)
+    try:
+        decoded = base64.b64decode(img_b64, validate=False)
+    except Exception:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Imagen Base64 no válida.")
+    if len(decoded) > 5 * 1024 * 1024:
+        conn.close()
+        raise HTTPException(status_code=400, detail="La imagen supera el límite de 5 MB.")
+    if decoded.startswith(b"\xff\xd8\xff"):
+        ext = ".jpg"
+    elif decoded.startswith(b"\x89PNG\r\n\x1a\n"):
+        ext = ".png"
+    elif decoded.startswith(b"RIFF") and decoded[8:12] == b"WEBP":
+        ext = ".webp"
+    else:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Formato de imagen no permitido (solo JPG, PNG o WEBP).")
     safe_name = re.sub(r'[^a-zA-Z0-9_-]', '_', c_name)
-    photo_filename = f"{c_id}_{safe_name}.jpg"
+    photo_filename = f"{c_id}_{safe_name}{ext}"
     photo_path = os.path.join(uploads_dir, photo_filename)
     with open(photo_path, "wb") as f:
         f.write(decoded)
