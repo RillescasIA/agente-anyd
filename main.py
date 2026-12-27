@@ -379,6 +379,7 @@ def init_db():
 
     for col_def in [
         ("clients", "photo_url", "TEXT"),
+        ("clients", "active_bono_id", "INTEGER"),
         ("bonos", "buyer_name", "TEXT"),
         ("bonos", "client_phone", "TEXT"),
         ("bonos", "product_raw", "TEXT"),
@@ -405,6 +406,11 @@ def init_db():
             print("[INIT_DB] Reparaciones CRM aplicadas:", "; ".join(repaired))
     except Exception as _rep_err:
         print(f"[INIT_DB] Aviso en reparación CRM: {_rep_err}")
+    try:
+        crm_manager.sync_all_clients_active_bonos(conn)
+        conn.commit()
+    except Exception as _sync_err:
+        print(f"[INIT_DB] Aviso sincronizando active_bono_id: {_sync_err}")
     conn.close()
 
 init_db()
@@ -621,13 +627,15 @@ async def handle_login(request: Request):
         token = auth_manager.create_session_token(username, duration_hours=4)
         response = RedirectResponse(url=next_url, status_code=303)
         # Cookie de sesión estricta (sin max_age persistente): se destruye al cerrar el navegador.
-        # Siempre obligatoriamente bajo HTTPS y con flags de seguridad HttpOnly y SameSite=Lax.
+        # Flag Secure activo siempre bajo HTTPS (directo o tras proxy Render), permitiendo pruebas HTTP en LAN.
+        forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+        is_https = (forwarded_proto == "https") or (request.url.scheme == "https")
         response.set_cookie(
             key="anyd_session",
             value=token,
             httponly=True,
             samesite="lax",
-            secure=True
+            secure=is_https
         )
         return response
     else:
@@ -1212,6 +1220,58 @@ def page_admin(
         if (c["id"] in eligible_client_ids) or ((c["fullname"] or "").strip().lower() in eligible_client_names)
     ]
 
+    # Construir histórico completo de bonos por deportista (más reciente primero)
+    client_bonos_map: Dict[str, List[Dict[str, Any]]] = {}
+    client_active_bono_lookup: Dict[int, Optional[int]] = {}
+    try:
+        for r_cb in cursor.execute("SELECT id, active_bono_id FROM clients WHERE active_bono_id IS NOT NULL").fetchall():
+            client_active_bono_lookup[int(r_cb["id"])] = int(r_cb["active_bono_id"])
+    except Exception:
+        pass
+
+    for b_item in bonos:
+        cid_raw = b_item.get("client_id")
+        if not cid_raw:
+            continue
+        cid_key = str(cid_raw)
+        entry = {
+            "id": b_item.get("id"),
+            "order_id": b_item.get("order_id") or "",
+            "tipo_bono": b_item.get("tipo_bono") or "",
+            "purchase_date": (b_item.get("purchase_date") or "")[:10],
+            "purchase_date_display": b_item.get("purchase_date_display") or "--",
+            "used_sessions": int(b_item.get("used_sessions") or 0),
+            "total_sessions": int(b_item.get("total_sessions") or 0),
+            "price": float(b_item.get("price") or 0.0),
+            "status": b_item.get("status") or "Activo",
+            "computed_state": b_item.get("computed_state") or "activo",
+            "is_current": False,
+        }
+        client_bonos_map.setdefault(cid_key, []).append(entry)
+
+    latest_bono_id_by_client: Dict[str, Optional[int]] = {}
+    for cid_key, hist in client_bonos_map.items():
+        hist.sort(key=lambda x: ((x.get("purchase_date") or "1970-01-01"), int(x.get("id") or 0)), reverse=True)
+        cid_int = int(cid_key)
+        target_id = client_active_bono_lookup.get(cid_int)
+        if not target_id or all(h["id"] != target_id for h in hist):
+            target_id = next(
+                (h["id"] for h in hist if str(h.get("status") or "").lower() == "activo" and h["used_sessions"] < h["total_sessions"]),
+                hist[0]["id"] if hist else None,
+            )
+        latest_bono_id_by_client[cid_key] = target_id
+        for h in hist:
+            h["is_current"] = (h["id"] == target_id)
+
+    for b_item in bonos:
+        cid_raw = b_item.get("client_id")
+        cid_key = str(cid_raw) if cid_raw else ""
+        hist = client_bonos_map.get(cid_key, [])
+        b_item["client_bonos_count"] = len(hist) if hist else 1
+        b_item["is_latest_for_client"] = (b_item.get("id") == latest_bono_id_by_client.get(cid_key)) if hist else True
+
+    next_bono_code = crm_manager.next_bono_order_code(cursor)
+
     conn.close()
 
     stats = {
@@ -1233,12 +1293,15 @@ def page_admin(
     }
 
     bonos_slots_json = json.dumps({str(b["id"]): b["consultation_slots"] for b in bonos}, ensure_ascii=False)
+    client_bonos_map_json = json.dumps(client_bonos_map, ensure_ascii=False)
 
     return templates.TemplateResponse(request=request, name=template_name, context={
         "stats": stats,
         "appointments": appointments,
         "bonos": bonos,
         "bonos_slots_json": bonos_slots_json,
+        "client_bonos_map_json": client_bonos_map_json,
+        "next_bono_code": next_bono_code,
         "clients_list": clients_list,
         "booking_clients_list": booking_clients_list,
         "current_tab": tab,
@@ -1696,15 +1759,25 @@ def get_client_details(name: str):
     client_phone = client["phone"] if client and client["phone"] else ""
     client_note = client["note"] if client and client["note"] else ""
 
-    # Buscar bono activo más reciente
+    # Buscar bono activo más reciente (priorizando active_bono_id del cliente)
     cursor.execute("""
     SELECT id, order_id, tipo_bono, total_sessions, used_sessions, status, purchase_date
     FROM bonos
     WHERE (client_id = ? OR LOWER(client_name) LIKE ?)
       AND status = 'Activo' AND used_sessions < total_sessions
-    ORDER BY id DESC LIMIT 1
+    ORDER BY
+      CASE WHEN id = (SELECT active_bono_id FROM clients WHERE id = bonos.client_id) THEN 0 ELSE 1 END,
+      COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC,
+      id DESC
+    LIMIT 1
     """, (client_id, f"%{name_clean}%"))
     bono_row = cursor.fetchone()
+
+    cursor.execute("""
+    SELECT COUNT(*) FROM bonos
+    WHERE client_id = ? OR LOWER(client_name) LIKE ?
+    """, (client_id, f"%{name_clean}%"))
+    bonos_total_count = int((cursor.fetchone() or [0])[0])
 
     bono_info = None
     if bono_row:
@@ -1717,7 +1790,8 @@ def get_client_details(name: str):
             "used_sessions": bono_row["used_sessions"],
             "remaining_sessions": remaining,
             "status": bono_row["status"],
-            "is_active": True
+            "is_active": True,
+            "bonos_total_count": bonos_total_count,
         }
     else:
         # Si no tiene activo, buscar el último bono histórico para avisar
@@ -1725,7 +1799,7 @@ def get_client_details(name: str):
         SELECT id, order_id, tipo_bono, total_sessions, used_sessions, status
         FROM bonos
         WHERE client_id = ? OR LOWER(client_name) LIKE ?
-        ORDER BY id DESC LIMIT 1
+        ORDER BY COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC, id DESC LIMIT 1
         """, (client_id, f"%{name_clean}%"))
         last_bono = cursor.fetchone()
         if last_bono:
@@ -1738,7 +1812,8 @@ def get_client_details(name: str):
                 "remaining_sessions": 0,
                 "status": last_bono["status"],
                 "is_active": False,
-                "is_exhausted": True
+                "is_exhausted": True,
+                "bonos_total_count": bonos_total_count,
             }
 
     conn.close()
@@ -1750,7 +1825,8 @@ def get_client_details(name: str):
         "email": client_email,
         "phone": client_phone,
         "note": client_note,
-        "bono": bono_info
+        "bono": bono_info,
+        "bonos_total_count": bonos_total_count,
     }
 
 @app.get("/api/check-client")
@@ -1990,24 +2066,27 @@ def get_appointment_bono_status(id: int):
         if b and b["status"] == "Activo" and (b["total_sessions"] - b["used_sessions"]) > 0:
             active_bono = b
 
-    # 2. Si no hay bono vinculado o está agotado, buscar bonos activos del paciente
+    # 2. Si no hay bono vinculado o está agotado, buscar bonos activos del paciente (priorizando active_bono_id)
     if not active_bono:
         cursor.execute("""
-            SELECT * FROM bonos 
+            SELECT * FROM bonos
             WHERE (LOWER(client_name) = LOWER(?) OR (LOWER(client_email) = LOWER(?) AND client_email != ''))
               AND status = 'Activo'
               AND used_sessions < total_sessions
-            ORDER BY purchase_date DESC, id DESC
+            ORDER BY
+              CASE WHEN id = (SELECT active_bono_id FROM clients WHERE id = bonos.client_id) THEN 0 ELSE 1 END,
+              COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC,
+              id DESC
         """, (client_name, client_email))
         active_bono = cursor.fetchone()
 
     # 3. Búsqueda por similitud segura de nombre y apellidos
     if not active_bono and client_name:
         cursor.execute("""
-            SELECT * FROM bonos 
+            SELECT * FROM bonos
             WHERE status = 'Activo'
               AND used_sessions < total_sessions
-            ORDER BY purchase_date DESC, id DESC
+            ORDER BY COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC, id DESC
         """)
         for cand in cursor.fetchall():
             if crm_manager.names_compatible(client_name, cand["client_name"] or ""):
@@ -2085,6 +2164,7 @@ def create_ficticio_bono(
 
     # 2. Actualizar cita
     cursor.execute("UPDATE appointments SET status = 'Completada', bono_id = ? WHERE id = ?", (new_bono_id, id))
+    crm_manager.sync_client_active_bono(conn, client_id)
 
     conn.commit()
     conn.close()
@@ -2263,6 +2343,10 @@ def api_delete_bono(bono_id: int, delete_excel: bool = False):
         )
     except Exception as e:
         print(f"[AVISO IMAP] No se pudo marcar #{order_id} como eliminado: {e}")
+    try:
+        crm_manager.sync_client_active_bono(conn, bono["client_id"])
+    except Exception:
+        pass
     conn.commit()
     conn.close()
 
@@ -2860,6 +2944,11 @@ async def woocommerce_webhook(request: Request):
     except Exception as e:
         print(f"Error auto-vinculando en webhook: {e}")
 
+    try:
+        crm_manager.sync_client_active_bono(conn, client_id)
+    except Exception:
+        pass
+
     conn.commit()
     conn.close()
 
@@ -2970,10 +3059,16 @@ def api_crear_bono(req: CreateBonoRequest):
 
     order_id = (req.order_id or "").strip()
     if not order_id:
-        cursor.execute("SELECT MAX(CAST(order_id AS INTEGER)) FROM bonos WHERE order_id GLOB '[0-9]*'")
-        row = cursor.fetchone()
-        max_id = row[0] if (row and row[0]) else 25783
-        order_id = str(max_id + 1)
+        order_id = crm_manager.next_bono_order_code(cursor)
+
+    cursor.execute("SELECT id, client_name FROM bonos WHERE order_id = ?", (order_id,))
+    dup_row = cursor.fetchone()
+    if dup_row:
+        conn.close()
+        raise HTTPException(
+            status_code=400,
+            detail=f"El código de bono #{order_id} ya existe ({dup_row['client_name']}). Indica un código único."
+        )
 
     fecha = req.fecha_compra or datetime.now().strftime("%Y-%m-%d")
 
@@ -3078,6 +3173,14 @@ def api_crear_bono(req: CreateBonoRequest):
         except Exception as e:
             print(f"[CRM AutoLink] {e}")
 
+    try:
+        crm_manager.sync_client_active_bono(conn, client_id)
+        if bono_id:
+            for r_ben in cursor.execute("SELECT client_id FROM bono_beneficiaries WHERE bono_id = ? AND client_id IS NOT NULL", (bono_id,)).fetchall():
+                crm_manager.sync_client_active_bono(conn, r_ben["client_id"])
+    except Exception:
+        pass
+
     conn.commit()
     conn.close()
 
@@ -3094,6 +3197,25 @@ def api_crear_bono(req: CreateBonoRequest):
         "excel_created": excel_created,
         "message": f"Bono #{order_id} ({req.tipo_bono}) creado con éxito para {client_name}."
     }
+
+
+@app.get("/api/bonos/next-code")
+def api_next_bono_code():
+    """Devuelve el siguiente código numérico libre para un nuevo bono."""
+    conn = get_db()
+    cursor = conn.cursor()
+    next_code = crm_manager.next_bono_order_code(cursor)
+    conn.close()
+    return {"next_code": next_code}
+
+
+@app.get("/api/clients/{client_id}/bonos")
+def api_get_client_bonos_history(client_id: int):
+    """Devuelve el bono vigente y el histórico completo de bonos asociados al deportista."""
+    conn = get_db()
+    data = crm_manager.get_client_bonos_history(conn, client_id)
+    conn.close()
+    return data
 
 class UpdateBonoSlotRequest(BaseModel):
     appointment_id: Optional[int] = None
@@ -3129,6 +3251,7 @@ def api_update_bono_slot(bono_id: int, req: UpdateBonoSlotRequest):
         new_used = max(0, int(bono["used_sessions"] or 0) - 1)
         new_status = "Completado" if new_used >= int(bono["total_sessions"] or 3) else "Activo"
         cursor.execute("UPDATE bonos SET used_sessions = ?, status = ? WHERE id = ?", (new_used, new_status, bono_id))
+        crm_manager.sync_client_active_bono(conn, bono["client_id"])
         conn.commit()
         conn.close()
         return {"success": True, "used_sessions": new_used, "status": new_status, "message": f"Sesión devuelta al bono #{bono['order_id']} ({new_used}/{bono['total_sessions']})."}
@@ -3210,6 +3333,7 @@ def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):
         VALUES (?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, 'Anyd Nutrición Deportiva')
     """, (bono_id, bono["client_id"], bono["client_name"], bono["client_email"] or "", iso_date, datetime.now().strftime("%H:%M"), modality, notes))
 
+    crm_manager.sync_client_active_bono(conn, bono["client_id"])
     conn.commit()
     conn.close()
 
@@ -3251,8 +3375,33 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
         return {"success": False, "message": "Bono no encontrado."}
 
     old_order_id = bono["order_id"]
+    old_client_id = bono["client_id"]
     order_id = (req.order_id if req.order_id is not None else bono["order_id"]).strip()
+    if not order_id:
+        conn.close()
+        return {"success": False, "message": "El código de bono es obligatorio."}
+
+    if order_id != old_order_id:
+        cursor.execute("SELECT id, client_name FROM bonos WHERE order_id = ? AND id != ?", (order_id, bono_id))
+        dup_row = cursor.fetchone()
+        if dup_row:
+            conn.close()
+            return {"success": False, "message": f"El código de bono #{order_id} ya pertenece a {dup_row['client_name']}."}
+
     client_name = (req.client_name if req.client_name is not None else bono["client_name"]).strip()
+    new_client_id = old_client_id
+    if client_name and client_name.lower() != str(bono["client_name"] or "").strip().lower():
+        try:
+            new_client_id, _, _ = crm_manager.find_or_create_client_for_bono(
+                conn=conn,
+                client_name=client_name,
+                email=bono["client_email"] or "",
+                phone=bono["client_phone"] or "",
+                order_id=order_id,
+                tipo_bono=(req.tipo_bono if req.tipo_bono is not None else bono["tipo_bono"]).strip(),
+            )
+        except Exception as _relink_err:
+            print(f"[AVISO RELINK BONO] {_relink_err}")
     existing_buyer = bono["buyer_name"] if "buyer_name" in bono.keys() and bono["buyer_name"] else ""
     existing_note = bono["order_note"] if "order_note" in bono.keys() and bono["order_note"] else ""
     buyer_name = (req.buyer_name if req.buyer_name is not None else existing_buyer).strip()
@@ -3274,16 +3423,16 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
     photo_url = req.photo_url.strip() if req.photo_url is not None else (bono["photo_url"] if "photo_url" in bono.keys() else None)
     if photo_url == "":
         photo_url = None
-    if photo_url and bono["client_id"]:
-        cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ?", (photo_url, bono["client_id"]))
+    if photo_url and new_client_id:
+        cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ?", (photo_url, new_client_id))
 
     cursor.execute("""
         UPDATE bonos
-        SET order_id = ?, client_name = ?, buyer_name = ?, order_note = ?, tipo_bono = ?, total_sessions = ?,
+        SET order_id = ?, client_id = ?, client_name = ?, buyer_name = ?, order_note = ?, tipo_bono = ?, total_sessions = ?,
             used_sessions = ?, price = ?, forma_pago = ?, centro = ?,
             purchase_date = ?, status = ?, photo_url = ?
         WHERE id = ?
-    """, (order_id, client_name, buyer_name, order_note, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, photo_url, bono_id))
+    """, (order_id, new_client_id, client_name, buyer_name, order_note, tipo_bono, tot, used, price, forma_pago, centro, p_date, status, photo_url, bono_id))
 
     # Si se redujo used_sessions manualmente, desvincular citas sobrantes vinculadas a este bono
     cursor.execute("SELECT id FROM appointments WHERE bono_id = ? ORDER BY appointment_date ASC, id ASC", (bono_id,))
@@ -3296,7 +3445,17 @@ def api_update_bono(bono_id: int, req: UpdateBonoRequest):
 
     saved_beneficiaries = None
     if req.beneficiaries is not None:
-        saved_beneficiaries = _save_bono_beneficiaries(cursor, bono_id, req.beneficiaries, owner_name=client_name, owner_client_id=bono["client_id"])
+        saved_beneficiaries = _save_bono_beneficiaries(cursor, bono_id, req.beneficiaries, owner_name=client_name, owner_client_id=new_client_id)
+
+    try:
+        if old_client_id and old_client_id != new_client_id:
+            crm_manager.sync_client_active_bono(conn, old_client_id)
+        if new_client_id:
+            crm_manager.sync_client_active_bono(conn, new_client_id)
+        for r_ben in cursor.execute("SELECT client_id FROM bono_beneficiaries WHERE bono_id = ? AND client_id IS NOT NULL", (bono_id,)).fetchall():
+            crm_manager.sync_client_active_bono(conn, r_ben["client_id"])
+    except Exception:
+        pass
 
     conn.commit()
     conn.close()
@@ -3355,7 +3514,7 @@ def api_validate_bono_expiry(bono_id: int, req: ValidateBonoExpiryRequest = Body
     """Valida manualmente el paso de un bono (>6 meses sin consulta) a Caducado o lo mantiene Activo."""
     conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, order_id, client_name, status FROM bonos WHERE id = ?", (bono_id,))
+    cursor.execute("SELECT id, order_id, client_id, client_name, status FROM bonos WHERE id = ?", (bono_id,))
     bono = cursor.fetchone()
     if not bono:
         conn.close()
@@ -3372,6 +3531,7 @@ def api_validate_bono_expiry(bono_id: int, req: ValidateBonoExpiryRequest = Body
         msg = f"Bono #{bono['order_id']} de {bono['client_name']} validado como Caducado."
         new_status = "Caducado"
 
+    crm_manager.sync_client_active_bono(conn, bono["client_id"])
     conn.commit()
     conn.close()
     return {"success": True, "bono_id": bono_id, "status": new_status, "message": msg}
@@ -4713,11 +4873,12 @@ def api_completar_nuevo_paciente(req: CompleteNuevoPacienteRequest):
         conn_up = get_db()
         c_up = conn_up.cursor()
         c_up.execute("""
-            UPDATE bonos 
+            UPDATE bonos
             SET used_sessions = used_sessions + 1,
-                status = CASE WHEN used_sessions + 1 >= total_sessions THEN 'Agotado' ELSE 'Activo' END
-            WHERE order_id = ? OR (client_id = ? AND status = 'Activo')
-        """, (order_id, client_id))
+                status = CASE WHEN used_sessions + 1 >= total_sessions THEN 'Completado' ELSE 'Activo' END
+            WHERE order_id = ?
+        """, (order_id,))
+        crm_manager.sync_client_active_bono(conn_up, client_id)
         conn_up.commit()
         conn_up.close()
 

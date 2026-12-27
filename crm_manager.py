@@ -414,3 +414,111 @@ def auto_link_bono_to_pending_appointment(
         "time": pending_appt["appointment_time"],
         "message": f"Consulta del {pending_appt['appointment_date']} regularizada automáticamente con el bono #{order_id}."
     }
+
+
+def next_bono_order_code(cursor: sqlite3.Cursor) -> str:
+    """Devuelve el siguiente código numérico libre para un bono (fallback 25784)."""
+    cursor.execute("SELECT MAX(CAST(order_id AS INTEGER)) FROM bonos WHERE order_id GLOB '[0-9]*'")
+    row = cursor.fetchone()
+    max_id = row[0] if (row and row[0]) else 25783
+    return str(int(max_id) + 1)
+
+
+def _fetch_client_bono_rows(cursor: sqlite3.Cursor, client_id: int) -> List[Dict[str, Any]]:
+    """Devuelve todos los bonos asociados a un cliente (propios y compartidos), más reciente primero."""
+    try:
+        cursor.execute("""
+            SELECT DISTINCT b.*
+            FROM bonos b
+            LEFT JOIN bono_beneficiaries bb ON bb.bono_id = b.id
+            WHERE b.client_id = ? OR bb.client_id = ?
+            ORDER BY COALESCE(NULLIF(b.purchase_date, ''), '1970-01-01') DESC, b.id DESC
+        """, (client_id, client_id))
+    except sqlite3.OperationalError:
+        cursor.execute("""
+            SELECT * FROM bonos
+            WHERE client_id = ?
+            ORDER BY COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC, id DESC
+        """, (client_id,))
+    return [dict(r) for r in cursor.fetchall()]
+
+
+def _pick_current_bono_id(rows: List[Dict[str, Any]]) -> Optional[int]:
+    """Prioriza el último bono activo con sesiones disponibles; si no hay, el más reciente."""
+    if not rows:
+        return None
+    for r in rows:
+        status = str(r.get("status") or "").strip().lower()
+        tot = int(r.get("total_sessions") or 0)
+        used = int(r.get("used_sessions") or 0)
+        if status == "activo" and used < tot:
+            return r.get("id")
+    return rows[0].get("id")
+
+
+def sync_client_active_bono(conn: sqlite3.Connection, client_id: Optional[int]) -> Optional[int]:
+    """Actualiza clients.active_bono_id al último bono vigente del cliente sin borrar los anteriores."""
+    if not client_id:
+        return None
+    cursor = conn.cursor()
+    rows = _fetch_client_bono_rows(cursor, int(client_id))
+    target_bono_id = _pick_current_bono_id(rows)
+    try:
+        cursor.execute("UPDATE clients SET active_bono_id = ? WHERE id = ?", (target_bono_id, int(client_id)))
+    except sqlite3.OperationalError:
+        pass
+    return target_bono_id
+
+
+def sync_all_clients_active_bonos(conn: sqlite3.Connection) -> int:
+    """Sincroniza clients.active_bono_id para todos los deportistas con bonos propios o compartidos."""
+    cursor = conn.cursor()
+    client_ids = set()
+    try:
+        for r in cursor.execute("SELECT DISTINCT client_id FROM bonos WHERE client_id IS NOT NULL").fetchall():
+            client_ids.add(int(r[0]))
+    except sqlite3.OperationalError:
+        return 0
+    try:
+        for r in cursor.execute("SELECT DISTINCT client_id FROM bono_beneficiaries WHERE client_id IS NOT NULL").fetchall():
+            client_ids.add(int(r[0]))
+    except sqlite3.OperationalError:
+        pass
+    for cid in client_ids:
+        sync_client_active_bono(conn, cid)
+    return len(client_ids)
+
+
+def get_client_bonos_history(conn: sqlite3.Connection, client_id: int) -> Dict[str, Any]:
+    """Devuelve el bono vigente y el histórico completo de bonos de un deportista."""
+    cursor = conn.cursor()
+    rows = _fetch_client_bono_rows(cursor, int(client_id))
+    active_bono_id = None
+    try:
+        r_cid = cursor.execute("SELECT active_bono_id FROM clients WHERE id = ?", (int(client_id),)).fetchone()
+        if r_cid and r_cid[0]:
+            active_bono_id = r_cid[0]
+    except sqlite3.OperationalError:
+        pass
+    picked_id = _pick_current_bono_id(rows)
+    if picked_id is not None and (active_bono_id is None or all(r.get("id") != active_bono_id for r in rows)):
+        active_bono_id = picked_id
+
+    bonos_out: List[Dict[str, Any]] = []
+    active_bono = None
+    for r in rows:
+        item = dict(r)
+        item["is_current"] = (item.get("id") == active_bono_id)
+        item["is_shared"] = (item.get("client_id") != int(client_id))
+        item["remaining_sessions"] = max(0, int(item.get("total_sessions") or 0) - int(item.get("used_sessions") or 0))
+        if item["is_current"]:
+            active_bono = item
+        bonos_out.append(item)
+
+    return {
+        "client_id": int(client_id),
+        "active_bono_id": active_bono_id,
+        "active_bono": active_bono,
+        "bonos": bonos_out,
+        "total_count": len(bonos_out),
+    }

@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261227-c1">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -353,6 +353,8 @@
                                 onclick="openDetailDrawer({{ b.id }})"
                                 data-id="{{ b.id }}"
                                 data-client-id="{{ b.client_id or '' }}"
+                                data-bono-count="{{ b.client_bonos_count or 1 }}"
+                                data-is-latest="{{ '1' if b.is_latest_for_client else '0' }}"
                                 data-order-id="{{ b.order_id }}"
                                 data-fullname="{{ b.client_name }}"
                                 data-buyer="{{ b.buyer_name or '' }}"
@@ -383,9 +385,12 @@
 
                                 <!-- 1. PEDIDO -->
                                 <td style="white-space:nowrap;">
-                                    <div class="order-code {% if b.is_ficticio %}ficticio{% endif %}">#{{ b.order_id }}</div>
+                                    <span class="order-code bono-code-badge {% if b.is_ficticio %}ficticio{% endif %}">#{{ b.order_id }}</span>
                                     <div class="meta-tags">
                                         <span class="tag-subtle">{{ b.centro or 'ANYD' }}</span>
+                                        {% if (b.client_bonos_count or 1) > 1 %}
+                                        <span class="tag-history-count" title="Este deportista tiene {{ b.client_bonos_count }} bonos en su historial">{{ b.client_bonos_count }} bonos</span>
+                                        {% endif %}
                                         {% if b.source == 'email' %}
                                         <span class="tag-mail" title="Importado desde info@anyd.es">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -569,14 +574,19 @@
             <div id="dd-slots-list" class="slot-detail-list"></div>
         </div>
 
+        <details id="dd-history-details" class="bono-history-details" style="display:none;">
+            <summary id="dd-history-summary">Historial de bonos del deportista (0)</summary>
+            <div id="dd-history-list" class="bono-history-list"></div>
+        </details>
+
         <!-- Edición limpia -->
         <div>
             <div class="drawer-section-title">Datos del pedido y bono</div>
             <div style="display:flex; flex-direction:column; gap:10px;">
                 <div class="form-grid-2">
                     <div class="field">
-                        <label for="dd-order-id">Nº Pedido</label>
-                        <input type="text" id="dd-order-id" class="input-control tabular">
+                        <label for="dd-order-id">Código de bono *</label>
+                        <input type="text" id="dd-order-id" class="input-control tabular" required>
                     </div>
                     <div class="field">
                         <label for="dd-date">Fecha de compra</label>
@@ -808,8 +818,8 @@
                 <input type="date" id="nb-date" class="input-control tabular">
             </div>
             <div class="field">
-                <label for="nb-order-id">Nº Pedido (opcional)</label>
-                <input type="text" id="nb-order-id" class="input-control tabular" placeholder="Automático si vacío">
+                <label for="nb-order-id">Código de bono *</label>
+                <input type="text" id="nb-order-id" class="input-control tabular" required placeholder="Código numérico del bono">
             </div>
         </div>
 
@@ -960,6 +970,8 @@
     try {
         BONOS_SLOTS = JSON.parse(document.getElementById('bonos-slots-data').textContent || '{}');
     } catch (e) { BONOS_SLOTS = {}; }
+    const CLIENT_BONOS_MAP = {{ client_bonos_map_json|safe }};
+    const NEXT_BONO_CODE = {{ next_bono_code|tojson }};
 
     let currentStateFilter = 'activos';
     let currentBonoKeyFilter = '';
@@ -1721,6 +1733,7 @@
         container.innerHTML = visibleRows.map(row => {
             const bonoId = parseInt(row.getAttribute('data-id') || '0', 10);
             const orderId = row.getAttribute('data-order-id') || '';
+            const bonoCount = parseInt(row.getAttribute('data-bono-count') || '1', 10) || 1;
             const fullname = row.getAttribute('data-fullname') || '';
             const buyer = row.getAttribute('data-buyer') || '';
             const phone = row.getAttribute('data-phone') || '';
@@ -1788,6 +1801,8 @@
                 </a>
             ` : '';
 
+            const historyBadgeHtml = bonoCount > 1 ? `<span class="tag-history-count">×${bonoCount}</span>` : '';
+
             return `
                 <article class="bonos-mob-card" data-bono-id="${bonoId}" onclick="openDetailDrawer(${bonoId})">
                     <div class="bonos-mob-card-head">
@@ -1795,7 +1810,9 @@
                             <div class="patient-avatar-slot ${photo ? 'has-photo' : ''}">${avatarHtml}</div>
                             <div class="bonos-mob-card-titlewrap">
                                 <div class="bonos-mob-card-name">${esc(fullname)}</div>
-                                <div class="bonos-mob-card-sub tabular">#${esc(orderId)} · ${esc(centroRaw)} · ${esc(dateDisp)}</div>
+                                <div class="bonos-mob-card-sub tabular" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                    <span class="bono-code-badge">#${esc(orderId)}</span>${historyBadgeHtml}<span>${esc(centroRaw)} · ${esc(dateDisp)}</span>
+                                </div>
                             </div>
                         </div>
                         ${badgeHtml}
@@ -2301,21 +2318,36 @@
 
     function openDetailDrawer(bonoId) {
         const row = document.getElementById('bono-row-' + bonoId);
-        if (!row) return;
-        setPhotoPreview('dd', row.getAttribute('data-photo') || '');
+        let fallbackBono = null;
+        let fallbackClientId = '';
+        if (!row && typeof CLIENT_BONOS_MAP === 'object' && CLIENT_BONOS_MAP) {
+            for (const [cid, list] of Object.entries(CLIENT_BONOS_MAP)) {
+                const found = (list || []).find(item => Number(item.id) === Number(bonoId));
+                if (found) {
+                    fallbackBono = found;
+                    fallbackClientId = cid;
+                    break;
+                }
+            }
+        }
+        if (!row && !fallbackBono) return;
 
-        const orderId = row.getAttribute('data-order-id') || '';
-        const fullname = row.getAttribute('data-fullname') || '';
-        const buyer = row.getAttribute('data-buyer') || fullname;
-        const tipo = row.getAttribute('data-tipo') || 'Deportiva 3';
-        const used = parseInt(row.getAttribute('data-used') || '0', 10);
-        const tot = parseInt(row.getAttribute('data-total') || '3', 10);
+        const getAttr = (attr, fb) => row ? (row.getAttribute(attr) ?? fb) : fb;
+        setPhotoPreview('dd', getAttr('data-photo', fallbackBono?.photo_url || '') || '');
+
+        const clientId = getAttr('data-client-id', fallbackClientId) || '';
+        const orderId = getAttr('data-order-id', fallbackBono?.order_id || '') || '';
+        const fullname = getAttr('data-fullname', fallbackBono?.client_name || '') || '';
+        const buyer = getAttr('data-buyer', fallbackBono?.buyer_name || '') || fullname;
+        const tipo = getAttr('data-tipo', fallbackBono?.tipo_bono || 'Deportiva 3') || 'Deportiva 3';
+        const used = parseInt(getAttr('data-used', String(fallbackBono?.used_sessions ?? 0)) || '0', 10);
+        const tot = parseInt(getAttr('data-total', String(fallbackBono?.total_sessions ?? 3)) || '3', 10);
 
         document.getElementById('dd-id').value = bonoId;
         document.getElementById('dd-title').textContent = `Pedido #${orderId} · ${fullname}`;
-        document.getElementById('dd-subtitle').textContent = `${row.getAttribute('data-product') || tipo} · ${used} de ${tot} consultas utilizadas`;
+        document.getElementById('dd-subtitle').textContent = `${getAttr('data-product', fallbackBono?.product_raw || '') || tipo} · ${used} de ${tot} consultas utilizadas`;
         document.getElementById('dd-order-id').value = orderId;
-        document.getElementById('dd-date').value = (row.getAttribute('data-date') || '').substring(0, 10);
+        document.getElementById('dd-date').value = (getAttr('data-date', fallbackBono?.purchase_date || '') || '').substring(0, 10);
         document.getElementById('dd-client-name').value = fullname;
         document.getElementById('dd-buyer-name').value = buyer;
 
@@ -2330,16 +2362,18 @@
             }
         }
 
-        document.getElementById('dd-status').value = row.getAttribute('data-status') || 'Activo';
+        document.getElementById('dd-status').value = getAttr('data-status', fallbackBono?.status || 'Activo') || 'Activo';
         document.getElementById('dd-used').value = used;
         document.getElementById('dd-total').value = tot;
-        document.getElementById('dd-price').value = row.getAttribute('data-price') || 0;
-        document.getElementById('dd-pago').value = row.getAttribute('data-pago') || 'Transferencia';
-        document.getElementById('dd-centro').value = row.getAttribute('data-centro-raw') || 'ANYD';
-        document.getElementById('dd-note').value = row.getAttribute('data-note') || '';
+        document.getElementById('dd-price').value = getAttr('data-price', String(fallbackBono?.price ?? 0)) || 0;
+        document.getElementById('dd-pago').value = getAttr('data-pago', fallbackBono?.forma_pago || 'Transferencia') || 'Transferencia';
+        document.getElementById('dd-centro').value = getAttr('data-centro-raw', fallbackBono?.centro || 'ANYD') || 'ANYD';
+        document.getElementById('dd-note').value = getAttr('data-note', fallbackBono?.order_note || '') || '';
 
         try {
-            _sharedBeneficiaries.dd = JSON.parse(row.getAttribute('data-beneficiaries') || '[]');
+            _sharedBeneficiaries.dd = row
+                ? JSON.parse(row.getAttribute('data-beneficiaries') || '[]')
+                : (Array.isArray(fallbackBono?.beneficiary_names) ? fallbackBono.beneficiary_names : []);
         } catch (e) {
             _sharedBeneficiaries.dd = [];
         }
@@ -2351,15 +2385,53 @@
         const ddDiet = document.getElementById('dd-link-dietanyd');
         if (ddDiet) {
             const p = new URLSearchParams();
-            const cid = row.getAttribute('data-client-id') || '';
-            const em = row.getAttribute('data-email') || '';
-            const ph = row.getAttribute('data-phone') || '';
-            if (cid) p.set('crm_id', cid);
+            const em = getAttr('data-email', fallbackBono?.client_email || '') || '';
+            const ph = getAttr('data-phone', fallbackBono?.client_phone || '') || '';
+            if (clientId) p.set('crm_id', clientId);
             if (fullname) p.set('nombre', fullname);
             if (em) p.set('email', em);
             if (ph) p.set('telefono', ph);
             if (orderId) p.set('bono', '#' + orderId);
             ddDiet.href = `http://127.0.0.1:8765/deportistas/desde-crm?${p.toString()}`;
+        }
+
+        // Pintar historial de bonos del deportista (acordeón cerrado por defecto)
+        const histDetails = document.getElementById('dd-history-details');
+        const histSummary = document.getElementById('dd-history-summary');
+        const histList = document.getElementById('dd-history-list');
+        if (histDetails && histSummary && histList) {
+            histDetails.open = false;
+            const history = (clientId && typeof CLIENT_BONOS_MAP === 'object' && CLIENT_BONOS_MAP)
+                ? (CLIENT_BONOS_MAP[String(clientId)] || [])
+                : [];
+            if (history.length > 0) {
+                histDetails.style.display = '';
+                histSummary.textContent = `Historial de bonos del deportista (${history.length})`;
+                histList.innerHTML = history.map(h => {
+                    const isCurrent = (h.is_current !== undefined && h.is_current !== null)
+                        ? Boolean(h.is_current)
+                        : (Number(h.id) === Number(bonoId));
+                    const hDate = h.purchase_date_display || fmtDateES(h.purchase_date || h.fecha || '');
+                    const hTipo = h.bono_label || h.tipo_bono || 'Bono';
+                    const hUsed = h.used_sessions ?? 0;
+                    const hTotal = h.total_sessions ?? 0;
+                    const hStatus = h.status || h.computed_state || '';
+                    const currentPill = isCurrent ? '<span class="bono-history-current-pill">Actual</span>' : '';
+                    return `
+                        <div class="bono-history-row${isCurrent ? ' is-current' : ''}" onclick="openDetailDrawer(${Number(h.id)})" style="cursor:pointer;">
+                            <span class="bono-code-badge">#${esc(h.order_id)}</span>
+                            <span class="bono-history-tipo">${esc(hTipo)}</span>
+                            <span class="bono-history-date tabular">${esc(hDate)}</span>
+                            <span class="bono-history-sessions tabular">${hUsed}/${hTotal}</span>
+                            <span class="bono-history-status">${esc(hStatus)}</span>
+                            ${currentPill}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                histDetails.style.display = 'none';
+                histList.innerHTML = '';
+            }
         }
 
         // Pintar desglose de sesiones
@@ -2517,10 +2589,16 @@
         const bonoId = document.getElementById('dd-id').value;
         const btn = document.getElementById('btn-save-detail');
         if (!bonoId) return;
+        const codeVal = (document.getElementById('dd-order-id').value || '').trim();
+        if (!codeVal) {
+            showToast('El código de bono es obligatorio.', 'warn');
+            document.getElementById('dd-order-id').focus();
+            return;
+        }
         btn.disabled = true;
 
         const payload = {
-            order_id: document.getElementById('dd-order-id').value,
+            order_id: codeVal,
             client_name: document.getElementById('dd-client-name').value,
             buyer_name: document.getElementById('dd-buyer-name').value,
             order_note: document.getElementById('dd-note').value,
@@ -2565,7 +2643,7 @@
         document.getElementById('nb-tipo').value = 'Deportiva 3';
         onTipoSelectChange('nb');
         document.getElementById('nb-date').value = new Date().toISOString().substring(0, 10);
-        document.getElementById('nb-order-id').value = '';
+        document.getElementById('nb-order-id').value = NEXT_BONO_CODE || '';
         document.getElementById('nb-note').value = '';
         document.getElementById('nb-consume-first').checked = false;
         setPhotoPreview('nb', '');
@@ -2607,6 +2685,12 @@
         const name = document.getElementById('nb-client-name').value.trim();
         if (!name) {
             showToast('Escribe o selecciona un deportista.', 'warn');
+            return;
+        }
+        const orderCode = (document.getElementById('nb-order-id').value || '').trim();
+        if (!orderCode) {
+            showToast('El código de bono es obligatorio.', 'warn');
+            document.getElementById('nb-order-id').focus();
             return;
         }
         const normStr = s => (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2657,7 +2741,7 @@
                     forma_pago: document.getElementById('nb-pago').value,
                     centro: document.getElementById('nb-centro').value,
                     fecha_compra: document.getElementById('nb-date').value,
-                    order_id: document.getElementById('nb-order-id').value.trim() || null,
+                    order_id: orderCode,
                     order_note: document.getElementById('nb-note').value.trim(),
                     consume_first_session: document.getElementById('nb-consume-first').checked,
                     photo_url: document.getElementById('nb-photo-url')?.value || null,

@@ -15,13 +15,13 @@
   --anyd-azul-claro: #4FB3E6;
   --anyd-cian: #38BDF8;
 
-  --lv-canvas: #F5F6F8;
-  --lv-bg: #F5F6F8;
+  --lv-canvas: #F2F6FA;
+  --lv-bg: #F2F6FA;
   --lv-surface: #FFFFFF;
   --lv-bento: #ECEFF2;
   --lv-bento-hover: #E2E7EC;
   --lv-row-hover: #F7F9FA;
-  --lv-thead: #F5F6F8;
+  --lv-thead: #F2F6FA;
 
   --lv-ink: #0B1218;
   --lv-ink-2: #26333D;
@@ -34,8 +34,21 @@
 
   --lv-brand: #0A5E94;
   --lv-brand-vivid: #0686CC;
+  --lv-brand-deep: #0A1D29;
+  --lv-brand-navy: #0A5E94;
+  --lv-brand-cyan: #4FB3E6;
   --lv-brand-soft: #E8F4FC;
   --lv-brand-ring: rgba(6, 134, 204, 0.16);
+  --lv-ok: #0D9488;
+  --lv-warn: #D97706;
+  --lv-danger: #DC2626;
+
+  --bono-individual-dot: #475569;
+  --bono-dep3-dot: #0686CC;
+  --bono-dep5-dot: #0A5E94;
+  --bono-cli3-dot: #0D9488;
+  --bono-cli5-dot: #0F766E;
+  --bono-comp-dot: #D97706;
 
   /* Sin sombras blandas decorativas: jerarquía por bordes 1px */
   --lv-shadow-soft: none;
@@ -68,9 +81,9 @@
 }
 
 [data-theme="dark"] {
-  --lv-canvas: #080D11;
-  --lv-bg: #080D11;
-  --lv-surface: #0E161C;
+  --lv-canvas: #071118;
+  --lv-bg: #071118;
+  --lv-surface: #0D1922;
   --lv-bento: #131E26;
   --lv-bento-hover: #1A2833;
   --lv-row-hover: #111B22;
@@ -87,8 +100,21 @@
 
   --lv-brand: #38BDF8;
   --lv-brand-vivid: #0686CC;
+  --lv-brand-deep: #071118;
+  --lv-brand-navy: #38BDF8;
+  --lv-brand-cyan: #7DD3FC;
   --lv-brand-soft: rgba(56, 189, 248, 0.14);
   --lv-brand-ring: rgba(56, 189, 248, 0.24);
+  --lv-ok: #2DD4BF;
+  --lv-warn: #FBBF24;
+  --lv-danger: #F87171;
+
+  --bono-individual-dot: #94A3B8;
+  --bono-dep3-dot: #38BDF8;
+  --bono-dep5-dot: #60A5FA;
+  --bono-cli3-dot: #2DD4BF;
+  --bono-cli5-dot: #5EEAD4;
+  --bono-comp-dot: #FBBF24;
 
   --lv-shadow-soft: none;
   --lv-shadow-card: none;
@@ -1104,9 +1130,9 @@ body.lv-body ::-webkit-scrollbar-thumb {
   margin: 5px 0 7px;
 }
 
-.lv-body .session-progress-fill { height: 100%; border-radius: 2px; background: #0686CC; }
+.lv-body .session-progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #0A5E94, #0686CC); }
 .lv-body .session-progress-fill.warn { background: #D97706; }
-.lv-body .session-progress-fill.done { background: #6E8291; }
+.lv-body .session-progress-fill.done { background: #0D9488; }
 
 .lv-body .status-badge {
   border-radius: 4px;
@@ -1124,21 +1150,21 @@ body.lv-body ::-webkit-scrollbar-thumb {
 
 .lv-body .slot-chip.used,
 .lv-body .slot-chip.used.mod-presencial {
-  background: #E8F4FC;
+  background: rgba(6, 134, 204, 0.10);
   color: #0A5E94;
-  border: 1px solid #B9DCF4;
+  border: 1px solid rgba(6, 134, 204, 0.26);
 }
 
 .lv-body .slot-chip.used.mod-online {
-  background: #F1EEFD;
-  color: #5B21B6;
-  border: 1px solid #D8CEFA;
+  background: rgba(13, 148, 136, 0.10);
+  color: #0F524C;
+  border: 1px solid rgba(13, 148, 136, 0.28);
 }
 
 .lv-body .slot-chip.used.mod-patron {
-  background: #E6F6EE;
-  color: #065F46;
-  border: 1px solid #B5E4CC;
+  background: rgba(10, 29, 41, 0.08);
+  color: #1E293B;
+  border: 1px solid rgba(51, 65, 85, 0.24);
 }
 
 .lv-body .slot-chip.next {
@@ -2206,19 +2232,19 @@ body.lv-agenda-page .fc .fc-event.anyd-fc-ev-tracius   { background: #FFF1F2 !im
 
 [data-theme="dark"] .lv-body .slot-chip.used,
 [data-theme="dark"] .lv-body .slot-chip.used.mod-presencial {
-  background: rgba(6, 134, 204, 0.22);
+  background: rgba(6, 134, 204, 0.20);
   color: #BAE6FD;
-  border-color: rgba(56, 189, 248, 0.40);
+  border-color: rgba(56, 189, 248, 0.38);
 }
 [data-theme="dark"] .lv-body .slot-chip.used.mod-online {
-  background: rgba(124, 58, 237, 0.22);
-  color: #DDD6FE;
-  border-color: rgba(167, 139, 250, 0.40);
+  background: rgba(13, 148, 136, 0.20);
+  color: #99F6E4;
+  border-color: rgba(45, 212, 191, 0.38);
 }
 [data-theme="dark"] .lv-body .slot-chip.used.mod-patron {
-  background: rgba(16, 185, 129, 0.20);
-  color: #A7F3D0;
-  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(148, 163, 184, 0.16);
+  color: #E2E8F0;
+  border-color: rgba(148, 163, 184, 0.32);
 }
 [data-theme="dark"] .lv-body .slot-chip.next {
   background: var(--lv-surface);
@@ -2280,6 +2306,32 @@ body.lv-agenda-page .agenda-kpi-card {
   border-radius: 0 !important;
 }
 
+body.lv-body .lv-metric-card#metric-activos {
+  border-top: 2px solid #0686CC !important;
+}
+body.lv-body .lv-metric-card#metric-ultima {
+  border-top: 2px solid #D97706 !important;
+}
+body.lv-body .lv-metric-card#metric-por_caducar {
+  border-top: 2px solid #0A5E94 !important;
+}
+body.lv-body .lv-metric-card#metric-citas_sin_bono {
+  border-top: 2px solid #DC2626 !important;
+}
+
+[data-theme="dark"] body.lv-body .lv-metric-card#metric-activos {
+  border-top-color: #38BDF8 !important;
+}
+[data-theme="dark"] body.lv-body .lv-metric-card#metric-ultima {
+  border-top-color: #FBBF24 !important;
+}
+[data-theme="dark"] body.lv-body .lv-metric-card#metric-por_caducar {
+  border-top-color: #7DD3FC !important;
+}
+[data-theme="dark"] body.lv-body .lv-metric-card#metric-citas_sin_bono {
+  border-top-color: #F87171 !important;
+}
+
 body.lv-body .lv-metric-card.active {
   background: var(--lv-bento) !important;
   border-bottom: none !important;
@@ -2314,6 +2366,16 @@ body.lv-agenda-page .agenda-kpi-val {
   font-variant-numeric: tabular-nums !important;
   color: var(--lv-ink) !important;
 }
+
+body.lv-body #metric-activos .lv-metric-value { color: #0686CC !important; }
+body.lv-body #metric-ultima .lv-metric-value { color: #D97706 !important; }
+body.lv-body #metric-por_caducar .lv-metric-value { color: #0A5E94 !important; }
+body.lv-body #metric-citas_sin_bono .lv-metric-value { color: #DC2626 !important; }
+
+[data-theme="dark"] body.lv-body #metric-activos .lv-metric-value { color: #38BDF8 !important; }
+[data-theme="dark"] body.lv-body #metric-ultima .lv-metric-value { color: #FBBF24 !important; }
+[data-theme="dark"] body.lv-body #metric-por_caducar .lv-metric-value { color: #7DD3FC !important; }
+[data-theme="dark"] body.lv-body #metric-citas_sin_bono .lv-metric-value { color: #F87171 !important; }
 
 body.lv-body .lv-metric-sub,
 body.lv-agenda-page .agenda-kpi-badge {
@@ -2704,23 +2766,103 @@ body.lv-agenda-page .mob-holiday-row {
   border-radius: 4px !important;
 }
 
-/* ---- Tabla /bonos: monocroma técnica + dark chips corregidos ---- */
-body.lv-body .bono-pill,
-body.lv-body .bono-pill[class*="bono-type-"] {
-  background: var(--lv-bento) !important;
-  border: 1px solid var(--lv-border) !important;
-  color: var(--lv-ink-2) !important;
+/* ---- Tabla /bonos: tipos diferenciados sobrios ANyD + chips modalidad ---- */
+body.lv-body .bono-pill {
   border-radius: 4px !important;
   font-size: 11.5px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   padding: 2px 8px !important;
 }
 
 body.lv-body .bono-pill-dot {
-  width: 5px !important;
-  height: 5px !important;
-  opacity: 0.72 !important;
+  width: 6px !important;
+  height: 6px !important;
+  opacity: 1 !important;
 }
+
+body.lv-body .bono-pill.bono-type-deportiva_3 {
+  background: rgba(6, 134, 204, 0.09) !important;
+  border: 1px solid rgba(6, 134, 204, 0.24) !important;
+  color: #0A4D78 !important;
+}
+body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #0686CC !important; }
+
+body.lv-body .bono-pill.bono-type-deportiva_5 {
+  background: rgba(10, 94, 148, 0.10) !important;
+  border: 1px solid rgba(10, 94, 148, 0.26) !important;
+  color: #0A3E63 !important;
+}
+body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #0A5E94 !important; }
+
+body.lv-body .bono-pill.bono-type-competicion {
+  background: rgba(217, 119, 6, 0.10) !important;
+  border: 1px solid rgba(217, 119, 6, 0.28) !important;
+  color: #78350F !important;
+}
+body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #D97706 !important; }
+
+body.lv-body .bono-pill.bono-type-clinica_3 {
+  background: rgba(13, 148, 136, 0.09) !important;
+  border: 1px solid rgba(13, 148, 136, 0.25) !important;
+  color: #0F524C !important;
+}
+body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #0D9488 !important; }
+
+body.lv-body .bono-pill.bono-type-clinica_5 {
+  background: rgba(15, 118, 110, 0.10) !important;
+  border: 1px solid rgba(15, 118, 110, 0.26) !important;
+  color: #134E4A !important;
+}
+body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #0F766E !important; }
+
+body.lv-body .bono-pill.bono-type-individual {
+  background: rgba(51, 65, 85, 0.08) !important;
+  border: 1px solid rgba(51, 65, 85, 0.22) !important;
+  color: #1E293B !important;
+}
+body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #475569 !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.30) !important;
+  color: #BAE6FD !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #38BDF8 !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 {
+  background: rgba(96, 165, 250, 0.15) !important;
+  border-color: rgba(96, 165, 250, 0.32) !important;
+  color: #BFDBFE !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #60A5FA !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion {
+  background: rgba(251, 191, 36, 0.15) !important;
+  border-color: rgba(251, 191, 36, 0.32) !important;
+  color: #FDE68A !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #FBBF24 !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 {
+  background: rgba(45, 212, 191, 0.14) !important;
+  border-color: rgba(45, 212, 191, 0.30) !important;
+  color: #99F6E4 !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #2DD4BF !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 {
+  background: rgba(94, 234, 212, 0.14) !important;
+  border-color: rgba(94, 234, 212, 0.30) !important;
+  color: #CCFBF1 !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #5EEAD4 !important; }
+
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-individual {
+  background: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #E2E8F0 !important;
+}
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #94A3B8 !important; }
 
 body.lv-body .buyer-tag,
 body.lv-body .buyer-tag.diff {
@@ -2751,29 +2893,52 @@ body.lv-body .session-progress-bar {
 }
 
 body.lv-body .session-progress-fill {
-  background: #0B1218 !important;
+  background: linear-gradient(90deg, #0A5E94, #0686CC) !important;
   border-radius: 2px !important;
 }
 
 [data-theme="dark"] body.lv-body .session-progress-fill {
-  background: #38BDF8 !important;
+  background: linear-gradient(90deg, #0686CC, #38BDF8) !important;
 }
 
 body.lv-body .session-progress-fill.warn {
   background: #D97706 !important;
 }
 
+[data-theme="dark"] body.lv-body .session-progress-fill.warn {
+  background: #FBBF24 !important;
+}
+
+body.lv-body .session-progress-fill.done {
+  background: #0D9488 !important;
+}
+
+[data-theme="dark"] body.lv-body .session-progress-fill.done {
+  background: #2DD4BF !important;
+}
+
 [data-theme="dark"] body.lv-body .slot-chip.used,
-[data-theme="dark"] body.lv-body .slot-chip.used.mod-presencial,
-[data-theme="dark"] body.lv-body .slot-chip.used.mod-online,
+[data-theme="dark"] body.lv-body .slot-chip.used.mod-presencial {
+  background: rgba(6, 134, 204, 0.20) !important;
+  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  color: #BAE6FD !important;
+}
+
+[data-theme="dark"] body.lv-body .slot-chip.used.mod-online {
+  background: rgba(13, 148, 136, 0.20) !important;
+  border: 1px solid rgba(45, 212, 191, 0.38) !important;
+  color: #99F6E4 !important;
+}
+
 [data-theme="dark"] body.lv-body .slot-chip.used.mod-patron {
-  background: #152938 !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
-  color: #CBE9FC !important;
+  background: rgba(148, 163, 184, 0.16) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  color: #E2E8F0 !important;
 }
 
 [data-theme="dark"] body.lv-body .slot-chip.used .slot-src {
-  color: #8FC4E6 !important;
+  color: inherit !important;
+  opacity: 0.82;
 }
 
 [data-theme="dark"] body.lv-body .slot-chip.free {
@@ -4858,5 +5023,327 @@ body.lv-page-agente .skill-tool-card {
   body.lv-agenda-page .mob-qa-btn {
     flex: 1 1 0 !important;
     min-height: 36px !important;
+  }
+}
+
+/* ==========================================================================
+   ANyD 20261227-c1 · IDENTIDAD SOBRIA (#0A1D29 · #0A5E94 · #0686CC · #0D9488 · #D97706)
+   Hub iconos tintados 8-10%, badges de código bono y acordeón historial
+   ========================================================================== */
+
+/* ---- Hub (/): iconos de módulo tintados al 8-10% ---- */
+body.lv-page-index .hub-mod-bonos .hm-icon,
+body.lv-page-index .hub-mod-bonos .hub-card-icon,
+body.lv-page-index .hub-mod-bonos .module-icon,
+body.lv-page-index .hm-icon.hub-mod-bonos,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(1)) .hm-icon {
+  background: rgba(6, 134, 204, 0.09);
+  border: 1px solid rgba(6, 134, 204, 0.20);
+  color: #0686CC;
+}
+
+body.lv-page-index .hub-mod-reservas .hm-icon,
+body.lv-page-index .hub-mod-reservas .hub-card-icon,
+body.lv-page-index .hub-mod-reservas .module-icon,
+body.lv-page-index .hm-icon.hub-mod-reservas,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(2)) .hm-icon {
+  background: rgba(10, 94, 148, 0.09);
+  border: 1px solid rgba(10, 94, 148, 0.20);
+  color: #0A5E94;
+}
+
+body.lv-page-index .hub-mod-deportistas .hm-icon,
+body.lv-page-index .hub-mod-deportistas .hub-card-icon,
+body.lv-page-index .hub-mod-deportistas .module-icon,
+body.lv-page-index .hm-icon.hub-mod-deportistas,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(3)) .hm-icon {
+  background: rgba(13, 148, 136, 0.09);
+  border: 1px solid rgba(13, 148, 136, 0.20);
+  color: #0D9488;
+}
+
+body.lv-page-index .hub-mod-patrones .hm-icon,
+body.lv-page-index .hub-mod-patrones .hub-card-icon,
+body.lv-page-index .hub-mod-patrones .module-icon,
+body.lv-page-index .hm-icon.hub-mod-patrones,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(4)) .hm-icon {
+  background: rgba(51, 65, 85, 0.08);
+  border: 1px solid rgba(51, 65, 85, 0.18);
+  color: #334155;
+}
+
+body.lv-page-index .hub-mod-tanita .hm-icon,
+body.lv-page-index .hub-mod-tanita .hub-card-icon,
+body.lv-page-index .hub-mod-tanita .module-icon,
+body.lv-page-index .hm-icon.hub-mod-tanita,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(5)) .hm-icon {
+  background: rgba(2, 132, 199, 0.09);
+  border: 1px solid rgba(2, 132, 199, 0.20);
+  color: #0284C7;
+}
+
+body.lv-page-index .hub-mod-agente .hm-icon,
+body.lv-page-index .hub-mod-agente .hub-card-icon,
+body.lv-page-index .hub-mod-agente .module-icon,
+body.lv-page-index .hm-icon.hub-mod-agente,
+body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(6)) .hm-icon {
+  background: rgba(37, 99, 235, 0.09);
+  border: 1px solid rgba(37, 99, 235, 0.20);
+  color: #2563EB;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-bonos .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-bonos .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-bonos .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-bonos,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(1)) .hm-icon {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.26);
+  color: #38BDF8;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-reservas .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-reservas .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-reservas .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-reservas,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(2)) .hm-icon {
+  background: rgba(125, 211, 252, 0.12);
+  border-color: rgba(125, 211, 252, 0.26);
+  color: #7DD3FC;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-deportistas .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-deportistas .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-deportistas .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-deportistas,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(3)) .hm-icon {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.26);
+  color: #2DD4BF;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-patrones .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-patrones .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-patrones .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-patrones,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(4)) .hm-icon {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #94A3B8;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-tanita .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-tanita .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-tanita .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-tanita,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(5)) .hm-icon {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.26);
+  color: #38BDF8;
+}
+
+[data-theme="dark"] body.lv-page-index .hub-mod-agente .hm-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-agente .hub-card-icon,
+[data-theme="dark"] body.lv-page-index .hub-mod-agente .module-icon,
+[data-theme="dark"] body.lv-page-index .hm-icon.hub-mod-agente,
+[data-theme="dark"] body.lv-page-index :where(.home-modules-grid .home-module-card:nth-child(6)) .hm-icon {
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.28);
+  color: #60A5FA;
+}
+
+/* ---- Badges de código de bono y contador de historial ---- */
+.bono-code-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(6, 134, 204, 0.10);
+  border: 1px solid rgba(6, 134, 204, 0.24);
+  color: #0A5E94;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.bono-code-badge.ficticio {
+  background: rgba(217, 119, 6, 0.10);
+  border-color: rgba(217, 119, 6, 0.28);
+  color: #92400E;
+}
+
+[data-theme="dark"] .bono-code-badge {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #7DD3FC;
+}
+
+[data-theme="dark"] .bono-code-badge.ficticio {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #FCD34D;
+}
+
+.fc-bono-code,
+body.lv-agenda-page .fc .fc-event .fc-bono-code {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  line-height: 1.2;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(10, 94, 148, 0.12);
+  color: #0A5E94;
+  margin-left: 4px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .fc-bono-code,
+[data-theme="dark"] body.lv-agenda-page .fc .fc-event .fc-bono-code {
+  background: rgba(56, 189, 248, 0.20);
+  color: #BAE6FD;
+}
+
+.tag-history-count {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--lv-brand-navy);
+  background: rgba(10, 94, 148, 0.08);
+  border: 1px solid rgba(10, 94, 148, 0.18);
+  border-radius: 4px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .tag-history-count {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.26);
+  color: #7DD3FC;
+}
+
+/* ---- Acordeón compacto de historial de bonos (.bono-history-details) ---- */
+.bono-history-details {
+  border: 1px solid var(--lv-border);
+  border-radius: 6px;
+  background: var(--lv-surface);
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-height: fit-content;
+}
+
+.bono-history-details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lv-ink);
+  background: var(--lv-surface);
+  user-select: none;
+  transition: background .12s ease;
+}
+
+.bono-history-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bono-history-details > summary:hover {
+  background: var(--lv-row-hover);
+}
+
+.bono-history-details > summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--lv-muted);
+  border-bottom: 1.5px solid var(--lv-muted);
+  transform: rotate(45deg);
+  transition: transform .15s ease;
+  flex-shrink: 0;
+  margin-right: 2px;
+}
+
+.bono-history-details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.bono-history-list {
+  border-top: 1px solid var(--lv-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.bono-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--lv-ink);
+  border-bottom: 1px solid var(--lv-border);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.bono-history-row:last-child {
+  border-bottom: none;
+}
+
+.bono-history-row.is-current {
+  background: rgba(6, 134, 204, 0.06);
+}
+
+[data-theme="dark"] .bono-history-row.is-current {
+  background: rgba(56, 189, 248, 0.10);
+}
+
+.bono-history-meta {
+  font-size: 11.5px;
+  color: var(--lv-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bono-history-current-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #0686CC;
+  color: #FFFFFF;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .bono-history-details > summary {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+  .bono-history-row {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .bono-history-meta {
+    width: 100%;
   }
 }

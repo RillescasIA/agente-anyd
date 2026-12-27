@@ -108,8 +108,10 @@ def search_athletes(query: str = "", limit: int = 50) -> List[Dict[str, Any]]:
         c.id, c.fullname, c.email, c.phone,
         p.sport_discipline, p.main_goal, p.gender, p.height_cm,
         (SELECT COUNT(*) FROM appointments a WHERE a.client_id = c.id) as total_appointments,
-        (SELECT b.tipo_bono || ' (' || b.used_sessions || '/' || b.total_sessions || ')' 
-         FROM bonos b WHERE b.client_id = c.id AND b.status = 'Activo' ORDER BY b.id DESC LIMIT 1) as bono_info,
+        (SELECT '#' || b.order_id || ' · ' || b.tipo_bono || ' (' || b.used_sessions || '/' || b.total_sessions || ')'
+         FROM bonos b WHERE b.client_id = c.id
+         ORDER BY (b.id = c.active_bono_id) DESC, (b.status = 'Activo' AND b.used_sessions < b.total_sessions) DESC, COALESCE(NULLIF(b.purchase_date, ''), '1970-01-01') DESC, b.id DESC LIMIT 1) as bono_info,
+        (SELECT COUNT(*) FROM bonos b WHERE b.client_id = c.id) as bonos_count,
         (SELECT tm.weight FROM tanita_measurements tm WHERE tm.client_id = c.id ORDER BY tm.measurement_date DESC LIMIT 1) as last_weight,
         (SELECT tm.ffm FROM tanita_measurements tm WHERE tm.client_id = c.id ORDER BY tm.measurement_date DESC LIMIT 1) as last_ffm,
         (SELECT tm.fat_percent FROM tanita_measurements tm WHERE tm.client_id = c.id ORDER BY tm.measurement_date DESC LIMIT 1) as last_fat_pct
@@ -206,9 +208,35 @@ def get_athlete_360(client_id: int) -> Dict[str, Any]:
             "notes": ""
         }
 
-    # 3. Bonos
-    cursor.execute("SELECT * FROM bonos WHERE client_id = ? ORDER BY id DESC", (client_id,))
+    # 3. Bonos (último vigente + histórico completo)
+    try:
+        cursor.execute("""
+            SELECT DISTINCT b.*
+            FROM bonos b
+            LEFT JOIN bono_beneficiaries bb ON bb.bono_id = b.id
+            WHERE b.client_id = ? OR bb.client_id = ?
+            ORDER BY COALESCE(NULLIF(b.purchase_date, ''), '1970-01-01') DESC, b.id DESC
+        """, (client_id, client_id))
+    except Exception:
+        cursor.execute("SELECT * FROM bonos WHERE client_id = ? ORDER BY COALESCE(NULLIF(purchase_date, ''), '1970-01-01') DESC, id DESC", (client_id,))
     bonos = [dict(r) for r in cursor.fetchall()]
+    active_bono_id = client.get("active_bono_id")
+    active_bono = None
+    if active_bono_id:
+        for b in bonos:
+            if b.get("id") == active_bono_id:
+                active_bono = b
+                break
+    if not active_bono:
+        for b in bonos:
+            if str(b.get("status") or "").lower() == "activo" and int(b.get("used_sessions") or 0) < int(b.get("total_sessions") or 0):
+                active_bono = b
+                break
+    if not active_bono and bonos:
+        active_bono = bonos[0]
+    for b in bonos:
+        b["is_current"] = bool(active_bono and b.get("id") == active_bono.get("id"))
+        b["is_shared"] = (b.get("client_id") != client_id)
 
     # 4. Citas
     cursor.execute("""
@@ -269,6 +297,8 @@ def get_athlete_360(client_id: int) -> Dict[str, Any]:
         "client": client,
         "profile": profile,
         "bonos": bonos,
+        "active_bono": active_bono,
+        "bonos_count": len(bonos),
         "appointments": appointments,
         "tanita_history": tanita_history,
         "tanita_deltas": tanita_deltas,

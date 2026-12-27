@@ -680,6 +680,11 @@ def register_order_to_crm_and_excel(
     except Exception as e:
         print(f"Error auto-vinculando bono a cita pendiente: {e}")
 
+    try:
+        crm_manager.sync_client_active_bono(conn, client_id)
+    except Exception as e:
+        print(f"Error sincronizando bono activo del cliente #{client_id}: {e}")
+
     conn.commit()
     conn.close()
 

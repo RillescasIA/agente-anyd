@@ -5,7 +5,7 @@
   "shared_truth": {
     "db": "anyd_booking.db",
     "design_system": "static/anyd-lovable.css",
-    "css_version": "20261226-m1",
+    "css_version": "20261227-c1",
     "nav_partial": "templates/_lovable_nav.html",
     "design_doc": "DESIGN_SYSTEM.md",
     "server_url": "http://127.0.0.1:8000",

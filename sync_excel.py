@@ -129,6 +129,10 @@ def sync_active_bonos(file_path=None):
                 """, (ped_agotado,))
 
     wb.close()
+    try:
+        crm_manager.sync_all_clients_active_bonos(conn)
+    except Exception as e:
+        print(f"[SYNC EXCEL] Aviso sincronizando active_bono_id: {e}")
     conn.commit()
     conn.close()
     print(f"Sincronizados {synced} bonos activos de '{target_file}' con la base de datos.")

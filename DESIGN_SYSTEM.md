@@ -1,25 +1,37 @@
 # ANyD · Design System Specification — WHOOP × ANyD 2026 (`DESIGN_SYSTEM.md`)
 
-Especificación visual oficial de **Agente ANyD** (dueño: `gestion_plataforma/`). Hoja maestra única: [`static/anyd-lovable.css`](static/anyd-lovable.css) (`?v=20261226-m1`). Shell compartido: [`templates/_lovable_nav.html`](templates/_lovable_nav.html).
+Especificación visual oficial de **Agente ANyD** (dueño: `gestion_plataforma/`). Hoja maestra única: [`static/anyd-lovable.css`](static/anyd-lovable.css) (`?v=20261227-c1`). Shell compartido: [`templates/_lovable_nav.html`](templates/_lovable_nav.html).
 
 ## 1. Principios (Cero plantilla IA)
 - **Estética:** telemetría deportiva WHOOP × identidad ANyD 2026 Petróleo & Aluminio.
 - **Geometría:** radios arquitectónicos `4–6 px`, bordes hairline `1 px`, cero sombras blandas flotantes.
 - **Prohibiciones:** cero `Inter`/`Montserrat`/`Rubik`/`Plus Jakarta Sans`/`IBM Plex Sans`/`Lato`, cero barras laterales gruesas de color (`border-left > 1px`), cero pills/cajas pastel arcoíris, cero emojis como iconos UI.
-- **Color con disciplina:** superficies neutras + **un único acento vivo** (`#0686CC` claro / `#38BDF8` oscuro) reservado a foco, estado activo y CTA principal.
+- **Color con disciplina:** superficies neutras con tinte frío ANyD + jerarquía cromática sobria del logotipo (`#0A1D29` profundo, `#0A5E94` marino, `#0686CC` vívido, `#4FB3E6` cian) + acentos semánticos acotados (Teal `#0D9488`, Ámbar `#D97706`, Rojo `#DC2626`), sin feria de colores ni barras laterales gruesas.
 
 ## 2. Tokens Cromáticos
 | Token | Claro (`light`) | Oscuro (`dark`) | Uso |
 |---|---|---|---|
-| `--lv-canvas` | `#F5F6F8` | `#080D11` | Lienzo global (alias `--lv-bg`) |
-| `--lv-surface` | `#FFFFFF` | `#0E161C` | Tarjetas, paneles, tablas |
-| `--lv-bento` | `#EEF1F4` | `#131E26` | Chips neutros, cabeceras de tabla, hover |
+| `--lv-canvas` | `#F2F6FA` | `#071118` | Lienzo global (alias `--lv-bg`) |
+| `--lv-surface` | `#FFFFFF` | `#0D1922` | Tarjetas, paneles, tablas |
+| `--lv-bento` | `#ECEFF2` | `#131E26` | Chips neutros, cabeceras de tabla, hover |
 | `--lv-ink` | `#0B1218` | `#F2F5F7` | Texto primario / cifras |
-| `--lv-muted` | `#4A5965` | `#9AA9B5` | Etiquetas y texto secundario |
-| `--lv-subtle` | `#697885` | `#7A8A97` | Metadatos y placeholders |
-| `--lv-border` | `#DDE3E9` | `rgba(255,255,255,0.10)` | Borde hairline `1 px` |
-| `--lv-border-strong` | `#C5CFD8` | `rgba(255,255,255,0.18)` | Hover / activo neutro |
-| `--lv-brand-vivid` | `#0686CC` | `#38BDF8` | Único acento vivo |
+| `--lv-muted` | `#55636E` | `#8B9BA7` | Etiquetas y texto secundario |
+| `--lv-subtle` | `#6E7D89` | `#697986` | Metadatos y placeholders |
+| `--lv-border` | `#D9DFE5` | `rgba(255,255,255,0.09)` | Borde hairline `1 px` |
+| `--lv-border-strong` | `#C2CBD3` | `rgba(255,255,255,0.16)` | Hover / activo neutro |
+| `--lv-brand-deep` | `#0A1D29` | `#071118` | Azul petróleo profundo ANyD |
+| `--lv-brand-navy` | `#0A5E94` | `#38BDF8` | Azul marino AA / textos de código |
+| `--lv-brand-vivid` | `#0686CC` | `#0686CC` | Acento vivo principal |
+| `--lv-brand-cyan` | `#4FB3E6` | `#7DD3FC` | Cian ANyD / acento secundario |
+| `--lv-ok` | `#0D9488` | `#2DD4BF` | Teal clínico / completado / online |
+| `--lv-warn` | `#D97706` | `#FBBF24` | Ámbar / última sesión / aviso |
+| `--lv-danger` | `#DC2626` | `#F87171` | Alerta / citas sin bono |
+
+### Componentes de Bonos, Hub y Calendario (`20261227-c1`)
+- **KPIs `/bonos`:** línea superior fina `border-top: 2px solid` (`#metric-activos` `#0686CC`/`#38BDF8`, `#metric-ultima` `#D97706`/`#FBBF24`, `#metric-por_caducar` `#0A5E94`/`#7DD3FC`, `#metric-citas_sin_bono` `#DC2626`/`#F87171`) con tinte legible en `.lv-metric-value`.
+- **Hub (`/`):** iconos tintados al 8–10 % (`.hub-mod-bonos`, `.hub-mod-reservas`, `.hub-mod-deportistas`, `.hub-mod-tanita`, `.hub-mod-patrones`, `.hub-mod-agente`).
+- **Tipos de bono y progreso:** 6 tonos sobrios en `.bono-type-*` (8–10 % fondo + borde suave + punto `.bono-pill-dot` vivo), barra `.session-progress-fill` con degradado `#0A5E94 → #0686CC` (`.warn` ámbar, `.done` teal) y chips `.slot-chip.used.mod-*` (presencial azul ANyD, online teal, patrón pizarra).
+- **Códigos e historial:** `.bono-code-badge` (y `.ficticio`), `.fc-bono-code`, `.tag-history-count` y acordeón compacto `.bono-history-details`.
 
 ## 3. Tipografía
 - **UI, cuerpo, nombres de reservas, tablas, inputs:** `'Barlow', -apple-system, BlinkMacSystemFont, sans-serif` (400–700).

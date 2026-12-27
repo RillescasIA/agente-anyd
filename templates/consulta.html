@@ -505,7 +505,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261226-m1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261227-c1">
 </head>
 <body class="lv-body lv-page-consulta">
 {% set active_nav = 'pacientes' %}
@@ -700,6 +700,11 @@
                         <label>Notas privadas</label>
                         <textarea id="prof-notes" class="form-control" placeholder="Anotaciones internas de Román..."></textarea>
                     </div>
+
+                    <details id="athlete-bono-history-details" class="bono-history-details" style="margin-top:14px; display:none;">
+                        <summary id="athlete-bono-history-summary">Historial de bonos (0)</summary>
+                        <div id="athlete-bono-history-list" class="bono-history-list"></div>
+                    </details>
                 </div>
 
                 <!-- Columna Derecha: Redactor SOAP y Timeline Histórico -->
@@ -1229,6 +1234,14 @@
             return text.replace(/'/g, "\\'");
         }
 
+        function escapeHtmlSafe(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function selectAthlete(id, name) {
             document.getElementById('search-dropdown').style.display = 'none';
             document.getElementById('athlete-search-input').value = name;
@@ -1252,12 +1265,70 @@
                 document.getElementById('athlete-discipline').innerText = 'Deporte: ' + (data.profile.sport_discipline || 'No fijado');
                 document.getElementById('athlete-goal').innerText = 'Objetivo: ' + (data.profile.main_goal || 'Rendimiento');
 
-                const bonoActivo = data.bonos && data.bonos.find(b => b.status === 'Activo');
+                const bonosList = Array.isArray(data.bonos) ? [...data.bonos] : [];
+                bonosList.sort((a, b) => {
+                    const da = String(a.purchase_date || '1970-01-01');
+                    const db = String(b.purchase_date || '1970-01-01');
+                    if (db !== da) return db.localeCompare(da);
+                    return (Number(b.id) || 0) - (Number(a.id) || 0);
+                });
+                const bonoActivo = data.active_bono || (bonosList.find(b => b.status === 'Activo')) || bonosList[0];
+                const bonoEl = document.getElementById('athlete-bono');
                 if (bonoActivo) {
-                    document.getElementById('athlete-bono').innerText = `Bono: ${bonoActivo.tipo_bono} (${bonoActivo.used_sessions}/${bonoActivo.total_sessions})`;
+                    const codeTxt = bonoActivo.order_id ? `#${bonoActivo.order_id}` : '';
+                    const isActivo = String(bonoActivo.status || '').toLowerCase() === 'activo';
+                    const histSuffix = bonosList.length > 1 ? ` · +${bonosList.length - 1} hist.` : '';
+                    if (isActivo) {
+                        bonoEl.innerText = `Bono ${codeTxt ? codeTxt + ' · ' : ''}${bonoActivo.tipo_bono || 'Bono'} (${bonoActivo.used_sessions ?? 0}/${bonoActivo.total_sessions ?? 0})${histSuffix}`;
+                        bonoEl.style.background = '#0686CC';
+                    } else {
+                        bonoEl.innerText = `Último: ${codeTxt || (bonoActivo.tipo_bono || 'Bono')} (${bonoActivo.status || 'Inactivo'})${histSuffix}`;
+                        bonoEl.style.background = '#64748B';
+                    }
                 } else {
-                    document.getElementById('athlete-bono').innerText = 'Sin Bono Activo';
-                    document.getElementById('athlete-bono').style.background = '#64748B';
+                    bonoEl.innerText = 'Sin Bono Activo';
+                    bonoEl.style.background = '#64748B';
+                }
+
+                const histDetails = document.getElementById('athlete-bono-history-details');
+                const histSummary = document.getElementById('athlete-bono-history-summary');
+                const histList = document.getElementById('athlete-bono-history-list');
+                if (histDetails && histSummary && histList) {
+                    histDetails.open = false;
+                    if (bonosList.length > 0) {
+                        histDetails.style.display = 'block';
+                        histSummary.innerText = `Historial de bonos (${bonosList.length})`;
+                        histList.innerHTML = bonosList.map(b => {
+                            const isCurrent = Boolean(bonoActivo && b.id === bonoActivo.id);
+                            const orderRaw = String(b.order_id || '').trim();
+                            const codeBadge = orderRaw ? `#${escapeHtmlSafe(orderRaw)}` : `#${escapeHtmlSafe(String(b.id || ''))}`;
+                            const tipo = escapeHtmlSafe(b.tipo_bono || 'Bono');
+                            const fecha = escapeHtmlSafe(b.purchase_date || 'Sin fecha');
+                            const used = Number(b.used_sessions ?? 0);
+                            const total = Number(b.total_sessions ?? 0);
+                            const priceNum = parseFloat(b.price ?? b.amount ?? 0);
+                            const priceTxt = !isNaN(priceNum) && priceNum > 0
+                                ? ` · ${Number.isInteger(priceNum) ? priceNum : priceNum.toFixed(2).replace('.', ',')} €`
+                                : '';
+                            const statusTxt = escapeHtmlSafe(b.status || '');
+                            const currentPill = isCurrent ? '<span class="bono-history-current-pill">Actual</span>' : '';
+                            const verLink = orderRaw
+                                ? `<a href="/bonos?q=${encodeURIComponent(orderRaw)}" style="color:var(--lv-brand, #0686CC); font-weight:600; text-decoration:none;">Ver</a>`
+                                : `<a href="/bonos" style="color:var(--lv-brand, #0686CC); font-weight:600; text-decoration:none;">Ver</a>`;
+                            return `<div class="bono-history-row${isCurrent ? ' is-current' : ''}">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;">
+                                    <span class="bono-code-badge">${codeBadge}</span>
+                                    <strong>${tipo}</strong>
+                                    ${currentPill}
+                                </div>
+                                <div class="bono-history-meta">${fecha} · ${used}/${total} ses.${priceTxt} · ${statusTxt} · ${verLink}</div>
+                            </div>`;
+                        }).join('');
+                    } else {
+                        histDetails.style.display = 'none';
+                        histSummary.innerText = 'Historial de bonos (0)';
+                        histList.innerHTML = '';
+                    }
                 }
 
                 // 2. Tab 1: Ficha y Perfil
