@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261227-c1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261228-b1">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -323,6 +323,13 @@
 
             <!-- TABLA PRINCIPAL DE BONOS (100% CONTENIDA SIN CORTES) -->
             <div id="bonos-table-view" class="table-wrap">
+                <div id="bonos-mob-toolbar" class="lv-mob-only bonos-mob-toolbar">
+                    <span id="bonos-mob-count" class="bonos-mob-count"></span>
+                    <div class="bonos-mob-toolbar-btns">
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllMobileBonos(true)">Desplegar todos</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAllMobileBonos(false)">Replegar todos</button>
+                    </div>
+                </div>
                 <div id="bonos-mobile-cards" class="lv-mob-only bonos-mob-cards" aria-live="polite"></div>
                 <table class="crm-table">
                     <colgroup>
@@ -1712,13 +1719,47 @@
         }
     }
 
+    const expandedMobileBonos = new Set();
+
+    function toggleMobileBonoCard(bonoId, ev) {
+        if (ev) ev.stopPropagation();
+        const idNum = Number(bonoId);
+        if (expandedMobileBonos.has(idNum)) expandedMobileBonos.delete(idNum);
+        else expandedMobileBonos.add(idNum);
+        const card = document.querySelector(`.bonos-mob-card[data-bono-id="${idNum}"]`);
+        if (card) {
+            const isOpen = expandedMobileBonos.has(idNum);
+            card.classList.toggle('is-collapsed', !isOpen);
+            const btn = card.querySelector('.bonos-mob-chevron');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    }
+
+    function toggleAllMobileBonos(expand) {
+        const cards = document.querySelectorAll('#bonos-mobile-cards .bonos-mob-card');
+        cards.forEach(card => {
+            const idNum = Number(card.getAttribute('data-bono-id') || 0);
+            if (!idNum) return;
+            if (expand) expandedMobileBonos.add(idNum);
+            else expandedMobileBonos.delete(idNum);
+            card.classList.toggle('is-collapsed', !expand);
+            const btn = card.querySelector('.bonos-mob-chevron');
+            if (btn) btn.setAttribute('aria-expanded', expand ? 'true' : 'false');
+        });
+    }
+
     function renderMobileBonoCards() {
         if (!isBonosMobileViewport()) return;
         const container = document.getElementById('bonos-mobile-cards');
+        const countEl = document.getElementById('bonos-mob-count');
         if (!container) return;
 
         const visibleRows = Array.from(document.querySelectorAll('#bonos-tbody tr.bono-row'))
             .filter(r => r.style.display !== 'none');
+
+        if (countEl) {
+            countEl.textContent = `${visibleRows.length} ${visibleRows.length === 1 ? 'bono' : 'bonos'}`;
+        }
 
         if (visibleRows.length === 0) {
             container.innerHTML = `
@@ -1802,45 +1843,51 @@
             ` : '';
 
             const historyBadgeHtml = bonoCount > 1 ? `<span class="tag-history-count">×${bonoCount}</span>` : '';
+            const isOpen = expandedMobileBonos.has(bonoId);
 
             return `
-                <article class="bonos-mob-card" data-bono-id="${bonoId}" onclick="openDetailDrawer(${bonoId})">
+                <article class="bonos-mob-card ${isOpen ? '' : 'is-collapsed'}" data-bono-id="${bonoId}" onclick="toggleMobileBonoCard(${bonoId})">
                     <div class="bonos-mob-card-head">
                         <div class="bonos-mob-card-id">
                             <div class="patient-avatar-slot ${photo ? 'has-photo' : ''}">${avatarHtml}</div>
                             <div class="bonos-mob-card-titlewrap">
                                 <div class="bonos-mob-card-name">${esc(fullname)}</div>
-                                <div class="bonos-mob-card-sub tabular" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                    <span class="bono-code-badge">#${esc(orderId)}</span>${historyBadgeHtml}<span>${esc(centroRaw)} · ${esc(dateDisp)}</span>
+                                <div class="bonos-mob-card-sub tabular" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                                    <span class="bono-code-badge">#${esc(orderId)}</span>${historyBadgeHtml}<span>${esc(dateDisp)}</span>
                                 </div>
                             </div>
                         </div>
-                        ${badgeHtml}
+                        <button type="button" class="bonos-mob-chevron" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="Desplegar detalles del bono de ${esc(fullname)}" onclick="toggleMobileBonoCard(${bonoId}, event)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
                     </div>
 
-                    <div class="bonos-mob-card-meta">
-                        <span class="bono-pill bono-type-${esc(bkey)}"><span class="bono-pill-dot"></span><span>${esc(bMeta.label)}</span><span class="bono-pill-ses">· ${total}</span></span>
-                        <span class="bonos-mob-price tabular">${fmtEuro(price)} · ${esc(pago)}</span>
-                    </div>
-
-                    ${buyerDiffHtml}${sharedHtml}${noteHtml}
-
-                    <div class="bonos-mob-card-progress">
-                        <div class="bonos-mob-progress-head">
-                            <span class="session-ratio">${used}<span> / ${total} sesiones</span></span>
+                    <div class="bonos-mob-card-body">
+                        <div class="bonos-mob-card-meta">
+                            <span class="bono-pill bono-type-${esc(bkey)}"><span class="bono-pill-dot"></span><span>${esc(bMeta.label)}</span><span class="bono-pill-ses">· ${total}</span></span>
+                            ${badgeHtml}
+                            <span class="bonos-mob-price tabular">${fmtEuro(price)} · ${esc(pago)} · ${esc(centroRaw)}</span>
                         </div>
-                        <div class="session-progress-bar" aria-hidden="true">
-                            <div class="session-progress-fill ${fillCls}" style="width:${pct}%;"></div>
-                        </div>
-                        ${expiryBtnsHtml}
-                        <div class="session-slots">${slotsHtml}</div>
-                    </div>
 
-                    <div class="bonos-mob-card-actions" onclick="event.stopPropagation()">
-                        <button type="button" class="bonos-mob-act-btn" onclick="quickBonoSessionDelta(${bonoId}, -1, this)" ${used <= 0 ? 'disabled' : ''} title="Devolver 1 sesión al bono">-1 ses.</button>
-                        <button type="button" class="bonos-mob-act-btn primary" onclick="quickBonoSessionDelta(${bonoId}, 1, this)" ${remaining <= 0 ? 'disabled' : ''} title="Marcar 1 sesión utilizada">+1 ses.</button>
-                        <button type="button" class="bonos-mob-act-btn" onclick="openDetailDrawer(${bonoId})">Detalle</button>
-                        ${waBtnHtml}
+                        ${buyerDiffHtml}${sharedHtml}${noteHtml}
+
+                        <div class="bonos-mob-card-progress">
+                            <div class="bonos-mob-progress-head">
+                                <span class="session-ratio">${used}<span> / ${total} sesiones</span></span>
+                            </div>
+                            <div class="session-progress-bar" aria-hidden="true">
+                                <div class="session-progress-fill ${fillCls}" style="width:${pct}%;"></div>
+                            </div>
+                            ${expiryBtnsHtml}
+                            <div class="session-slots">${slotsHtml}</div>
+                        </div>
+
+                        <div class="bonos-mob-card-actions" onclick="event.stopPropagation()">
+                            <button type="button" class="bonos-mob-act-btn" onclick="quickBonoSessionDelta(${bonoId}, -1, this)" ${used <= 0 ? 'disabled' : ''} title="Devolver 1 sesión al bono">-1 ses.</button>
+                            <button type="button" class="bonos-mob-act-btn primary" onclick="quickBonoSessionDelta(${bonoId}, 1, this)" ${remaining <= 0 ? 'disabled' : ''} title="Marcar 1 sesión utilizada">+1 ses.</button>
+                            <button type="button" class="bonos-mob-act-btn" onclick="openDetailDrawer(${bonoId})">Detalle</button>
+                            ${waBtnHtml}
+                        </div>
                     </div>
                 </article>
             `;
