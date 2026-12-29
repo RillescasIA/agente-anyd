@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261228-b1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-b1">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -565,14 +565,14 @@
 
         <!-- Hueco de Foto del Bono / Paciente -->
         <div class="photo-upload-box">
-            <div class="photo-preview-lg" id="dd-photo-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <div class="photo-preview-lg" id="dd-photo-preview" onclick="openPhotoLightbox(document.getElementById('dd-photo-url').value)" title="Pulsa para ampliar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
             <div style="flex:1; min-width:0;">
                 <div style="font-size:12.5px; font-weight:600; color:#0F172A;">Foto del deportista / bono</div>
-                <div style="font-size:11.5px; color:#64748B; margin-top:2px;">JPG, PNG o WEBP (máx. 5 MB)</div>
+                <div style="font-size:11.5px; color:#64748B; margin-top:2px;">JPG, PNG o WEBP (máx. 5 MB) · pulsa para ampliar</div>
             </div>
             <input type="file" id="dd-photo-file" accept="image/*" style="display:none;" onchange="uploadBonoPhoto(this, 'dd')">
             <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('dd-photo-file').click()">Subir foto</button>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="setPhotoPreview('dd', '')">Quitar</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="removeBonoPhoto('dd')">Quitar</button>
         </div>
 
         <!-- Desglose de sesiones -->
@@ -873,15 +873,22 @@
 
     <div class="drawer-body">
         <input type="hidden" id="sd-bono-id">
-        <div class="field">
-            <label for="sd-date">Fecha de la consulta</label>
-            <input type="date" id="sd-date" class="input-control tabular">
+        <div class="form-grid-2">
+            <div class="field">
+                <label for="sd-date">Fecha de la consulta</label>
+                <input type="date" id="sd-date" class="input-control tabular">
+            </div>
+            <div class="field">
+                <label for="sd-time">Hora de la consulta</label>
+                <input type="time" id="sd-time" class="input-control tabular">
+            </div>
         </div>
         <div class="field">
             <label for="sd-modality">Modalidad</label>
             <select id="sd-modality" class="select-control">
                 <option value="Presencial">Presencial</option>
                 <option value="Online">Online</option>
+                <option value="Entrega de patrón">Entrega de patrón</option>
             </select>
         </div>
         <div class="field">
@@ -2303,9 +2310,72 @@
     function setPhotoPreview(prefix, url) {
         const inp = document.getElementById(prefix + '-photo-url');
         const box = document.getElementById(prefix + '-photo-preview');
-        if (inp) inp.value = url || '';
+        const cleanUrl = (url || '').trim();
+        if (inp) inp.value = cleanUrl;
         if (box) {
-            box.innerHTML = url ? `<img src="${esc(url)}" alt="Foto">` : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+            if (cleanUrl) {
+                box.classList.add('has-photo');
+                box.innerHTML = `<img src="${esc(cleanUrl)}" alt="Foto" onerror="this.style.display='none';this.parentElement.classList.remove('has-photo');this.parentElement.setAttribute('data-broken','1');">`;
+            } else {
+                box.classList.remove('has-photo');
+                box.removeAttribute('data-broken');
+                box.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+            }
+        }
+    }
+
+    function openPhotoLightbox(url) {
+        const cleanUrl = (url || '').trim();
+        if (!cleanUrl) return;
+        const lb = document.getElementById('photo-lightbox');
+        const img = document.getElementById('photo-lightbox-img');
+        if (!lb || !img) return;
+        img.src = cleanUrl;
+        lb.classList.add('open');
+    }
+
+    function closePhotoLightbox() {
+        const lb = document.getElementById('photo-lightbox');
+        if (lb) lb.classList.remove('open');
+    }
+
+    function syncRowPhoto(bonoId, photoUrl) {
+        if (!bonoId) return;
+        const row = document.getElementById('bono-row-' + bonoId);
+        if (!row) return;
+        row.setAttribute('data-photo', photoUrl || '');
+        const slot = row.querySelector('.patient-avatar-slot');
+        if (slot) {
+            if (photoUrl) {
+                slot.classList.add('has-photo');
+                slot.innerHTML = `<img src="${esc(photoUrl)}" alt="${esc(row.getAttribute('data-fullname') || '')}">`;
+            } else {
+                slot.classList.remove('has-photo');
+                const parts = (row.getAttribute('data-fullname') || '').trim().split(/\s+/);
+                slot.textContent = ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
+            }
+        }
+    }
+
+    async function removeBonoPhoto(prefix) {
+        setPhotoPreview(prefix, '');
+        if (prefix !== 'dd') return;
+        const bonoId = document.getElementById('dd-id')?.value;
+        if (!bonoId) return;
+        try {
+            const res = await fetch(`/api/bonos/${bonoId}/photo`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ photo_url: '' })
+            });
+            if (res.ok) {
+                syncRowPhoto(bonoId, '');
+                showToast('Foto eliminada.');
+            } else {
+                showToast('No se pudo eliminar la foto.', 'warn');
+            }
+        } catch (e) {
+            showToast('Error de red al eliminar la foto.', 'warn');
         }
     }
 
@@ -2314,13 +2384,16 @@
         if (!file) return;
         const fd = new FormData();
         fd.append('file', file);
+        const bonoId = prefix === 'dd' ? (document.getElementById('dd-id')?.value || '') : '';
+        if (bonoId) fd.append('bono_id', bonoId);
         showToast('Subiendo foto...');
         try {
             const res = await fetch('/api/bonos/upload-photo', { method: 'POST', body: fd });
             const data = await res.json();
             if (data.success && data.photo_url) {
                 setPhotoPreview(prefix, data.photo_url);
-                showToast('Foto cargada.');
+                if (bonoId) syncRowPhoto(bonoId, data.photo_url);
+                showToast(data.saved ? 'Foto guardada en el bono.' : 'Foto cargada.');
             } else {
                 showToast(data.detail || 'No se pudo subir la foto.', 'warn');
             }
@@ -2495,21 +2568,17 @@
                     const kind = s.slot_kind || (mod.toLowerCase().includes('patr') ? 'patron' : (mod.toLowerCase().includes('online') ? 'online' : 'presencial'));
                     const kindClass = 'mod-' + kind;
                     const kindTitleColor = kind === 'patron' ? '#B45309' : (kind === 'online' ? '#1D4ED8' : 'var(--ok-fg)');
-                    const kindLabel = kind === 'patron' ? 'Entrega patrón' : (kind === 'online' ? 'Online' : 'Presencial');
-                    const badgeClass = kind === 'patron' ? 'mod-patron' : (kind === 'online' ? 'mod-online' : 'ok');
+                    const kindLabel = kind === 'patron' ? 'Entrega de patrón' : (kind === 'online' ? 'Online' : 'Presencial');
                     return `
-                        <div class="slot-detail-item done ${kindClass}" style="flex-direction:column; align-items:stretch; gap:8px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                <div>
-                                    <div style="font-weight:600; font-size:12.5px; color:${kindTitleColor};">Consulta ${s.slot_number} · ${kindLabel}</div>
-                                    <div style="font-size:11.5px; color:var(--text-secondary);" class="tabular">
-                                        ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''} · ${esc(s.source || 'Registrada')} · ${esc(mod)}${s.patient_name ? ' · <strong>' + esc(s.patient_name) + '</strong>' : ''}
+                        <div class="slot-detail-item done ${kindClass}" style="flex-direction:column; align-items:stretch; gap:10px;">
+                            <div class="slot-detail-head">
+                                <div class="slot-detail-meta">
+                                    <div class="slot-detail-title" style="color:${kindTitleColor};">Consulta ${s.slot_number} · ${kindLabel}</div>
+                                    <div class="slot-detail-sub tabular">
+                                        ${esc(s.date || 'Fecha registrada')}${s.time ? ' (' + esc(s.time) + ')' : ''}${s.source ? ' · ' + esc(s.source) : ''}${s.patient_name ? ' · <strong>' + esc(s.patient_name) + '</strong>' : ''}
                                     </div>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSlotEditor(${s.slot_number})">Editar</button>
-                                    <span class="status-badge ${badgeClass}">${esc(kindLabel)}</span>
-                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSlotEditor(${s.slot_number})">Editar</button>
                             </div>
                             <div id="slot-edit-${s.slot_number}" style="display:none; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px; gap:8px; flex-direction:column;">
                                 <div class="form-grid-2">
@@ -2813,10 +2882,15 @@
     function openSignDrawer(bonoId, slotNum) {
         const row = document.getElementById('bono-row-' + bonoId);
         if (!row) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
         document.getElementById('sd-bono-id').value = bonoId;
         document.getElementById('sd-title').textContent = `Marcar ${slotNum}ª consulta utilizada`;
         document.getElementById('sd-subtitle').textContent = `${row.getAttribute('data-fullname')} · Pedido #${row.getAttribute('data-order-id')}`;
-        document.getElementById('sd-date').value = new Date().toISOString().substring(0, 10);
+        document.getElementById('sd-date').value = now.toISOString().substring(0, 10);
+        const sdTime = document.getElementById('sd-time');
+        if (sdTime) sdTime.value = `${hh}:${mm}`;
         document.getElementById('sd-modality').value = 'Presencial';
         document.getElementById('sd-notes').value = '';
         openDrawer('sign-drawer');
@@ -2834,6 +2908,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     date: document.getElementById('sd-date').value,
+                    time: document.getElementById('sd-time')?.value || '',
                     modality: document.getElementById('sd-modality').value,
                     notes: document.getElementById('sd-notes').value
                 })
@@ -3184,6 +3259,15 @@
             if (btn) btn.disabled = false;
         }
     }
+</script>
+<div id="photo-lightbox" class="photo-lightbox" onclick="closePhotoLightbox()" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button type="button" class="photo-lightbox-close" onclick="closePhotoLightbox()" aria-label="Cerrar">×</button>
+    <img id="photo-lightbox-img" src="" alt="Foto ampliada del deportista" onclick="event.stopPropagation()">
+</div>
+<script>
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closePhotoLightbox();
+    });
 </script>
 </body>
 </html>

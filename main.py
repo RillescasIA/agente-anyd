@@ -3114,6 +3114,7 @@ class CreateBonoRequest(BaseModel):
 
 class ConsumeBonoSessionRequest(BaseModel):
     date: Optional[str] = None
+    time: Optional[str] = None
     modality: Optional[str] = "Presencial"
     nutri: Optional[str] = "Román"
     notes: Optional[str] = ""
@@ -3447,6 +3448,17 @@ def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):
 
     nutri = (req.nutri or bono["nutri"] or "Román").strip()
     modality = (req.modality or "Presencial").strip()
+    raw_time = (req.time or "").strip()
+    if re.match(r"^\d{2}:\d{2}$", raw_time):
+        session_time = raw_time
+    else:
+        session_time = datetime.now().strftime("%H:%M")
+    if "patr" in modality.lower():
+        session_service = "Entrega de patrón"
+    elif modality.lower() == "online":
+        session_service = "Anyd Consulta OnLine"
+    else:
+        session_service = "Anyd Nutrición Deportiva"
     notes = (req.notes or f"Sesión {used + 1}/{tot} firmada desde Control de Bonos").strip()
 
     new_used = used + 1
@@ -3457,8 +3469,8 @@ def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):
     # Crear registro de consulta completada vinculada al bono para trazabilidad clínica
     cursor.execute("""
         INSERT INTO appointments (bono_id, client_id, client_name, client_email, appointment_date, appointment_time, duration_minutes, modality, status, notes, service)
-        VALUES (?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, 'Anyd Nutrición Deportiva')
-    """, (bono_id, bono["client_id"], bono["client_name"], bono["client_email"] or "", iso_date, datetime.now().strftime("%H:%M"), modality, notes))
+        VALUES (?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, ?)
+    """, (bono_id, bono["client_id"], bono["client_name"], bono["client_email"] or "", iso_date, session_time, modality, notes, session_service))
 
     crm_manager.sync_client_active_bono(conn, bono["client_id"])
     conn.commit()
@@ -3663,23 +3675,79 @@ def api_validate_bono_expiry(bono_id: int, req: ValidateBonoExpiryRequest = Body
     conn.close()
     return {"success": True, "bono_id": bono_id, "status": new_status, "message": msg}
 
+def _bono_photos_dir() -> str:
+    """Directorio persistente de fotos junto a la BD SQLite."""
+    db_parent = os.path.dirname(os.path.abspath(DB_PATH))
+    photos_dir = os.path.join(db_parent, "uploads", "photos")
+    os.makedirs(photos_dir, exist_ok=True)
+    return photos_dir
+
+
 @app.post("/api/bonos/upload-photo")
-async def api_upload_bono_photo(file: UploadFile = File(...)):
-    """Sube una foto de paciente/bono a static/uploads/photos/ y devuelve su URL."""
+async def api_upload_bono_photo(file: UploadFile = File(...), bono_id: Optional[int] = Form(None)):
+    """Sube una foto de deportista/bono al almacenamiento persistente y, si hay bono_id, la guarda al instante."""
     import uuid
     ext = os.path.splitext(file.filename or "")[1].lower()
     if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
         raise HTTPException(status_code=400, detail="Formato de imagen no válido (usa JPG, PNG o WEBP).")
-    upload_dir = os.path.join(BASE_DIR, "static", "uploads", "photos")
-    os.makedirs(upload_dir, exist_ok=True)
-    fname = f"bono_{uuid.uuid4().hex[:12]}{ext}"
-    dest_path = os.path.join(upload_dir, fname)
     content = await file.read()
     if len(content) > 5 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="La foto supera el límite de 5 MB.")
+    fname = f"bono_{uuid.uuid4().hex[:12]}{ext}"
+    dest_path = os.path.join(_bono_photos_dir(), fname)
     with open(dest_path, "wb") as f:
         f.write(content)
-    return {"success": True, "photo_url": f"/static/uploads/photos/{fname}"}
+    photo_url = f"/api/bonos/photos/{fname}"
+    saved = False
+    if bono_id:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, client_id FROM bonos WHERE id = ?", (bono_id,))
+        b_row = cursor.fetchone()
+        if b_row:
+            cursor.execute("UPDATE bonos SET photo_url = ? WHERE id = ?", (photo_url, bono_id))
+            if b_row["client_id"]:
+                cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ?", (photo_url, b_row["client_id"]))
+            conn.commit()
+            saved = True
+        conn.close()
+    return {"success": True, "photo_url": photo_url, "saved": saved}
+
+
+@app.get("/api/bonos/photos/{fname}")
+def api_get_bono_photo(fname: str):
+    """Sirve una foto de bono guardada (con fallback a la ruta antigua static/uploads/photos/)."""
+    safe_name = os.path.basename(fname or "")
+    if not safe_name or safe_name != fname or ".." in safe_name:
+        raise HTTPException(status_code=400, detail="Nombre de archivo no válido.")
+    candidates = [
+        os.path.join(_bono_photos_dir(), safe_name),
+        os.path.join(BASE_DIR, "static", "uploads", "photos", safe_name),
+    ]
+    for path in candidates:
+        if os.path.isfile(path):
+            return FileResponse(path, headers={"Cache-Control": "private, max-age=86400"})
+    raise HTTPException(status_code=404, detail="Foto no encontrada.")
+
+
+@app.post("/api/bonos/{bono_id}/photo")
+async def api_update_bono_photo(bono_id: int, request: Request):
+    """Actualiza o elimina inmediatamente la foto de un bono."""
+    payload = await request.json()
+    photo_url = (payload.get("photo_url") or "").strip() or None
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, client_id FROM bonos WHERE id = ?", (bono_id,))
+    b_row = cursor.fetchone()
+    if not b_row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Bono no encontrado.")
+    cursor.execute("UPDATE bonos SET photo_url = ? WHERE id = ?", (photo_url, bono_id))
+    if b_row["client_id"]:
+        cursor.execute("UPDATE clients SET photo_url = ? WHERE id = ?", (photo_url, b_row["client_id"]))
+    conn.commit()
+    conn.close()
+    return {"success": True, "photo_url": photo_url or ""}
 
 
 @app.get("/api/bonos/finance-summary")
