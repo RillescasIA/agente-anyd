@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-b2">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-p1">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -3245,6 +3245,7 @@
     <button type="button" class="photo-lightbox-close" onclick="closePhotoLightbox()" aria-label="Cerrar">×</button>
     <img id="photo-lightbox-img" src="" alt="Foto ampliada del deportista" onclick="event.stopPropagation()">
 </div>
+<script src="/static/anyd-pickers.js?v=20261229-p1"></script>
 <script>
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closePhotoLightbox();
