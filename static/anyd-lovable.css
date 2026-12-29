@@ -44,10 +44,10 @@
   --lv-danger: #DC2626;
 
   --bono-individual-dot: #475569;
-  --bono-dep3-dot: #0686CC;
-  --bono-dep5-dot: #0A5E94;
+  --bono-dep3-dot: #059669;
+  --bono-dep5-dot: #2563EB;
   --bono-cli3-dot: #0D9488;
-  --bono-cli5-dot: #0F766E;
+  --bono-cli5-dot: #7C3AED;
   --bono-comp-dot: #D97706;
 
   /* Sin sombras blandas decorativas: jerarquía por bordes 1px */
@@ -110,10 +110,10 @@
   --lv-danger: #F87171;
 
   --bono-individual-dot: #94A3B8;
-  --bono-dep3-dot: #38BDF8;
+  --bono-dep3-dot: #34D399;
   --bono-dep5-dot: #60A5FA;
   --bono-cli3-dot: #2DD4BF;
-  --bono-cli5-dot: #5EEAD4;
+  --bono-cli5-dot: #A78BFA;
   --bono-comp-dot: #FBBF24;
 
   --lv-shadow-soft: none;
@@ -2854,81 +2854,81 @@ body.lv-body .bono-pill-dot {
 }
 
 body.lv-body .bono-pill.bono-type-deportiva_3 {
-  background: rgba(6, 134, 204, 0.09) !important;
-  border: 1px solid rgba(6, 134, 204, 0.24) !important;
-  color: #0A4D78 !important;
+  background: rgba(5, 150, 105, 0.11) !important;
+  border: 1px solid rgba(5, 150, 105, 0.30) !important;
+  color: #065F46 !important;
 }
-body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #0686CC !important; }
+body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #059669 !important; }
 
 body.lv-body .bono-pill.bono-type-deportiva_5 {
-  background: rgba(10, 94, 148, 0.10) !important;
-  border: 1px solid rgba(10, 94, 148, 0.26) !important;
-  color: #0A3E63 !important;
+  background: rgba(37, 99, 235, 0.10) !important;
+  border: 1px solid rgba(37, 99, 235, 0.30) !important;
+  color: #1E40AF !important;
 }
-body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #0A5E94 !important; }
+body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #2563EB !important; }
 
 body.lv-body .bono-pill.bono-type-competicion {
-  background: rgba(217, 119, 6, 0.10) !important;
-  border: 1px solid rgba(217, 119, 6, 0.28) !important;
-  color: #78350F !important;
+  background: rgba(217, 119, 6, 0.12) !important;
+  border: 1px solid rgba(217, 119, 6, 0.34) !important;
+  color: #92400E !important;
 }
 body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #D97706 !important; }
 
 body.lv-body .bono-pill.bono-type-clinica_3 {
-  background: rgba(13, 148, 136, 0.09) !important;
-  border: 1px solid rgba(13, 148, 136, 0.25) !important;
-  color: #0F524C !important;
+  background: rgba(13, 148, 136, 0.10) !important;
+  border: 1px solid rgba(13, 148, 136, 0.30) !important;
+  color: #115E59 !important;
 }
 body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #0D9488 !important; }
 
 body.lv-body .bono-pill.bono-type-clinica_5 {
-  background: rgba(15, 118, 110, 0.10) !important;
-  border: 1px solid rgba(15, 118, 110, 0.26) !important;
-  color: #134E4A !important;
+  background: rgba(124, 58, 237, 0.10) !important;
+  border: 1px solid rgba(124, 58, 237, 0.30) !important;
+  color: #5B21B6 !important;
 }
-body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #0F766E !important; }
+body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #7C3AED !important; }
 
 body.lv-body .bono-pill.bono-type-individual {
-  background: rgba(51, 65, 85, 0.08) !important;
-  border: 1px solid rgba(51, 65, 85, 0.22) !important;
-  color: #1E293B !important;
+  background: rgba(71, 85, 105, 0.10) !important;
+  border: 1px solid rgba(71, 85, 105, 0.26) !important;
+  color: #334155 !important;
 }
 body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #475569 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 {
-  background: rgba(56, 189, 248, 0.14) !important;
-  border-color: rgba(56, 189, 248, 0.30) !important;
-  color: #BAE6FD !important;
+  background: rgba(52, 211, 153, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+  color: #A7F3D0 !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #38BDF8 !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #34D399 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 {
   background: rgba(96, 165, 250, 0.15) !important;
-  border-color: rgba(96, 165, 250, 0.32) !important;
+  border-color: rgba(96, 165, 250, 0.34) !important;
   color: #BFDBFE !important;
 }
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #60A5FA !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion {
-  background: rgba(251, 191, 36, 0.15) !important;
-  border-color: rgba(251, 191, 36, 0.32) !important;
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
   color: #FDE68A !important;
 }
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #FBBF24 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 {
   background: rgba(45, 212, 191, 0.14) !important;
-  border-color: rgba(45, 212, 191, 0.30) !important;
+  border-color: rgba(45, 212, 191, 0.32) !important;
   color: #99F6E4 !important;
 }
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #2DD4BF !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 {
-  background: rgba(94, 234, 212, 0.14) !important;
-  border-color: rgba(94, 234, 212, 0.30) !important;
-  color: #CCFBF1 !important;
+  background: rgba(167, 139, 250, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.36) !important;
+  color: #DDD6FE !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #5EEAD4 !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #A78BFA !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-individual {
   background: rgba(148, 163, 184, 0.14) !important;

@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-b1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-b2">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -2463,9 +2463,11 @@
         const used = parseInt(getAttr('data-used', String(fallbackBono?.used_sessions ?? 0)) || '0', 10);
         const tot = parseInt(getAttr('data-total', String(fallbackBono?.total_sessions ?? 3)) || '3', 10);
 
+        const bkey = getAttr('data-bkey', fallbackBono?.bono_key || 'deportiva_3') || 'deportiva_3';
+        const bonoLabel = getAttr('data-product', fallbackBono?.product_raw || '') || tipo;
         document.getElementById('dd-id').value = bonoId;
         document.getElementById('dd-title').textContent = `Pedido #${orderId} · ${fullname}`;
-        document.getElementById('dd-subtitle').textContent = `${getAttr('data-product', fallbackBono?.product_raw || '') || tipo} · ${used} de ${tot} consultas utilizadas`;
+        document.getElementById('dd-subtitle').innerHTML = `<span class="bono-pill bono-type-${esc(bkey)}" style="margin-right:6px;vertical-align:middle;"><span class="bono-pill-dot"></span><span>${esc(bonoLabel)}</span></span><span style="vertical-align:middle;">${used} de ${tot} consultas utilizadas</span>`;
         document.getElementById('dd-order-id').value = orderId;
         document.getElementById('dd-date').value = (getAttr('data-date', fallbackBono?.purchase_date || '') || '').substring(0, 10);
         document.getElementById('dd-client-name').value = fullname;
