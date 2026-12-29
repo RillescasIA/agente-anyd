@@ -2582,29 +2582,17 @@
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSlotEditor(${s.slot_number})">Editar</button>
                             </div>
-                            <div id="slot-edit-${s.slot_number}" style="display:none; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px; gap:8px; flex-direction:column;">
+                            <div id="slot-edit-${s.slot_number}" style="display:none; background:var(--lv-surface); border:1px solid var(--lv-border-strong); border-radius:8px; padding:12px; gap:10px; flex-direction:column;">
                                 <div class="form-grid-2">
                                     <div class="field"><label>Fecha</label><input type="date" id="se-date-${s.slot_number}" class="input-control tabular" value="${esc(isoD)}"></div>
                                     <div class="field"><label>Hora</label><input type="time" id="se-time-${s.slot_number}" class="input-control tabular" value="${esc(tm)}"></div>
                                 </div>
-                                <div class="form-grid-2">
-                                    <div class="field"><label>Servicio</label>
-                                        <select id="se-srv-${s.slot_number}" class="select-control" onchange="syncSlotModalityFromService(${s.slot_number})">
-                                            <option value="Anyd Nutrición Deportiva" ${srv==='Anyd Nutrición Deportiva'?'selected':''}>Anyd Nutrición Deportiva</option>
-                                            <option value="Anyd Consulta OnLine" ${srv==='Anyd Consulta OnLine'?'selected':''}>Anyd Consulta OnLine</option>
-                                            <option value="Anyd Nutrición Clínica" ${srv==='Anyd Nutrición Clínica'?'selected':''}>Anyd Nutrición Clínica</option>
-                                            <option value="CF Catedral Nutrición" ${srv==='CF Catedral Nutrición'?'selected':''}>CF Catedral Nutrición</option>
-                                            <option value="Tracius Nutrición Deportiva" ${srv==='Tracius Nutrición Deportiva'?'selected':''}>Tracius Nutrición Deportiva</option>
-                                            <option value="Entrega de patrón" ${srv==='Entrega de patrón'?'selected':''}>Entrega de patrón</option>
-                                        </select>
-                                    </div>
-                                    <div class="field"><label>Modalidad</label>
-                                        <select id="se-mod-${s.slot_number}" class="select-control" onchange="syncSlotServiceFromModality(${s.slot_number})">
-                                            <option value="Presencial" ${mod==='Presencial'?'selected':''}>Presencial</option>
-                                            <option value="Online" ${mod==='Online'?'selected':''}>Online</option>
-                                            <option value="Entrega de patrón" ${mod==='Entrega de patrón'?'selected':''}>Entrega de patrón</option>
-                                        </select>
-                                    </div>
+                                <div class="field"><label>Tipo de consulta</label>
+                                    <select id="se-mod-${s.slot_number}" class="select-control" data-base-srv="${esc(srv)}">
+                                        <option value="Presencial" ${mod==='Presencial'?'selected':''}>Presencial</option>
+                                        <option value="Online" ${mod==='Online'?'selected':''}>Online</option>
+                                        <option value="Entrega de patrón" ${mod==='Entrega de patrón'?'selected':''}>Entrega de patrón</option>
+                                    </select>
                                 </div>
                                 <div style="display:flex; justify-content:space-between; gap:8px; margin-top:4px;">
                                     <button type="button" class="btn btn-secondary btn-sm" style="color:#B91C1C; border-color:#FECACA;" onclick="unlinkBonoSlot(${bonoId}, ${aid})">Quitar sesión</button>
@@ -2635,29 +2623,20 @@
         box.style.display = (box.style.display === 'none' || !box.style.display) ? 'flex' : 'none';
     }
 
-    function syncSlotModalityFromService(slotNum) {
-        const srv = document.getElementById('se-srv-' + slotNum)?.value || '';
-        const modSel = document.getElementById('se-mod-' + slotNum);
-        if (!modSel) return;
-        if (srv === 'Entrega de patrón') modSel.value = 'Entrega de patrón';
-        else if (srv === 'Anyd Consulta OnLine') modSel.value = 'Online';
-        else if (modSel.value === 'Entrega de patrón') modSel.value = 'Presencial';
-    }
-
-    function syncSlotServiceFromModality(slotNum) {
-        const mod = document.getElementById('se-mod-' + slotNum)?.value || '';
-        const srvSel = document.getElementById('se-srv-' + slotNum);
-        if (!srvSel) return;
-        if (mod === 'Entrega de patrón') srvSel.value = 'Entrega de patrón';
-        else if (mod === 'Online' && srvSel.value === 'Entrega de patrón') srvSel.value = 'Anyd Consulta OnLine';
-        else if (mod === 'Presencial' && (srvSel.value === 'Entrega de patrón' || srvSel.value === 'Anyd Consulta OnLine')) srvSel.value = 'Anyd Nutrición Deportiva';
-    }
-
     async function saveBonoSlotEdit(bonoId, slotNum, apptId) {
         const dateVal = document.getElementById('se-date-' + slotNum)?.value || '';
         const timeVal = document.getElementById('se-time-' + slotNum)?.value || '10:00';
-        const srvVal = document.getElementById('se-srv-' + slotNum)?.value || 'Anyd Nutrición Deportiva';
-        const modVal = document.getElementById('se-mod-' + slotNum)?.value || 'Presencial';
+        const modEl = document.getElementById('se-mod-' + slotNum);
+        const modVal = modEl?.value || 'Presencial';
+        const baseSrv = modEl?.getAttribute('data-base-srv') || '';
+        let srvVal = baseSrv || 'Anyd Nutrición Deportiva';
+        if (modVal === 'Entrega de patrón') {
+            srvVal = 'Entrega de patrón';
+        } else if (modVal === 'Online') {
+            srvVal = 'Anyd Consulta OnLine';
+        } else if (!baseSrv || baseSrv === 'Entrega de patrón' || baseSrv === 'Anyd Consulta OnLine') {
+            srvVal = 'Anyd Nutrición Deportiva';
+        }
         try {
             const res = await fetch(`/api/bonos/${bonoId}/update-slot`, {
                 method: 'POST',
