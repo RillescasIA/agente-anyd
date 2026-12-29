@@ -3447,15 +3447,6 @@ def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):
 
     nutri = (req.nutri or bono["nutri"] or "Román").strip()
     modality = (req.modality or "Presencial").strip()
-    mod_low = modality.lower()
-    if "patrón" in mod_low or "patron" in mod_low:
-        modality = "Entrega de patrón"
-        service_name = "Entrega de patrón"
-    elif "online" in mod_low:
-        modality = "Online"
-        service_name = "Anyd Consulta OnLine"
-    else:
-        service_name = "Anyd Nutrición Deportiva"
     notes = (req.notes or f"Sesión {used + 1}/{tot} firmada desde Control de Bonos").strip()
 
     new_used = used + 1
@@ -3466,8 +3457,8 @@ def api_consume_bono_session(bono_id: int, req: ConsumeBonoSessionRequest):
     # Crear registro de consulta completada vinculada al bono para trazabilidad clínica
     cursor.execute("""
         INSERT INTO appointments (bono_id, client_id, client_name, client_email, appointment_date, appointment_time, duration_minutes, modality, status, notes, service)
-        VALUES (?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, ?)
-    """, (bono_id, bono["client_id"], bono["client_name"], bono["client_email"] or "", iso_date, datetime.now().strftime("%H:%M"), modality, notes, service_name))
+        VALUES (?, ?, ?, ?, ?, ?, 30, ?, 'Completada', ?, 'Anyd Nutrición Deportiva')
+    """, (bono_id, bono["client_id"], bono["client_name"], bono["client_email"] or "", iso_date, datetime.now().strftime("%H:%M"), modality, notes))
 
     crm_manager.sync_client_active_bono(conn, bono["client_id"])
     conn.commit()

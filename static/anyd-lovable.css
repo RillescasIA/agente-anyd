@@ -4442,48 +4442,21 @@ body.lv-page-agente .skill-tool-card {
     justify-content: center !important;
     padding: 0 !important;
   }
-  .drawer-backdrop.open {
-    z-index: 955 !important;
-  }
   .drawer-panel.bonos-mob-drawer.lv-mob-sheet-card {
     width: 100% !important;
     max-width: 100% !important;
-    height: auto !important;
-    max-height: 90dvh !important;
+    height: 92dvh !important;
+    max-height: 92dvh !important;
     top: auto !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    z-index: 960 !important;
-    border-radius: 14px 14px 0 0 !important;
-    padding-bottom: 0 !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding-bottom: calc(16px + var(--lv-safe-bottom)) !important;
     overflow-y: auto !important;
     background: var(--lv-surface) !important;
     border-top: 1px solid var(--lv-border-strong) !important;
     color: var(--lv-ink) !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  .drawer-panel.bonos-mob-drawer.lv-mob-sheet-card .drawer-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    background: var(--lv-surface);
-    border-top: 1px solid var(--lv-border);
-    padding: 12px 16px calc(16px + var(--lv-safe-bottom)) !important;
-    display: flex !important;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-  .drawer-panel.bonos-mob-drawer.lv-mob-sheet-card .drawer-footer > div {
-    width: 100%;
-    display: flex !important;
-    gap: 8px;
-  }
-  .drawer-panel.bonos-mob-drawer.lv-mob-sheet-card .drawer-footer button {
-    flex: 1 1 0;
-    min-height: 44px;
-    justify-content: center;
   }
 
   .fin-breakdown-3col {
