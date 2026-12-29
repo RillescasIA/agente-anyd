@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-p2">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-c1">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -1853,7 +1853,7 @@
             const isOpen = expandedMobileBonos.has(bonoId);
 
             return `
-                <article class="bonos-mob-card ${isOpen ? '' : 'is-collapsed'}" data-bono-id="${bonoId}" onclick="toggleMobileBonoCard(${bonoId})">
+                <article class="bonos-mob-card ${isOpen ? '' : 'is-collapsed'}" data-bono-id="${bonoId}" data-bkey="${esc(bkey)}" onclick="toggleMobileBonoCard(${bonoId})">
                     <div class="bonos-mob-card-head">
                         <div class="bonos-mob-card-id">
                             <div class="patient-avatar-slot ${photo ? 'has-photo' : ''}">${avatarHtml}</div>

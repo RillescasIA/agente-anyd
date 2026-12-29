@@ -1,5 +1,6 @@
 import crm_manager
 import whatsapp_service
+import webauthn_manager
 import os
 import re
 
@@ -114,7 +115,8 @@ PUBLIC_PREFIXES = (
     "/api/check-client",
     "/api/webhook/woocommerce",   # (*) firma HMAC
     "/api/tanita/feed",           # (*) TANITA_BRIDGE_KEY
-    "/api/tanita/pending-command" # (*) TANITA_BRIDGE_KEY
+    "/api/tanita/pending-command",# (*) TANITA_BRIDGE_KEY
+    "/api/auth/webauthn/login/"   # Login biométrico (challenge/verify firmado)
 )
 
 # Rutas estáticas que contienen datos personales: exigen sesión aunque estén bajo /static/
@@ -735,6 +737,124 @@ def handle_bloquear():
     response = RedirectResponse(url="/login?locked=1", status_code=303)
     response.delete_cookie(key="anyd_session")
     return response
+
+
+def _webauthn_origin_and_rp(request: Request):
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    scheme = forwarded_proto or request.url.scheme or "http"
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc or "localhost").split(",")[0].strip()
+    rp_id = host.split(":")[0].lower()
+    origin = f"{scheme}://{host}"
+    return origin, rp_id, (scheme == "https")
+
+
+@app.get("/api/auth/webauthn/login/options")
+def api_webauthn_login_options(request: Request):
+    client_ip = security_shield.get_client_ip(request)
+    if not security_shield.check_endpoint_rate_limit(client_ip, "webauthn_opts", limit_per_minute=30):
+        raise HTTPException(status_code=429, detail="Demasiadas solicitudes.")
+    cred_ids = webauthn_manager.list_credential_ids(DB_PATH)
+    if not cred_ids:
+        return {"available": False}
+    origin, rp_id, _ = _webauthn_origin_and_rp(request)
+    challenge = webauthn_manager.issue_challenge("login", rp_id, origin)
+    return {
+        "available": True,
+        "challenge": challenge,
+        "rpId": rp_id,
+        "timeout": 60000,
+        "userVerification": "preferred",
+        "allowCredentials": [{"type": "public-key", "id": cid} for cid in cred_ids],
+    }
+
+
+@app.post("/api/auth/webauthn/login/verify")
+async def api_webauthn_login_verify(request: Request):
+    client_ip = security_shield.get_client_ip(request)
+    is_locked, remaining_sec = security_shield.check_login_lockout(client_ip)
+    if is_locked:
+        raise HTTPException(status_code=429, detail=f"IP bloqueada temporalmente ({max(1, remaining_sec // 60)} min).")
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="JSON inválido.")
+    origin, rp_id, is_https = _webauthn_origin_and_rp(request)
+    try:
+        username = webauthn_manager.verify_assertion(
+            db_path=DB_PATH,
+            credential_id_b64=str(body.get("id") or ""),
+            client_data_b64=str(body.get("clientDataJSON") or ""),
+            authenticator_data_b64=str(body.get("authenticatorData") or ""),
+            signature_b64=str(body.get("signature") or ""),
+            expected_origin=origin,
+            expected_rp_id=rp_id,
+        )
+    except ValueError as exc:
+        security_shield.record_failed_login(client_ip, "webauthn")
+        raise HTTPException(status_code=401, detail=str(exc))
+
+    security_shield.reset_failed_login(client_ip)
+    token = auth_manager.create_session_token(username, duration_hours=4)
+    next_url = _safe_next_url(body.get("next"), "/bonos")
+    res = JSONResponse({"success": True, "redirect": next_url})
+    res.set_cookie(
+        key="anyd_session",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        path="/",
+    )
+    return res
+
+
+@app.post("/api/auth/webauthn/register/options")
+def api_webauthn_register_options(request: Request):
+    admin_user, _ = auth_manager.get_admin_credentials()
+    origin, rp_id, _ = _webauthn_origin_and_rp(request)
+    challenge = webauthn_manager.issue_challenge("register", rp_id, origin, admin_user)
+    existing = webauthn_manager.list_credential_ids(DB_PATH, admin_user)
+    return {
+        "challenge": challenge,
+        "rp": {"name": "ANyD Nutricionistas", "id": rp_id},
+        "user": {
+            "id": webauthn_manager.b64u_encode(admin_user.encode("utf-8")),
+            "name": admin_user,
+            "displayName": "Román · ANyD",
+        },
+        "pubKeyCredParams": [{"type": "public-key", "alg": -7}],
+        "timeout": 60000,
+        "attestation": "none",
+        "authenticatorSelection": {
+            "authenticatorAttachment": "platform",
+            "userVerification": "required",
+            "residentKey": "preferred",
+        },
+        "excludeCredentials": [{"type": "public-key", "id": cid} for cid in existing],
+    }
+
+
+@app.post("/api/auth/webauthn/register/verify")
+async def api_webauthn_register_verify(request: Request):
+    admin_user, _ = auth_manager.get_admin_credentials()
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="JSON inválido.")
+    origin, rp_id, _ = _webauthn_origin_and_rp(request)
+    try:
+        cred_id = webauthn_manager.register_credential(
+            db_path=DB_PATH,
+            username=admin_user,
+            client_data_b64=str(body.get("clientDataJSON") or ""),
+            attestation_b64=str(body.get("attestationObject") or ""),
+            expected_origin=origin,
+            expected_rp_id=rp_id,
+            device_label=str(body.get("deviceLabel") or request.headers.get("user-agent", "")[:60]),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"success": True, "credentialId": cred_id, "message": "Acceso por huella activado en este dispositivo."}
 
 class ChangePasswordRequest(BaseModel):
     current_password: str

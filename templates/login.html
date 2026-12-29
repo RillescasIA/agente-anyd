@@ -292,6 +292,12 @@
             <span>Entrar en la consulta</span>
             <span>➔</span>
         </button>
+
+        <button type="button" id="btn-bio-login" onclick="loginWithBiometrics()" style="display:none; width:100%; margin-top:10px; padding:12px 16px; border-radius:8px; border:1px solid rgba(56,189,248,0.45); background:rgba(14,165,233,0.12); color:#E0F2FE; font-weight:600; font-size:14px; cursor:pointer; align-items:center; justify-content:center; gap:9px;">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+            <span id="btn-bio-text">Entrar con huella</span>
+        </button>
+        <div id="bio-login-msg" style="display:none; margin-top:8px; font-size:12px; color:#FCA5A5; text-align:center;"></div>
     </form>
 
     <div class="security-badge">
@@ -306,6 +312,85 @@
             pwd.type = 'text';
         } else {
             pwd.type = 'password';
+        }
+    }
+
+    function _b64uToBuf(s) {
+        const pad = '='.repeat((4 - (s.length % 4)) % 4);
+        const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out.buffer;
+    }
+    function _bufToB64u(buf) {
+        const bytes = new Uint8Array(buf);
+        let str = '';
+        for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+        return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    let _bioOptionsCache = null;
+    (async function initBiometricLogin() {
+        if (!window.PublicKeyCredential || !window.isSecureContext) return;
+        try {
+            const res = await fetch('/api/auth/webauthn/login/options');
+            if (!res.ok) return;
+            const opts = await res.json();
+            if (opts && opts.available) {
+                _bioOptionsCache = opts;
+                const btn = document.getElementById('btn-bio-login');
+                if (btn) btn.style.display = 'flex';
+            }
+        } catch (e) {}
+    })();
+
+    async function loginWithBiometrics() {
+        const btn = document.getElementById('btn-bio-login');
+        const txt = document.getElementById('btn-bio-text');
+        const msg = document.getElementById('bio-login-msg');
+        msg.style.display = 'none';
+        btn.disabled = true;
+        txt.textContent = 'Verificando huella...';
+        try {
+            const resOpts = await fetch('/api/auth/webauthn/login/options');
+            const opts = await resOpts.json();
+            if (!opts.available) throw new Error('No hay huella registrada en este dispositivo.');
+
+            const pubKey = {
+                challenge: _b64uToBuf(opts.challenge),
+                rpId: opts.rpId,
+                timeout: opts.timeout || 60000,
+                userVerification: opts.userVerification || 'preferred',
+                allowCredentials: (opts.allowCredentials || []).map(c => ({
+                    type: 'public-key',
+                    id: _b64uToBuf(c.id),
+                })),
+            };
+            const cred = await navigator.credentials.get({ publicKey: pubKey });
+            const nextInp = document.querySelector('input[name="next"]');
+            const vRes = await fetch('/api/auth/webauthn/login/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: cred.id,
+                    clientDataJSON: _bufToB64u(cred.response.clientDataJSON),
+                    authenticatorData: _bufToB64u(cred.response.authenticatorData),
+                    signature: _bufToB64u(cred.response.signature),
+                    next: nextInp ? nextInp.value : '/bonos',
+                }),
+            });
+            const vData = await vRes.json();
+            if (!vRes.ok || !vData.success) {
+                throw new Error(vData.detail || 'No se pudo validar la huella.');
+            }
+            window.location.href = vData.redirect || '/bonos';
+        } catch (err) {
+            msg.textContent = (err && err.name === 'NotAllowedError')
+                ? 'Verificación cancelada.'
+                : (err.message || 'Error al verificar huella.');
+            msg.style.display = 'block';
+            btn.disabled = false;
+            txt.textContent = 'Entrar con huella';
         }
     }
 </script>

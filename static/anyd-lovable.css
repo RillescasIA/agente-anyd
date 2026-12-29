@@ -3123,82 +3123,110 @@ body.lv-body .bono-pill-dot {
   opacity: 1 !important;
 }
 
+/* ---- Tabla /bonos: colores oficiales del Excel por tipo de bono ----
+   Deportiva 3  -> #00B0F0 (Azul cian Excel)
+   Deportiva 5  -> #9CC2E5 (Azul cielo Excel)
+   Competición  -> #FFC000 (Ámbar dorado Excel)
+   Clínica 3/5  -> #A8D08D (Verde salvia Excel)
+   Individual   -> Neutro / sin relleno
+*/
 body.lv-body .bono-pill.bono-type-deportiva_3 {
-  background: rgba(5, 150, 105, 0.11) !important;
-  border: 1px solid rgba(5, 150, 105, 0.30) !important;
-  color: #065F46 !important;
+  background: rgba(0, 176, 240, 0.18) !important;
+  border: 1px solid rgba(0, 176, 240, 0.52) !important;
+  color: #035373 !important;
 }
-body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #059669 !important; }
+body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #00B0F0 !important; }
 
 body.lv-body .bono-pill.bono-type-deportiva_5 {
-  background: rgba(37, 99, 235, 0.10) !important;
-  border: 1px solid rgba(37, 99, 235, 0.30) !important;
-  color: #1E40AF !important;
+  background: rgba(156, 194, 229, 0.38) !important;
+  border: 1px solid rgba(91, 155, 213, 0.52) !important;
+  color: #16406B !important;
 }
-body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #2563EB !important; }
+body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #5B9BD5 !important; }
 
 body.lv-body .bono-pill.bono-type-competicion {
-  background: rgba(217, 119, 6, 0.12) !important;
-  border: 1px solid rgba(217, 119, 6, 0.34) !important;
-  color: #92400E !important;
+  background: rgba(255, 192, 0, 0.24) !important;
+  border: 1px solid rgba(217, 160, 0, 0.55) !important;
+  color: #6B4700 !important;
 }
-body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #D97706 !important; }
+body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #FFC000 !important; }
 
 body.lv-body .bono-pill.bono-type-clinica_3 {
-  background: rgba(13, 148, 136, 0.10) !important;
-  border: 1px solid rgba(13, 148, 136, 0.30) !important;
-  color: #115E59 !important;
+  background: rgba(168, 208, 141, 0.34) !important;
+  border: 1px solid rgba(112, 173, 71, 0.50) !important;
+  color: #264A15 !important;
 }
-body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #0D9488 !important; }
+body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #70AD47 !important; }
 
 body.lv-body .bono-pill.bono-type-clinica_5 {
-  background: rgba(124, 58, 237, 0.10) !important;
-  border: 1px solid rgba(124, 58, 237, 0.30) !important;
-  color: #5B21B6 !important;
+  background: rgba(168, 208, 141, 0.46) !important;
+  border: 1px solid rgba(84, 130, 53, 0.55) !important;
+  color: #1C3A0E !important;
 }
-body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #7C3AED !important; }
+body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #548235 !important; }
 
 body.lv-body .bono-pill.bono-type-individual {
-  background: rgba(71, 85, 105, 0.10) !important;
-  border: 1px solid rgba(71, 85, 105, 0.26) !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
   color: #334155 !important;
 }
-body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #475569 !important; }
+body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #94A3B8 !important; }
+
+/* Marcado de fila en tabla desktop con el color de la fila Excel */
+body.lv-body tr[data-bkey="deportiva_3"] { background: rgba(0, 176, 240, 0.065) !important; }
+body.lv-body tr[data-bkey="deportiva_3"] > td:first-child { box-shadow: inset 4px 0 0 #00B0F0; }
+body.lv-body tr[data-bkey="deportiva_5"] { background: rgba(156, 194, 229, 0.13) !important; }
+body.lv-body tr[data-bkey="deportiva_5"] > td:first-child { box-shadow: inset 4px 0 0 #9CC2E5; }
+body.lv-body tr[data-bkey="competicion"] { background: rgba(255, 192, 0, 0.09) !important; }
+body.lv-body tr[data-bkey="competicion"] > td:first-child { box-shadow: inset 4px 0 0 #FFC000; }
+body.lv-body tr[data-bkey="clinica_3"],
+body.lv-body tr[data-bkey="clinica_5"] { background: rgba(168, 208, 141, 0.12) !important; }
+body.lv-body tr[data-bkey="clinica_3"] > td:first-child,
+body.lv-body tr[data-bkey="clinica_5"] > td:first-child { box-shadow: inset 4px 0 0 #A8D08D; }
+body.lv-body tr[data-bkey="individual"] > td:first-child { box-shadow: inset 4px 0 0 #CBD5E1; }
+
+/* Marcado de tarjeta móvil con el color de la fila Excel */
+body.lv-body .bonos-mob-card[data-bkey="deportiva_3"] { border-left: 4px solid #00B0F0 !important; background: linear-gradient(90deg, rgba(0, 176, 240, 0.075), var(--lv-surface) 38%) !important; }
+body.lv-body .bonos-mob-card[data-bkey="deportiva_5"] { border-left: 4px solid #9CC2E5 !important; background: linear-gradient(90deg, rgba(156, 194, 229, 0.14), var(--lv-surface) 38%) !important; }
+body.lv-body .bonos-mob-card[data-bkey="competicion"] { border-left: 4px solid #FFC000 !important; background: linear-gradient(90deg, rgba(255, 192, 0, 0.10), var(--lv-surface) 38%) !important; }
+body.lv-body .bonos-mob-card[data-bkey="clinica_3"],
+body.lv-body .bonos-mob-card[data-bkey="clinica_5"] { border-left: 4px solid #A8D08D !important; background: linear-gradient(90deg, rgba(168, 208, 141, 0.14), var(--lv-surface) 38%) !important; }
+body.lv-body .bonos-mob-card[data-bkey="individual"] { border-left: 4px solid #CBD5E1 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 {
-  background: rgba(52, 211, 153, 0.14) !important;
-  border-color: rgba(52, 211, 153, 0.34) !important;
-  color: #A7F3D0 !important;
+  background: rgba(0, 176, 240, 0.20) !important;
+  border-color: rgba(0, 176, 240, 0.45) !important;
+  color: #7DD3FC !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #34D399 !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_3 .bono-pill-dot { background: #00B0F0 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 {
-  background: rgba(96, 165, 250, 0.15) !important;
-  border-color: rgba(96, 165, 250, 0.34) !important;
-  color: #BFDBFE !important;
+  background: rgba(156, 194, 229, 0.20) !important;
+  border-color: rgba(156, 194, 229, 0.42) !important;
+  color: #CFE4F7 !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #60A5FA !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-deportiva_5 .bono-pill-dot { background: #9CC2E5 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion {
-  background: rgba(251, 191, 36, 0.16) !important;
-  border-color: rgba(251, 191, 36, 0.36) !important;
-  color: #FDE68A !important;
+  background: rgba(255, 192, 0, 0.20) !important;
+  border-color: rgba(255, 192, 0, 0.45) !important;
+  color: #FFE082 !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #FBBF24 !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-competicion .bono-pill-dot { background: #FFC000 !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 {
-  background: rgba(45, 212, 191, 0.14) !important;
-  border-color: rgba(45, 212, 191, 0.32) !important;
-  color: #99F6E4 !important;
+  background: rgba(168, 208, 141, 0.18) !important;
+  border-color: rgba(168, 208, 141, 0.40) !important;
+  color: #C9E6B5 !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #2DD4BF !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_3 .bono-pill-dot { background: #A8D08D !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 {
-  background: rgba(167, 139, 250, 0.16) !important;
-  border-color: rgba(167, 139, 250, 0.36) !important;
-  color: #DDD6FE !important;
+  background: rgba(168, 208, 141, 0.24) !important;
+  border-color: rgba(168, 208, 141, 0.48) !important;
+  color: #DDF0CF !important;
 }
-[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #A78BFA !important; }
+[data-theme="dark"] body.lv-body .bono-pill.bono-type-clinica_5 .bono-pill-dot { background: #A8D08D !important; }
 
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-individual {
   background: rgba(148, 163, 184, 0.14) !important;
@@ -3206,6 +3234,12 @@ body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #47556
   color: #E2E8F0 !important;
 }
 [data-theme="dark"] body.lv-body .bono-pill.bono-type-individual .bono-pill-dot { background: #94A3B8 !important; }
+
+[data-theme="dark"] body.lv-body tr[data-bkey="deportiva_3"] { background: rgba(0, 176, 240, 0.08) !important; }
+[data-theme="dark"] body.lv-body tr[data-bkey="deportiva_5"] { background: rgba(156, 194, 229, 0.08) !important; }
+[data-theme="dark"] body.lv-body tr[data-bkey="competicion"] { background: rgba(255, 192, 0, 0.08) !important; }
+[data-theme="dark"] body.lv-body tr[data-bkey="clinica_3"],
+[data-theme="dark"] body.lv-body tr[data-bkey="clinica_5"] { background: rgba(168, 208, 141, 0.08) !important; }
 
 body.lv-body .buyer-tag,
 body.lv-body .buyer-tag.diff {

@@ -106,6 +106,10 @@
             <span>Tema claro / oscuro</span>
             <span class="anyd-mob-sheet-meta">Vista</span>
         </button>
+        <button type="button" id="btn-enable-biometrics" class="anyd-mob-sheet-item" style="display:none;" onclick="registerAnydPasskey()">
+            <span>Activar acceso por huella</span>
+            <span class="anyd-mob-sheet-meta" id="bio-register-status">Seguridad</span>
+        </button>
         <a href="/logout" class="anyd-mob-sheet-item danger"><span>Cerrar sesión</span></a>
     </div>
 </div>
@@ -167,5 +171,71 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
         navigator.serviceWorker.register('/sw.js').catch(function() {});
     });
+}
+(function() {
+    if (window.PublicKeyCredential && window.isSecureContext) {
+        const b = document.getElementById('btn-enable-biometrics');
+        if (b) b.style.display = 'flex';
+    }
+})();
+async function registerAnydPasskey() {
+    const statusEl = document.getElementById('bio-register-status');
+    const b64uToBuf = (s) => {
+        const pad = '='.repeat((4 - (s.length % 4)) % 4);
+        const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out.buffer;
+    };
+    const bufToB64u = (buf) => {
+        const bytes = new Uint8Array(buf);
+        let str = '';
+        for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+        return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+    try {
+        if (statusEl) statusEl.textContent = 'Esperando huella...';
+        const res = await fetch('/api/auth/webauthn/register/options', { method: 'POST' });
+        const opts = await res.json();
+        const cred = await navigator.credentials.create({
+            publicKey: {
+                challenge: b64uToBuf(opts.challenge),
+                rp: opts.rp,
+                user: {
+                    id: b64uToBuf(opts.user.id),
+                    name: opts.user.name,
+                    displayName: opts.user.displayName,
+                },
+                pubKeyCredParams: opts.pubKeyCredParams,
+                timeout: opts.timeout || 60000,
+                attestation: 'none',
+                authenticatorSelection: opts.authenticatorSelection,
+                excludeCredentials: (opts.excludeCredentials || []).map(c => ({
+                    type: 'public-key',
+                    id: b64uToBuf(c.id),
+                })),
+            }
+        });
+        const vRes = await fetch('/api/auth/webauthn/register/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: cred.id,
+                clientDataJSON: bufToB64u(cred.response.clientDataJSON),
+                attestationObject: bufToB64u(cred.response.attestationObject),
+                deviceLabel: navigator.userAgent.slice(0, 50),
+            }),
+        });
+        const data = await vRes.json();
+        if (!vRes.ok || !data.success) throw new Error(data.detail || 'Error');
+        if (statusEl) statusEl.textContent = 'Activada';
+        alert('Acceso por huella activado en este dispositivo.');
+        closeAnydMobileMenu();
+    } catch (err) {
+        if (statusEl) statusEl.textContent = 'Error';
+        if (!err || err.name !== 'NotAllowedError') {
+            alert('No se pudo activar la huella: ' + (err.message || err));
+        }
+    }
 }
 </script>
