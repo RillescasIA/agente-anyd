@@ -4738,14 +4738,23 @@ body.lv-page-agente .skill-tool-card {
     gap: 6px;
     padding-top: 2px;
   }
+  .bonos-mob-card-actions {
+    display: flex !important;
+    grid-template-columns: none !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
   .bonos-mob-act-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 10px;
-    border-radius: 5px;
+    gap: 5px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 6px;
     border: 1px solid var(--lv-border-strong);
     background: var(--lv-surface);
     color: var(--lv-ink);

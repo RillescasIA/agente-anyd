@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/anyd-crm.css?v=20261221-2">
-    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-p1">
+    <link rel="stylesheet" href="/static/anyd-lovable.css?v=20261229-p2">
 </head>
 <body class="lv-body">
     {% set active_nav = 'bonos' %}
@@ -1890,8 +1890,6 @@
                         </div>
 
                         <div class="bonos-mob-card-actions" onclick="event.stopPropagation()">
-                            <button type="button" class="bonos-mob-act-btn" onclick="quickBonoSessionDelta(${bonoId}, -1, this)" ${used <= 0 ? 'disabled' : ''} title="Devolver 1 sesión al bono">-1 ses.</button>
-                            <button type="button" class="bonos-mob-act-btn primary" onclick="quickBonoSessionDelta(${bonoId}, 1, this)" ${remaining <= 0 ? 'disabled' : ''} title="Marcar 1 sesión utilizada">+1 ses.</button>
                             <button type="button" class="bonos-mob-act-btn" onclick="openDetailDrawer(${bonoId})">Detalle</button>
                             ${waBtnHtml}
                         </div>
